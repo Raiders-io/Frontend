@@ -7,6 +7,7 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible"
 import { Input } from "@/components/ui/input"
+import { useTranslation } from 'react-i18next'
 
 type CodeQuestionEditorProps = {
   mainFile: File | null

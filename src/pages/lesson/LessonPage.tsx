@@ -201,9 +201,9 @@ export default function LessonPage({ className }: LessonPageProps) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
         <div className="rounded-xl border border-border bg-card p-8 text-center shadow-sm">
-          <p className="text-lg font-semibold">Lesson not found.</p>
+          <p className="text-lg font-semibold">{t('lessonNotFound', 'Lesson not found.')}</p>
           <Link to="/">
-            <Button variant="link" className="mt-2">← Back to lessons</Button>
+            <Button variant="link" className="mt-2">{t('backToLessons', '← Back to lessons')}</Button>
           </Link>
         </div>
       </div>
@@ -320,7 +320,7 @@ export default function LessonPage({ className }: LessonPageProps) {
                 <LessonRelatedExams lessonUuid={lesson.lessonId} />
               ) : (
                 <div className="rounded-xl border border-dashed border-border bg-muted/30 p-6">
-                  <h2 className="text-lg font-semibold tracking-tight">Exam</h2>
+                  <h2 className="text-lg font-semibold tracking-tight">{t('exam', 'Exam')}</h2>
                   <p className="mt-1 text-sm text-muted-foreground">
                     Load a lesson to see related exams.
                   </p>

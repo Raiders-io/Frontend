@@ -12,6 +12,7 @@ import {
 } from "@/services/user/user_queries"
 import { UnfriendDialog } from "../../pages/user/UnfriendDialog"
 import { getErrorMessage } from "../../pages/user/utils"
+import { useTranslation } from 'react-i18next'
 
 export function FriendButton({
   userId,
@@ -20,6 +21,7 @@ export function FriendButton({
   userId: string
   username: string
 }) {
+  const { t } = useTranslation()
   const { data: relation, isPending } = useRelationship(userId)
 
   const send = useSendFriendRequest()
@@ -88,7 +90,7 @@ export function FriendButton({
           <>
             <Badge variant="secondary">
               <UserCheck />
-              Friends
+              {t('friends', 'Friends')}
             </Badge>
             <UnfriendDialog
               username={username}

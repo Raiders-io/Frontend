@@ -15,6 +15,7 @@ import { UserAvatarButton } from '@/components/user/UserAvatarButton'
 import type { PublicProfile } from '@/utils/types/user'
 
 export default function ChatPage() {
+	const { t } = useTranslation()
 	const { sendMessage } = useChat()
 	const currentUserId = useAuthStore((s) => s.user?.id ?? '')
 	const messages = useChatStore((s) => s.messages)

@@ -30,7 +30,7 @@ export default function ExamPaperList() {
 
   return (
     <main className="flex flex-col gap-6 p-6">
-      <h1 className="text-3xl font-bold">Exams</h1>
+      <h1 className="text-3xl font-bold">{t('exams', 'Exams')}</h1>
       <div className="divide-y divide-gray-300/50 rounded-md border">
         {exams.map((exam) => (
           <button
@@ -42,7 +42,7 @@ export default function ExamPaperList() {
             <span className="block">{exam.title || "Untitled exam"}</span>
             <span className="block text-sm text-muted-foreground/70">
               {exam.description?.substring(0, 100) ||
-                "No description provided."}
+                t('noDescriptionProvided', 'No description provided.')}
             </span>
           </button>
         ))}

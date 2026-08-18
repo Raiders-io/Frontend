@@ -18,6 +18,7 @@ export default function LessonPagination({
   totalPages,
   onPageChange,
 }: LessonPaginationProps) {
+  const { t } = useTranslation()
   return (
     <Pagination>
       <PaginationContent>
@@ -61,7 +62,7 @@ export default function LessonPagination({
         )}
         <PaginationItem>
           <Button variant="ghost" disabled={true}>
-            {`[${currentPage}]`}
+            {t('currentpage', '[{{currentPage}}]', { currentPage })}
           </Button>
         </PaginationItem>
         {currentPage < totalPages - 1 && (

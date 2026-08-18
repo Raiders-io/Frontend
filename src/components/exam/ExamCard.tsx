@@ -74,6 +74,7 @@ export default function ExamCard({
   className,
   onStart,
 }: ExamCardProps) {
+  const { t } = useTranslation()
   const isPreview = variant === "preview"
   const [starting, setStarting] = useState(false)
   const [startError, setStartError] = useState("")
@@ -104,7 +105,7 @@ export default function ExamCard({
 
   const authorNode = exam.authorNickname && (
     <p className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
-      <span>By:</span>
+      <span>{t('by', 'By:')}</span>
       <span className="truncate font-semibold text-foreground">{exam.authorNickname}</span>
     </p>
   )
@@ -117,9 +118,7 @@ export default function ExamCard({
         </Badge>
       ))}
       {hiddenTagCount > 0 && (
-        <Badge variant="outline" className="text-[0.7rem]">
-          +{hiddenTagCount}
-        </Badge>
+        <Badge variant="outline" className="text-[0.7rem]">{t('hiddentagcount', '+{{hiddenTagCount}}', { hiddenTagCount })}</Badge>
       )}
     </div>
   )
@@ -129,8 +128,8 @@ export default function ExamCard({
       if (!createdDate && !updatedDate) return null
       return (
         <p className={examStyle.dates.default}>
-          {createdDate && <span>Created {createdDate}</span>}
-          {updatedDate && <span>Updated {updatedDate}</span>}
+          {createdDate && <span>{t('createdCreateddate', 'Created {{createdDate}}', { createdDate })}</span>}
+          {updatedDate && <span>{t('updatedUpdateddate', 'Updated {{updatedDate}}', { updatedDate })}</span>}
         </p>
       )
     }

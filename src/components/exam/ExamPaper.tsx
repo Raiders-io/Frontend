@@ -31,6 +31,7 @@ export default function ExamPaper({
   onAnswerChange,
   onSubmit,
 }: ExamPaperProps) {
+  const { t } = useTranslation()
   return (
     <form className="flex flex-col gap-6" onSubmit={onSubmit}>
       <Card className="overflow-hidden border-muted-foreground/10">

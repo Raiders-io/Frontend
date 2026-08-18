@@ -77,7 +77,7 @@ function PersonItem({
 
       <ItemMedia>
         <UserAvatarButton
-          label={`View ${user.username}'s profile`}
+          label={t('viewUsernamesProfile', 'View {{username}}\'s profile', { username: user.username })}
           className="size-10"
           onClick={() => changePageUser(user.username)}
         >
@@ -145,7 +145,7 @@ export function FriendsPanel() {
         {error ? (
           <Empty className="border">
             <EmptyHeader>
-              <EmptyTitle>Loading failed</EmptyTitle>
+              <EmptyTitle>{t('loadingFailed', 'Loading failed')}</EmptyTitle>
               <EmptyDescription>{error}</EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
@@ -154,7 +154,7 @@ export function FriendsPanel() {
                 size="sm"
                 onClick={() => void refetch()}
               >
-                Try again
+                {t('tryAgain', 'Try again')}
               </Button>
             </EmptyContent>
           </Empty>
@@ -188,7 +188,7 @@ export function FriendsPanel() {
                   onClick={() => accept.mutate(req.user.id)}
                 >
                   <Check />
-                  Accept
+                  {t('accept', 'Accept')}
                 </Button>
 
                 <Button
@@ -198,7 +198,7 @@ export function FriendsPanel() {
                   onClick={() => decline.mutate(req.user.id)}
                 >
                   <X />
-                  Decline
+                  {t('decline', 'Decline')}
                 </Button>
               </PersonItem>
             ))}
@@ -213,9 +213,9 @@ export function FriendsPanel() {
               <EmptyMedia variant="icon">
                 <Users />
               </EmptyMedia>
-              <EmptyTitle>No friends yet</EmptyTitle>
+              <EmptyTitle>{t('noFriendsYet', 'No friends yet')}</EmptyTitle>
               <EmptyDescription>
-                Search for users to send them a request.
+                {t('searchForUsersToSendThemARequest', 'Search for users to send them a request.')}
               </EmptyDescription>
             </EmptyHeader>
           </Empty>
@@ -251,7 +251,7 @@ export function FriendsPanel() {
                   className="h-5 shrink-0 gap-1 px-1.5 text-[11px] whitespace-nowrap [&>svg]:size-3"
                 >
                   <Clock />
-                  Pending
+                  {t('pending', 'Pending')}
                 </Badge>
 
                 <Button
@@ -260,7 +260,7 @@ export function FriendsPanel() {
                   disabled={isBusy(req.friend.id)}
                   onClick={() => cancel.mutate(req.friend.id)}
                 >
-                  Cancel
+                  {t('cancel', 'Cancel')}
                 </Button>
               </PersonItem>
             ))}

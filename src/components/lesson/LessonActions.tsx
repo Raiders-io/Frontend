@@ -43,6 +43,7 @@ export default function LessonActions({
   onDelete,
   onFilesChange,
 }: LessonActionsProps) {
+  const { t } = useTranslation()
   const { author, slug, lessonId } = lesson
   const [manageFilesOpen, setManageFilesOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)

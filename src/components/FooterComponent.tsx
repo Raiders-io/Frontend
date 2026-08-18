@@ -13,6 +13,7 @@ import {
   changePagePrivacy,
 } from "@/utils/router/changePage"
 import { GithubLogo } from "@/components/GithubLogo"
+import { useTranslation } from 'react-i18next'
 import { Button } from "@/components/ui/button"
 import { ThemeMenu } from "@/components/ThemeMenu"
 

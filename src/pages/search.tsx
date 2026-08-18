@@ -7,8 +7,10 @@ import { useSearchParams } from "react-router-dom"
 import { LayoutGrid, List } from "lucide-react"
 import SelectPanel from "@/components/search/SelectPanel"
 import BackgroundPanel from "@/components/homemade/BackgroundPanel"
+import { useTranslation } from 'react-i18next'
 
 export default function SearchPage() {
+  const { t } = useTranslation()
   const [searchParams] = useSearchParams()
   const { page, limit, setPage } = useSearchQueryParams()
   const useExamMock = import.meta.env.DEV && searchParams.get("mock") === "exams"

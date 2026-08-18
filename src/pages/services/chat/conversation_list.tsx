@@ -17,7 +17,7 @@ export function ConversationList({ conversations, activeId, onSelect, getLabel, 
 	return (
 		<aside className="flex w-72 shrink-0 flex-col border-r">
 			<div className="flex h-14 shrink-0 items-center justify-between border-b px-5">
-				<h2 className="text-sm font-medium text-foreground">Conversations</h2>
+				<h2 className="text-sm font-medium text-foreground">{t('conversations', 'Conversations')}</h2>
 				<span className="font-mono text-[11px] text-muted-foreground">
 					{conversations.length}
 				</span>

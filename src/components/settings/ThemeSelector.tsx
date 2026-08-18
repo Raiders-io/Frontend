@@ -1,6 +1,7 @@
 import { useTheme } from "@/components/theme-provider"
 import { THEME_OPTIONS } from "@/components/theme-options"
 import { cn } from "@/utils/lib/shadcn"
+import { useTranslation } from 'react-i18next'
 
 /**
  * Miniature fake UI (bar, button, text lines) painted with the theme's own
@@ -37,6 +38,7 @@ function ThemeMockup({ schemes }: { schemes: string[] }) {
 
 /** Visual theme picker: one card per theme, the selected one highlighted. */
 export function ThemeSelector() {
+  const { t } = useTranslation()
   const { theme, setTheme } = useTheme()
 
   return (

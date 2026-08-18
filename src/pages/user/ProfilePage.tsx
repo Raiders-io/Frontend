@@ -119,6 +119,7 @@ function FriendsSkeleton() {
 }
 
 function ProfileSkeleton({ mode }: { mode: ProfileMode }) {
+  const { t } = useTranslation()
   const isOwner = mode === "owner"
 
   return (
@@ -128,7 +129,7 @@ function ProfileSkeleton({ mode }: { mode: ProfileMode }) {
       aria-busy="true"
       aria-live="polite"
     >
-      <span className="sr-only">Loading profile…</span>
+      <span className="sr-only">{t('loadingProfile', 'Loading profile…')}</span>
 
       <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-6">
         <Skeleton className="size-24 shrink-0 rounded-full" />
@@ -173,6 +174,7 @@ function ProfileError({
   message: string
   onRetry: () => void
 }) {
+  const { t } = useTranslation()
   return (
     <Empty>
       <EmptyHeader>
@@ -180,7 +182,7 @@ function ProfileError({
       </EmptyHeader>
       <EmptyContent>
         <Button variant="outline" size="sm" onClick={onRetry}>
-          Retry
+          {t('retry', 'Retry')}
         </Button>
       </EmptyContent>
     </Empty>
@@ -188,10 +190,11 @@ function ProfileError({
 }
 
 function LoginRequired() {
+  const { t } = useTranslation()
   return (
     <Empty>
       <EmptyHeader>
-        <EmptyTitle>You need to be logged in to see your profile.</EmptyTitle>
+        <EmptyTitle>{t('youNeedToBeLoggedInToSeeYourProfile', 'You need to be logged in to see your profile.')}</EmptyTitle>
       </EmptyHeader>
       <EmptyContent>
         <LoginButton />
@@ -207,6 +210,7 @@ function ProfileContent({
   userId?: string
   mode: ProfileMode
 }) {
+  const { t } = useTranslation()
   const { data: user, error, isPending, refetch } = useProfile(userId)
 
   const profileId = user?.id ?? ""
@@ -221,8 +225,8 @@ function ProfileContent({
   if (axios.isAxiosError(error) && error.response?.status === 404) {
     return (
       <NotFound
-        title="Profile not found"
-        description="This profile does not exist."
+        title={t('profileNotFound', 'Profile not found')}
+        description={t('thisProfileDoesNotExist', 'This profile does not exist.')}
       />
     )
   }

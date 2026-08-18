@@ -1,4 +1,5 @@
 import { ArrowUpRight } from "lucide-react"
+import { useTranslation } from 'react-i18next'
 import { GithubLogo } from "@/components/GithubLogo"
 
 export default function ContactPage() {

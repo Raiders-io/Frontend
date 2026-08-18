@@ -169,6 +169,7 @@ export default function LessonCard({
   actions,
   className,
 }: LessonCardProps) {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const navigate = useNavigate()
   const { author, title, slug, tags, createdAt, updatedAt } = lesson
@@ -226,7 +227,7 @@ export default function LessonCard({
     <CardDescription
       className={cn(lessonStyle.Description[variant], "italic opacity-50")}
     >
-      No description
+      {t('noDescription', 'No description')}
     </CardDescription>
   )
 
@@ -255,9 +256,7 @@ export default function LessonCard({
           </Badge>
         ))}
         {hiddenTagCount > 0 && (
-          <Badge variant="outline" className="text-[0.7rem]">
-            +{hiddenTagCount}
-          </Badge>
+          <Badge variant="outline" className="text-[0.7rem]">{t('hiddentagcount', '+{{hiddenTagCount}}', { hiddenTagCount })}</Badge>
         )}
       </div>
     )
@@ -296,8 +295,8 @@ export default function LessonCard({
       if (!createdLabel && !updatedLabel) return null
       return (
         <p className={lessonStyle.Dates[variant]}>
-          {createdLabel && <span>Created {createdLabel}</span>}
-          {updatedLabel && <span>Updated {updatedLabel}</span>}
+          {createdLabel && <span>{t('createdCreatedlabel', 'Created {{createdLabel}}', { createdLabel })}</span>}
+          {updatedLabel && <span>{t('updatedUpdatedlabel', 'Updated {{updatedLabel}}', { updatedLabel })}</span>}
         </p>
       )
     }

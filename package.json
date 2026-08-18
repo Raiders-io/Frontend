@@ -17,7 +17,6 @@
     "@hookform/resolvers": "^5.4.0",
     "@monaco-editor/react": "^4.7.0",
     "@tailwindcss/vite": "^4.3.0",
-    "@tanstack/react-query": "^5.104.3",
     "axios": "^1.17.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -30,6 +29,7 @@
     "react-dom": "^19.2.6",
     "react-dropzone": "^20.1.4",
     "react-hook-form": "^7.77.0",
+    "react-i18next": "^17.0.12",
     "react-image-crop": "^11.1.2",
     "react-markdown": "^10.1.0",
     "react-resizable-panels": "^4.12.2",
@@ -59,10 +59,15 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.6.0",
+    "i18next-cli": "^1.71.0",
     "sharp": "^0.35.3",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.59.2",
     "vite": "^8.0.12",
     "vite-plugin-image-optimizer": "^2.0.3"
+  },
+  "allowScripts": {
+    "msw@2.14.6": true,
+    "@swc/core": true
   }
 }

@@ -30,6 +30,7 @@ export default function TagsSelector({
   selected,
   setSelection,
 }: TagsTableProps) {
+  const { t } = useTranslation()
   const [draft, setDraft] = useState("")
   const [ascending, setAscending] = useState(true)
 

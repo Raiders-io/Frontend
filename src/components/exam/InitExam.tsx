@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { ExamTagsInput } from "@/components/exam/ExamTagsInput"
+import { useTranslation } from 'react-i18next'
 
 export function InitExam({
   title,
@@ -28,6 +29,7 @@ export function InitExam({
   setDescription: (description: string) => void
   handleCreateExam: (event: React.FormEvent<HTMLFormElement>) => void
 }) {
+  const { t } = useTranslation()
   return (
     <Card>
       <CardHeader>

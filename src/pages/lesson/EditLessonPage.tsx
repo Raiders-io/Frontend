@@ -14,6 +14,7 @@ import { changePageLessons, changePageLessonView } from "@/utils/router/changePa
 import { slugify } from "@/utils/lib/slugify";
 
 export default function EditLessonPage() {
+  const { t } = useTranslation()
   const { author, slug } = useParams<{ author: string; slug: string }>()
   const [lesson, setLesson] = useState<Lesson>()
   const [loading, setLoading] = useState<boolean>(false)

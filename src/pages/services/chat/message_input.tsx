@@ -20,7 +20,9 @@ interface MessageInputProps {
 	placeholder?: string
 }
 
-export function MessageInput({ onSend, placeholder = 'Écrire un message…' }: MessageInputProps) {
+export function MessageInput({ onSend, placeholder = i18next.t('write-Message', 'Écrire un message…') }: MessageInputProps) {
+	const { t } = useTranslation()
+
 	const { register, handleSubmit, reset, watch } = useForm<FormValues>({
 		resolver: zodResolver(schema),
 		defaultValues: { content: '' },

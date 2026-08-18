@@ -2,6 +2,7 @@ import ReactMarkdown from "react-markdown"
 import remarkGfm from "remark-gfm"
 import { useState, useEffect } from "react"
 import { ReactMarkdownStyle } from "@/utils/style/ReactMarkdown"
+import { useTranslation } from 'react-i18next'
 
 export default function AboutPage() {
   const [markdownOrga, setMarkdownOrga] = useState<string>("")

@@ -151,8 +151,8 @@ export default function MyLessonsPage() {
 
   if (loading && lessons.length === 0) {
     return (
-      <BackgroundPanel title="My Lessons">
-        <p className="text-muted-foreground">Loading your lessons...</p>
+      <BackgroundPanel title={t('myLessons', 'My Lessons')}>
+        <p className="text-muted-foreground">{t('loadingYourLessons', 'Loading your lessons...')}</p>
       </BackgroundPanel>
     )
   }
@@ -165,9 +165,9 @@ export default function MyLessonsPage() {
           <div className="rounded-full bg-muted p-4">
             <LayoutGrid className="h-8 w-8 text-muted-foreground" />
           </div>
-          <h3 className="mt-4 text-lg font-semibold">No lessons found</h3>
+          <h3 className="mt-4 text-lg font-semibold">{t('noLessonsFound', 'No lessons found')}</h3>
           <p className="mt-1 text-sm text-muted-foreground">
-            Create your first lesson to get started.
+            {t('createYourFirstLessonToGetStarted', 'Create your first lesson to get started.')}
           </p>
           <Button
             variant="outline"
@@ -175,7 +175,7 @@ export default function MyLessonsPage() {
             className="mt-4 gap-2"
             onClick={changePageLessonCreate}>
             <Plus className="h-4 w-4" />
-            Create Lesson
+            {t('createLesson', 'Create Lesson')}
           </Button>
         </div>
       </BackgroundPanel>
@@ -211,7 +211,7 @@ export default function MyLessonsPage() {
         <div className="flex justify-end">
           <Button size="sm" className="gap-2" onClick={changePageLessonCreate}>
             <Plus className="h-4 w-4" />
-            New Lesson
+            {t('newLesson', 'New Lesson')}
           </Button>
         </div>
       }
