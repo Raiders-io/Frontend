@@ -198,9 +198,10 @@
   }
 }
 
-p {
-  @apply mt-4 text-sm leading-relaxed text-muted-foreground;
-}
+@layer base {
+	p {
+		@apply mt-4 text-sm leading-relaxed text-muted-foreground;
+	}
 
 /* Legal pages content (privacy, cookies, terms), rendered inside LegalPage.
    Body text is covered by the global `p` rule above; these rules cover the
