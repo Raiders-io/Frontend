@@ -27,5 +27,5 @@ export const PATHS = {
   examAuthoringForLesson: (lessonUuid: string) =>
     `/exam/authoring?lesson_related_id=${encodeURIComponent(lessonUuid)}`,
   examPaper: "/exam/paper",
-  examPaperView: (examId: string) => `/exam/paper/${examId}`,
+  examPaperView: (paperId: string) => `/exam/paper/${paperId}`,
 } as const;
