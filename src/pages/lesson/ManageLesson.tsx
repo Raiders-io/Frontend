@@ -18,12 +18,16 @@ import { changePageLessonCreate } from "@/utils/router/changePage"
 import SelectPanel from "@/components/search/SelectPanel"
 import BackgroundPanel from "@/components/homemade/BackgroundPanel"
 import type { ItemLayout } from "@/components/search/ItemGrid"
-import ItemGrid from "@/components/search/ItemGrid"
+import PaginatedGrid from "@/components/search/PaginatedGrid"
+import { useSearchQueryParams } from "@/utils/hooks/searchParams"
 
 type ViewMode = "all" | "public" | "private" | "by-file"
 
 export default function MyLessonsPage() {
+  const { page, limit, setPage } = useSearchQueryParams()
   const [lessons, setLessons] = useState<Lesson[]>([])
+  const [total, setTotal] = useState(0)
+  const [lastPage, setLastPage] = useState(1)
   const [loading, setLoading] = useState(true)
   const [viewMode, setViewMode] = useState<ViewMode>("all")
   const [layout, setLayout] = useState<ItemLayout>('grid')
@@ -41,21 +45,26 @@ export default function MyLessonsPage() {
   }, [lessons])
 
   useEffect(() => {
+    let cancelled = false
     const fetchData = async () => {
       setLoading(true)
       try {
-        const response = await lessonService.getAllLessons()
-
-        const lessonsData = Array.isArray(response) ? response : [];
-        setLessons(lessonsData)
+        const response = await lessonService.getAllLessons({ page, limit })
+        if (cancelled) return
+        setLessons(Array.isArray(response?.data) ? response.data : [])
+        setTotal(response?.meta?.total ?? 0)
+        setLastPage(response?.meta?.lastPage ?? 1)
       } catch (error) {
-        console.error("Error fetching data:", error)
+        if (!cancelled) console.error("Error fetching data:", error)
       } finally {
-        setLoading(false)
+        if (!cancelled) setLoading(false)
       }
     }
     fetchData()
-  }, [])
+    return () => {
+      cancelled = true
+    }
+  }, [page, limit])
 
   const handleTogglePrivacy = async (lessonId: string) => {
     try {
@@ -91,7 +100,7 @@ export default function MyLessonsPage() {
         return (
           <>
             <LayoutGrid className="h-3.5 w-3.5" />
-            All ({lessons.length})
+            All ({total})
           </>
         )
       case "public":
@@ -125,6 +134,7 @@ export default function MyLessonsPage() {
       setLessons((prev) =>
         prev.filter((l) => l.lessonId !== lessonId)
       )
+      setTotal((prev) => Math.max(0, prev - 1))
     } catch (error) {
       console.error("Error deleting lesson:", error)
     }
@@ -141,7 +151,7 @@ export default function MyLessonsPage() {
   const publicCount = lessons.filter((l) => !l.isPrivate).length
   const privateCount = lessons.filter((l) => l.isPrivate).length
 
-  if (loading) {
+  if (loading && lessons.length === 0) {
     return (
       <BackgroundPanel title="My Lessons">
         <p className="text-muted-foreground">Loading your lessons...</p>
@@ -149,7 +159,7 @@ export default function MyLessonsPage() {
     )
   }
 
-  if (!loading && lessons?.length === 0) {
+  if (!loading && total === 0) {
     return (
       <BackgroundPanel>
         <div className="flex flex-col items-center justify-center py-20 text-center">
@@ -176,7 +186,7 @@ export default function MyLessonsPage() {
   return (
     <BackgroundPanel
       title="My Lessons"
-      subtitle={`${lessons.length} ${lessons.length === 1 ? "lesson" : "lessons"}`}
+      subtitle={`${total} ${total === 1 ? "lesson" : "lessons"}`}
       controls={
         <div className="flex flex-wrap items-center - gap-2">
           <SelectPanel
@@ -238,24 +248,28 @@ export default function MyLessonsPage() {
           selectedFilename={selectedFilename}
         />
       ) : (
-        <ItemGrid
-          items={filteredLessons}
+        <PaginatedGrid
+          items={filteredLessons.map((lesson) => ({ kind: "lesson", data: lesson }))}
+          loading={loading}
+          limit={limit}
+          currentPage={page}
+          totalPages={lastPage}
+          onPageChange={setPage}
           layout={layout}
-          getKey={(lesson) => lesson.lessonId}
-          renderItem={(lesson) =>
+          getKey={(item) => item.data.lessonId}
+          renderItem={(item) =>
             <LessonCard
-              lesson={lesson}
+              lesson={item.data}
               variant={layout === 'grid' ? 'default' : 'preview'}
               actions={
                 <LessonActions
-                  lesson={lesson}
+                  lesson={item.data}
                   onTogglePrivacy={handleTogglePrivacy}
                   onDelete={handleDelete}
                   onFilesChange={handleFilesChange}
                 />
               }
             />
-
           }
         />
       )}
