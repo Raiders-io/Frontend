@@ -26,7 +26,7 @@ export interface Lesson {
   updatedAt?: string
 }
 
-export interface PaginatedLessonsResponse {
+export interface Paginated<Lesson> {
   meta: PaginationMeta
   data: Lesson[]
 }

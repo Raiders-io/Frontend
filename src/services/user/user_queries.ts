@@ -10,7 +10,6 @@ import {
 } from "@tanstack/react-query"
 import { userService } from "./user_service"
 import { lessonService } from "@/services/lesson_service"
-import { paginateLocally } from "@/utils/mock"
 import type { PublicProfile, RelationshipStatus, UpdateMePayload } from "@/utils/types/user"
 import { useAuthStore } from "@/utils/stores/auth_store"
 import axios from "axios"
@@ -216,14 +215,7 @@ export function useInfiniteList<T>(
 export function useCreatedLessons(userId: string) {
   return useInfiniteList(
     userKeys.infiniteList("created-lessons", userId),
-    async (params) => {
-      const lessons = await lessonService.getLessonByAuthor(userId)
-      // Temporaire : pagination locale tant que le back ne pagine pas.
-      return paginateLocally(
-        lessons.map((l) => ({ ...l, id: l.lessonId })),
-        params,
-      )
-    },
+    (params) => lessonService.getLessonByAuthor(userId, params),
     Boolean(userId),
   )
 }
