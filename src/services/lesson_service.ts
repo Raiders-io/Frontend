@@ -1,5 +1,6 @@
 import api from "@/utils/lib/axios"
 import { isAxiosError } from "axios"
+import type { PaginationParams } from "@/utils/types/common"
 import type {
   Lesson,
   LessonSearchParams,
@@ -16,13 +17,13 @@ import type {
 
 export const lessonService = {
 
-  getAllLessons: async (): Promise<Lesson[]> => {
-    const { data } = await api.get<Lesson[]>("/api/v1/lessons")
+  getAllLessons: async (params: PaginationParams = {}): Promise<PaginatedLessonsResponse> => {
+    const { data } = await api.get<PaginatedLessonsResponse>("/api/v1/lessons", { params })
     return data
   },
 
-  getLessonByAuthor: async (author: string): Promise<Lesson[]> => {
-    const { data } = await api.get<Lesson[]>(`/api/v1/lessons/cnt/${author}`)
+  getLessonByAuthor: async (author: string): Promise<PaginatedLessonsResponse> => {
+    const { data } = await api.get<PaginatedLessonsResponse>(`/api/v1/lessons/cnt/${author}`)
     return data
   },
 
