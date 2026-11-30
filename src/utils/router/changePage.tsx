@@ -32,3 +32,9 @@ export const changePageLessonEdit = (author: string, slug: string) => {
 export const changePageLessonView = (author: string, slug: string) => {
   router.navigate(PATHS.lessonView(author, slug));
 };
+
+// Goes back in history when the app has an earlier entry; otherwise falls back to home.
+export const changePageBack = () => {
+  if (window.history.state?.idx > 0) router.navigate(-1);
+  else changePageHome();
+};

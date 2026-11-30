@@ -1,13 +1,6 @@
 import { useEffect, useState } from "react"
 import { isAxiosError } from "axios"
 import { Download, FileQuestion, Lock } from "lucide-react"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { MarkdownContent } from "@/components/MarkdownContent"
@@ -46,23 +39,20 @@ function previewKindOf(mimeType: string, filename: string): PreviewKind {
   return "unsupported"
 }
 
-interface FilePreviewDialogProps {
+interface FilePreviewPanelProps {
   /** Owner of the file (the lesson author), used to build the owner-scoped route. */
   ownerId: string
-  /** File to preview, or null when closed. */
-  file: FileItem | null
-  onClose: () => void
+  file: FileItem
   onDownload: (file: FileItem) => void
 }
 
-export default function FilePreviewDialog({
+export default function FilePreviewPanel({
   ownerId,
   file,
-  onClose,
   onDownload,
-}: FilePreviewDialogProps) {
+}: FilePreviewPanelProps) {
   const [state, setState] = useState<ViewState>({ status: "loading" })
-  const filename = file?.filename
+  const filename = file.filename
 
   useEffect(() => {
     if (!filename) return
@@ -107,32 +97,11 @@ export default function FilePreviewDialog({
   }, [ownerId, filename])
 
   return (
-    <Dialog open={file !== null} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="flex h-[85vh] max-h-[85vh] flex-col sm:max-w-4xl">
-        {file && (
-          <>
-            <DialogHeader className="pr-8">
-              <DialogTitle className="truncate">{file.filename}</DialogTitle>
-              <DialogDescription>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="mt-1 gap-1.5"
-                  onClick={() => onDownload(file)}
-                >
-                  <Download className="h-4 w-4" />
-                  Download
-                </Button>
-              </DialogDescription>
-            </DialogHeader>
-
-            <div className="flex min-h-0 flex-1 flex-col overflow-auto rounded-md border bg-muted/20 p-3">
-              <PreviewBody state={state} filename={file.filename} onDownload={() => onDownload(file)} />
-            </div>
-          </>
-        )}
-      </DialogContent>
-    </Dialog>
+    <div className="flex h-full min-h-0 flex-col p-3">
+      <div className="flex min-h-0 flex-1 flex-col overflow-auto rounded-md border bg-muted/20 p-3">
+        <PreviewBody state={state} filename={filename} onDownload={() => onDownload(file)} />
+      </div>
+    </div>
   )
 }
 

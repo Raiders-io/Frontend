@@ -15,6 +15,7 @@ import {
 } from "lucide-react"
 import { Link } from "react-router-dom"
 import { cn } from "@/utils/lib/shadcn"
+import { MarkdownContent } from "../MarkdownContent"
 
 interface LessonDisplayProps {
   lesson: Lesson
@@ -132,9 +133,8 @@ export default function LessonDisplay({
         </h2>
         {lesson.description?.trim() ? (
           <ScrollArea className="mt-3 max-h-96">
-            <p className="whitespace-pre-wrap text-base leading-relaxed text-foreground/90">
-              {lesson.description}
-            </p>
+            <MarkdownContent content={lesson.description} className="whitespace-pre-wrap text-base leading-relaxed text-foreground/90">
+            </MarkdownContent>
           </ScrollArea>
         ) : (
           <p className="mt-3 text-sm italic text-muted-foreground">
