@@ -12,6 +12,14 @@ export interface PaginationMeta {
   previousPageUrl: string | null
 }
 
+export const PAGE_SIZE = 10
+
+export const infinitePages = {
+  initialPageParam: 1,
+  getNextPageParam: ({ meta }: Paginated<unknown>) =>
+    meta.currentPage < meta.lastPage ? meta.currentPage + 1 : undefined,
+}
+
 export interface Paginated<T> {
   meta: PaginationMeta
   data: T[]

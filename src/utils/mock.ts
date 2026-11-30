@@ -1,6 +1,26 @@
 import type { Lesson, Tag } from "@/utils/types/lesson"
 import type { FileObject } from "./types/object"
 import type { ExamSummary } from "@/utils/types/exam"
+import type { Paginated, PaginationParams } from "./types/common"
+
+export function paginateLocally<T>(
+  items: T[],
+  { page = 1, limit = 20 }: PaginationParams,
+): Paginated<T> {
+  const total = items.length
+  const start = (page - 1) * limit
+
+  return {
+    data: items.slice(start, start + limit),
+    meta: {
+      total,
+      perPage: limit,
+      currentPage: page,
+      lastPage: Math.max(1, Math.ceil(total / limit)),
+      firstPage: 1,
+    },
+  } as Paginated<T>
+}
 
 export const mockTag: Tag[] = [
   {
