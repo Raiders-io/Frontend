@@ -2,17 +2,21 @@ import type { Paginated, PaginationParams, Username } from "@/utils/types/common
 import { useEffect, useState } from "react"
 import {
   keepPreviousData,
+  useInfiniteQuery,
   useMutation,
   useQuery,
   useQueryClient,
   type QueryKey,
 } from "@tanstack/react-query"
 import { userService } from "./user_service"
+import { lessonService } from "@/services/lesson_service"
+import { paginateLocally } from "@/utils/mock"
 import type { PublicProfile, RelationshipStatus, UpdateMePayload } from "@/utils/types/user"
 import { useAuthStore } from "@/utils/stores/auth_store"
 import axios from "axios"
 
 const USERNAME_CHECK_DEBOUNCE_MS = 400
+const INFINITE_PAGE_SIZE = 10
 
 export const userKeys = {
   all: ["user"] as const,
@@ -45,6 +49,9 @@ export const userKeys = {
 
   list: (name: string, scope: string, params?: PaginationParams) =>
     [...userKeys.all, "list", name, scope, params ?? {}] as const,
+
+  infiniteList: (name: string, scope: string) =>
+    [...userKeys.all, "infinite", name, scope] as const,
 }
 
 function useDebouncedValue<T>(value: T, delay: number) {
@@ -188,4 +195,57 @@ export function usePaginatedList<T>(
     queryFn: () => fetcher({ page, limit }),
     placeholderData: keepPreviousData,
   })
+}
+
+export function useInfiniteList<T>(
+  key: QueryKey,
+  fetcher: (params: PaginationParams) => Promise<Paginated<T>>,
+  enabled = true,
+  limit = INFINITE_PAGE_SIZE,
+) {
+  return useInfiniteQuery({
+    queryKey: key,
+    queryFn: ({ pageParam }) => fetcher({ page: pageParam, limit }),
+    initialPageParam: 1,
+    getNextPageParam: ({ meta }) =>
+      meta.currentPage < meta.lastPage ? meta.currentPage + 1 : undefined,
+    enabled,
+  })
+}
+
+export function useCreatedLessons(userId: string) {
+  return useInfiniteList(
+    userKeys.infiniteList("created-lessons", userId),
+    async (params) => {
+      const lessons = await lessonService.getLessonByAuthor(userId)
+      // Temporaire : pagination locale tant que le back ne pagine pas.
+      return paginateLocally(
+        lessons.map((l) => ({ ...l, id: l.lessonId })),
+        params,
+      )
+    },
+    Boolean(userId),
+  )
+}
+
+export function useCreatedExams(userId: string) {
+  return useInfiniteList(
+    userKeys.infiniteList("created-exams", userId),
+    (params) => userService.fetchCreatedExams(userId, params),
+    Boolean(userId),
+  )
+}
+
+export function useOngoingLessons() {
+  return useInfiniteList(
+    userKeys.infiniteList("ongoing-lessons", "me"),
+    (params) => userService.fetchOngoingLessons(params),
+  )
+}
+
+export function useCompletedLessons() {
+  return useInfiniteList(
+    userKeys.infiniteList("completed-lessons", "me"),
+    (params) => userService.fetchCompletedLessons(params),
+  )
 }

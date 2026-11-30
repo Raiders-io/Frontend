@@ -2,7 +2,6 @@ import api from "@/utils/lib/axios"
 import type { PaginationParams, Paginated, Username, UsernameCheckResult } from "@/utils/types/common"
 import type {
   CreatedExam,
-  CreatedLesson,
   Friendship,
   LessonCompleted,
   LessonOngoing,
@@ -166,14 +165,6 @@ export const userService = {
 
   unsubscribeLesson: async (lessonId: string): Promise<void> => {
     await api.delete(`${LESSONS}/${lessonId}/unsubscribe`)
-  },
-
-  fetchCreatedLessons: async (
-    userId: string,
-    params: PaginationParams = {}
-  ): Promise<Paginated<CreatedLesson>> => {
-    const { data } = await api.get<Paginated<CreatedLesson>>(`${PROFILE}/${userId}/lessons`, { params })
-    return data
   },
 
   fetchCreatedExams: async (

@@ -54,7 +54,7 @@ function ProfileBackground({
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-74 overflow-hidden sm:h-78 [mask-image:linear-gradient(to_bottom,black_55%,transparent)]"
+      className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-74 overflow-hidden sm:h-78 mask-[linear-gradient(to_bottom,black_55%,transparent)]"
     >
       {user ? (
         <UserBackground
