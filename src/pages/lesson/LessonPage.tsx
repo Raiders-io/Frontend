@@ -1,20 +1,19 @@
-import {
-  CustomResizablePanelGroup,
-  CustomResizablePanelLeftZone,
-  CustomResizablePanelRightZone,
-  CustomResizablePanelHandle,
-} from "@/components/CustomResizablePanel"
+import { CustomResizablePanelGroup } from "@/components/CustomResizablePanel"
 import LessonDisplay from "@/components/lesson/LessonDisplay"
-import FilePreviewDialog from "@/components/lesson/FilePreviewDialog"
+import FilePreviewPanel from "@/components/lesson/FilePreviewPanel"
+import SnapPanel from "@/components/lesson/SnapPanel"
+import { ResizableHandle } from "@/components/ui/resizable"
 import { lessonService } from "@/services/lesson_service"
 import { objectService } from "@/services/object_service"
 import { toast } from "sonner"
 import { useParams, Link } from "react-router-dom"
 import { useEffect, useState } from "react"
 import type { Lesson, file as FileItem } from "@/utils/types/lesson"
-import { ArrowLeft, PanelLeftClose, PanelRightClose } from "lucide-react"
+import { ArrowLeft, Download, Edit } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/utils/lib/shadcn"
+import { changePageBack, changePageLessonEdit } from "@/utils/router/changePage"
+import { useAuthStore } from "@/utils/stores/auth_store"
 
 interface LessonPageProps {
   className?: string
@@ -26,10 +25,8 @@ export default function LessonPage({ className }: LessonPageProps) {
   const [files, setFiles] = useState<FileItem[]>([])
   const [previewFile, setPreviewFile] = useState<FileItem | null>(null)
   const [loading, setLoading] = useState<boolean>(true)
-
-  // Panel state
-  const [leftCollapsed, setLeftCollapsed] = useState(false)
-  const [rightCollapsed, setRightCollapsed] = useState(false)
+  const currentUserId = useAuthStore((s) => s.user?.id)
+  const isOwner = Boolean(lesson && currentUserId && currentUserId === lesson.authorId)
 
   useEffect(() => {
     if (!author || !slug) return
@@ -73,9 +70,6 @@ export default function LessonPage({ className }: LessonPageProps) {
     }
   }
 
-  const toggleLeft = () => setLeftCollapsed(!leftCollapsed)
-  const toggleRight = () => setRightCollapsed(!rightCollapsed)
-
   if (!loading && !lesson) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
@@ -92,125 +86,101 @@ export default function LessonPage({ className }: LessonPageProps) {
   return (
     <div className={cn("flex h-screen w-full flex-col bg-background", className)}>
       {/* ---------- Top bar ---------- */}
-      <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="flex items-center gap-3 min-w-0">
-          <Link to="/">
-            <Button
-              variant="ghost"
-              size="sm"
-              className="gap-1.5 text-muted-foreground hover:text-foreground"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              <span className="hidden sm:inline">All lessons</span>
-            </Button>
-          </Link>
-          <div className="h-5 w-px bg-border" />
-          <h1 className="truncate text-sm font-semibold text-foreground">
-            {loading ? "Loading…" : lesson?.title ?? "Untitled lesson"}
-          </h1>
-        </div>
-
-        <div className="flex items-center gap-1">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={toggleLeft}
-            aria-label={leftCollapsed ? "Show lesson panel" : "Hide lesson panel"}
-            className="text-muted-foreground hover:text-foreground"
-          >
-            <PanelLeftClose
-              className={cn(
-                "h-4 w-4 transition-transform",
-                leftCollapsed && "rotate-180"
-              )}
-            />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={toggleRight}
-            aria-label={rightCollapsed ? "Show exam panel" : "Hide exam panel"}
-            className="text-muted-foreground hover:text-foreground"
-          >
-            <PanelRightClose
-              className={cn(
-                "h-4 w-4 transition-transform",
-                rightCollapsed && "-rotate-180"
-              )}
-            />
-          </Button>
-        </div>
+      <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-3 border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={changePageBack}
+          className="gap-1.5 text-muted-foreground hover:text-foreground"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          <span>Back</span>
+        </Button>
+        <div className="h-5 w-px bg-border" />
+        <h1 className="min-w-0 truncate text-sm font-semibold text-foreground">
+          {loading ? "Loading…" : lesson?.title ?? "Untitled lesson"}
+        </h1>
       </header>
 
-      {/* ---------- Resizable body ---------- */}
+      {/* ---------- Panels: file · lesson · exam ---------- */}
       <div className="relative flex-1 overflow-hidden">
         <CustomResizablePanelGroup>
-          {/* LEFT — Lesson */}
-          {!leftCollapsed && (
+          {lesson && previewFile && (
             <>
-              <CustomResizablePanelLeftZone>
-                <div className="h-full overflow-y-auto">
-                  {loading ? (
-                    <LessonSkeleton />
-                  ) : lesson ? (
-                    <LessonDisplay
-                      lesson={lesson}
-                      files={files}
-                      onFilePreview={setPreviewFile}
-                      onFileDownload={handleFileDownload}
-                    />
-                  ) : (
-                    <EmptyState message="No lesson available." />
-                  )}
-                </div>
-              </CustomResizablePanelLeftZone>
-              <CustomResizablePanelHandle />
+              <SnapPanel
+                id="file"
+                title={previewFile.filename}
+                defaultSize="35%"
+                expandKey={previewFile.filename}
+                onClose={() => setPreviewFile(null)}
+                actions={
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    onClick={() => handleFileDownload(previewFile)}
+                    aria-label={`Download ${previewFile.filename}`}
+                    title="Download"
+                    className="text-muted-foreground hover:text-foreground"
+                  >
+                    <Download className="h-4 w-4" />
+                  </Button>
+                }
+              >
+                <FilePreviewPanel
+                  ownerId={lesson.authorId}
+                  file={previewFile}
+                  onDownload={handleFileDownload}
+                />
+              </SnapPanel>
+              <ResizableHandle />
             </>
           )}
 
-          {/* RIGHT — Exam WIP */}
-          {!rightCollapsed && (
-            <CustomResizablePanelRightZone>
-              <div className="h-full overflow-y-auto p-6">
-                <div className="rounded-xl border border-dashed border-border bg-muted/30 p-6">
-                  <h2 className="text-lg font-semibold tracking-tight">Exam</h2>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    This section is under development.
-                  </p>
-                </div>
+          <SnapPanel
+            id="lesson"
+            title="Lesson"
+            defaultSize={previewFile ? "40%" : "75%"}
+            actions={
+              isOwner && lesson ? (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => changePageLessonEdit(lesson.author.username, lesson.slug)}
+                  className="gap-1.5"
+                >
+                  <Edit className="h-4 w-4" />
+                  Edit
+                </Button>
+              ) : null
+            }
+          >
+            {loading ? (
+              <LessonSkeleton />
+            ) : lesson ? (
+              <LessonDisplay
+                lesson={lesson}
+                files={files}
+                onFilePreview={setPreviewFile}
+                onFileDownload={handleFileDownload}
+              />
+            ) : (
+              <EmptyState message="No lesson available." />
+            )}
+          </SnapPanel>
+
+          <ResizableHandle />
+
+          <SnapPanel id="exam" title="Exam" defaultSize="25%">
+            <div className="p-6">
+              <div className="rounded-xl border border-dashed border-border bg-muted/30 p-6">
+                <h2 className="text-lg font-semibold tracking-tight">Exam</h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  This section is under development.
+                </p>
               </div>
-            </CustomResizablePanelRightZone>
-          )}
+            </div>
+          </SnapPanel>
         </CustomResizablePanelGroup>
-
-        {lesson && (
-          <FilePreviewDialog
-            ownerId={lesson.authorId}
-            file={previewFile}
-            onClose={() => setPreviewFile(null)}
-            onDownload={handleFileDownload}
-          />
-        )}
-
-        {/* Floating re-open buttons when a panel is collapsed */}
-        {leftCollapsed && (
-          <button
-            onClick={toggleLeft}
-            aria-label="Open lesson panel"
-            className="absolute left-3 top-3 z-10 rounded-md border border-border bg-background/90 p-2 text-muted-foreground shadow-sm backdrop-blur transition hover:border-primary/50 hover:text-foreground"
-          >
-            <PanelLeftClose className="h-4 w-4" />
-          </button>
-        )}
-        {rightCollapsed && (
-          <button
-            onClick={toggleRight}
-            aria-label="Open exam panel"
-            className="absolute right-3 top-3 z-10 rounded-md border border-border bg-background/90 p-2 text-muted-foreground shadow-sm backdrop-blur transition hover:border-primary/50 hover:text-foreground"
-          >
-            <PanelRightClose className="h-4 w-4 -scale-x-100" />
-          </button>
-        )}
       </div>
     </div>
   )

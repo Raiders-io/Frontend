@@ -17,6 +17,7 @@ import {
 import { Collapsible, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { PATHS } from "@/utils/router/paths"
 import type { CardVariant } from "@/utils/types/common"
+import { MarkdownContent } from "../MarkdownContent"
 
 
 interface LessonCardProps {
@@ -212,10 +213,11 @@ export default function LessonCard({
     <CardDescription
       className={cn(
         lessonStyle.Description[variant],
+        "rounded-md border border-border/60 bg-muted/40 px-2.5 py-1.5",
         isDefault && open && "line-clamp-none"
       )}
     >
-      {description}
+      <MarkdownContent content={description} className="box-border" />
     </CardDescription>
   ) : (
     <CardDescription
