@@ -4,7 +4,7 @@ import type { PaginationParams } from "@/utils/types/common"
 import type {
   Lesson,
   LessonSearchParams,
-  PaginatedLessonsResponse,
+  Paginated,
   Tag,
   file,
 } from "@/utils/types/lesson"
@@ -17,13 +17,13 @@ import type {
 
 export const lessonService = {
 
-  getAllLessons: async (params: PaginationParams = {}): Promise<PaginatedLessonsResponse> => {
-    const { data } = await api.get<PaginatedLessonsResponse>("/api/v1/lessons", { params })
+  getAllLessons: async (params: PaginationParams = {}): Promise<Paginated<Lesson>> => {
+    const { data } = await api.get<Paginated<Lesson>>("/api/v1/lessons", { params })
     return data
   },
 
-  getLessonByAuthor: async (author: string): Promise<PaginatedLessonsResponse> => {
-    const { data } = await api.get<PaginatedLessonsResponse>(`/api/v1/lessons/cnt/${author}`)
+  getLessonByAuthor: async (author: string, params: PaginationParams = {}): Promise<Paginated<Lesson>> => {
+    const { data } = await api.get<Paginated<Lesson>>(`/api/v1/lessons/cnt/${author}`, { params })
     return data
   },
 
@@ -69,8 +69,8 @@ export const lessonService = {
   searchLessons: async (
     params: LessonSearchParams = {},
     signal?: AbortSignal,
-  ): Promise<PaginatedLessonsResponse> => {
-    const { data } = await api.get<PaginatedLessonsResponse>("/api/v1/search", {
+  ): Promise<Paginated<Lesson>> => {
+    const { data } = await api.get<Paginated<Lesson>>("/api/v1/search", {
       params,
       paramsSerializer: {
         indexes: null, // Ensures tags array is serialized correctly (e.g., tags=a&tags=b)

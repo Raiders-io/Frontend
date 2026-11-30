@@ -35,6 +35,7 @@ export function MyLearning() {
       <CarouselSection
         title="Ongoing lessons"
         query={ongoing}
+        getKey={(l) => l.id}
         emptyText="No ongoing lessons at the moment."
         errorText="Impossible to load lessons."
         renderItem={(l) => (
@@ -49,6 +50,7 @@ export function MyLearning() {
       />
       <CarouselSection
         title="Completed lessons"
+        getKey={(l) => l.id}
         query={completed}
         emptyText="No completed lessons at the moment."
         errorText="Impossible to load lessons."

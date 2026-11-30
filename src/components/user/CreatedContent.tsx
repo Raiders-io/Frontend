@@ -10,6 +10,7 @@ export function CreatedContent({ userId }: { userId: string }) {
     <div className="space-y-6">
       <CarouselSection
         title="Lessons created"
+        getKey={(l) => l.lessonId}
         query={lessons}
         emptyText="No lessons created yet."
         errorText="Failed to load lessons."

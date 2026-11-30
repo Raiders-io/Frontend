@@ -24,18 +24,20 @@ const PRELOAD_DISTANCE = 3
 const SLIDE = "pl-3 basis-full sm:basis-1/2 lg:basis-1/3"
 const ARROW = "hidden sm:inline-flex"
 
-interface Props<T extends { id: string | number }> {
+interface Props<T> {
   title: string
   query: UseInfiniteQueryResult<InfiniteData<Paginated<T>>, Error>
+  getKey: (item: T) => string | number
   emptyText: string
   errorText?: string
   renderItem: (item: T) => ReactNode
 }
 
-export function CarouselSection<T extends { id: string | number }>({
+export function CarouselSection<T>({
   title,
   query,
   emptyText,
+  getKey,
   errorText = "Failed to load this section.",
   renderItem,
 }: Props<T>) {
@@ -112,7 +114,7 @@ export function CarouselSection<T extends { id: string | number }>({
       >
         <CarouselContent className="-ml-3">
           {items.map((item) => (
-            <CarouselItem key={item.id} className={SLIDE}>
+            <CarouselItem key={getKey(item)} className={SLIDE}>
               {renderItem(item)}
             </CarouselItem>
           ))}
