@@ -10,6 +10,7 @@ import {
   PanelRightClose,
   PanelRightOpen,
 } from "lucide-react"
+import type { GroupProps } from "react-resizable-panels"
 import {
   createContext,
   useContext,
@@ -42,8 +43,10 @@ function useResizableZones(): ResizableZonesContextType {
 
 export function CustomResizablePanelGroup({
   children,
+  groupRef,
 }: {
   children: ReactNode
+  groupRef?: GroupProps["groupRef"]
 }) {
   const [LeftZoneVisible, setLeftZoneVisible] = useState(true)
   const [RightZoneVisible, setRightZoneVisible] = useState(true)
@@ -57,7 +60,7 @@ export function CustomResizablePanelGroup({
         setRightZoneVisible,
       }}
     >
-      <ResizablePanelGroup orientation="horizontal">
+      <ResizablePanelGroup orientation="horizontal" groupRef={groupRef}>
         {children}
       </ResizablePanelGroup>
     </ResizableZonesContext.Provider>
