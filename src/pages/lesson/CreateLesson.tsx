@@ -1,5 +1,6 @@
 import LessonForm from "@/components/lesson/LessonForm"
 import { lessonService } from "@/services/lesson_service"
+import { changePageLessons } from "@/utils/router/changePage"
 import type { CreateLessonPayload } from "@/utils/schema/lessonSchema"
 import { toast } from "sonner"
 // import FileListWidget from "@/components/FileListWidget"
@@ -14,6 +15,7 @@ export default function LessonCreationPage() {
     try {
       await lessonService.createLesson(values)
       toast.success("Lesson created successfully!")
+      changePageLessons()
     } catch (error) {
       console.error("Error creating lesson:", error)
     }
@@ -25,7 +27,7 @@ export default function LessonCreationPage() {
         <LessonForm
           mode="create"
           onSubmit={handleSubmit}
-          // renderAttachmentPicker={(p) => <FileListWidget mode="compact" {...p} />}
+        // renderAttachmentPicker={(p) => <FileListWidget mode="compact" {...p} />}
         />
       </div>
     </div>

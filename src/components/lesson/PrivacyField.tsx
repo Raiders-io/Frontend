@@ -11,22 +11,22 @@ interface PrivacyFieldProps {
   className?: string
   /** Override the default copy if another page needs different wording */
   labels?: {
-    private: { title: string; description: string,icon: React.ReactNode}
-    public: { title: string; description: string,icon: React.ReactNode}
-    
+    private: { title: string; description: string, icon: React.ReactNode }
+    public: { title: string; description: string, icon: React.ReactNode }
+
   }
 }
 
 const DEFAULT_LABELS: NonNullable<PrivacyFieldProps["labels"]> = {
   private: {
     title: "Private Lesson",
-    description: "Only you and explicitly invited users can view this lesson.",
-    icon: <GlobeOff/>,
+    description: "Only you can view this lesson.",
+    icon: <GlobeOff />,
   },
   public: {
     title: "Public Lesson",
     description: "Everyone can see this lesson and create exams.",
-    icon: <Globe/>,
+    icon: <Globe />,
   },
 }
 
@@ -58,7 +58,7 @@ export default function PrivacyField({
         </FieldLabel>
         <FieldDescription>
           {copy.description}
-          </FieldDescription>
+        </FieldDescription>
       </div>
 
     </Field>

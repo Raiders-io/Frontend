@@ -10,7 +10,7 @@ import { useParams } from "react-router-dom";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "sonner";
 import { FileText } from "lucide-react";
-import { changePageLessons } from "@/utils/router/changePage";
+import { changePageLessons, changePageLessonView } from "@/utils/router/changePage";
 
 export default function EditLessonPage() {
   const { author, slug } = useParams<{ author: string; slug: string }>()
@@ -51,6 +51,7 @@ export default function EditLessonPage() {
         throw Error("Lesson not found")
       await lessonService.updateLessonById(lesson.lessonId, values)
       toast.success("Lesson updated successfully!")
+      changePageLessonView(author ?? '', slug ?? '')
     } catch (error) {
       console.error("Error creating lesson:", error)
     }

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react"
 import type { PanelImperativeHandle } from "react-resizable-panels"
 import { ResizablePanel } from "@/components/ui/resizable"
 import { Button } from "@/components/ui/button"
-import { PanelLeftOpen, X } from "lucide-react"
+import { Eye, EyeClosed } from "lucide-react"
 
 // Dragging a panel below this size snaps it closed onto a rail.
 export const SNAP_THRESHOLD = "20%"
@@ -65,7 +65,7 @@ export default function SnapPanel({
           title={`Open ${title}`}
           className="flex h-full w-full flex-col items-center gap-3 bg-card py-4 text-muted-foreground transition-colors hover:text-foreground"
         >
-          <PanelLeftOpen className="h-4 w-4 shrink-0 -scale-x-100" />
+          <EyeClosed className="h-4 w-4 shrink-0 -scale-x-100" />
           <span className="truncate text-xs font-semibold uppercase tracking-wide [writing-mode:vertical-rl]">
             {title}
           </span>
@@ -85,7 +85,7 @@ export default function SnapPanel({
               title="Close"
               className="text-muted-foreground hover:text-foreground"
             >
-              <X className="h-4 w-4" />
+              <Eye className="h-4 w-4" />
             </Button>
           </header>
           <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
