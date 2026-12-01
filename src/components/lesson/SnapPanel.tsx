@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react"
+import { useRef, type ReactNode } from "react"
 import type { PanelImperativeHandle } from "react-resizable-panels"
 import { ResizablePanel } from "@/components/ui/resizable"
 import { Button } from "@/components/ui/button"
@@ -6,18 +6,24 @@ import { Eye, EyeClosed } from "lucide-react"
 
 // Dragging a panel below this size snaps it closed onto a rail.
 export const SNAP_THRESHOLD = "20%"
-const RAIL_SIZE = 48
+export const RAIL_SIZE = 48
 
 interface SnapPanelProps {
   id: string
   title: string
   defaultSize: string
-  /** Extra header controls, rendered before the close button. */
+  /** Extra header controls, rendered before the hide button. */
   actions?: ReactNode
-  /** Close action. Defaults to collapsing the panel onto its rail. */
-  onClose?: () => void
-  /** Re-opens the panel whenever this value changes (e.g. another file is picked). */
-  expandKey?: string
+  /** Whether the panel is on its rail. The parent owns this and lays out the group. */
+  collapsed: boolean
+  /** Hides the panel onto its rail. */
+  onHide: () => void
+  /** Re-opens the panel from its rail. */
+  onShow: () => void
+  /** False when hiding would leave no open panel to take the space. */
+  canCollapse?: boolean
+  /** Reports snaps caused by dragging the separator. */
+  onCollapsedChange?: (collapsed: boolean) => void
   children: ReactNode
 }
 
@@ -26,26 +32,14 @@ export default function SnapPanel({
   title,
   defaultSize,
   actions,
-  onClose,
-  expandKey,
+  collapsed,
+  onHide,
+  onShow,
+  canCollapse = true,
+  onCollapsedChange,
   children,
 }: SnapPanelProps) {
   const panelRef = useRef<PanelImperativeHandle | null>(null)
-  const [collapsed, setCollapsed] = useState(false)
-  const lastExpandKey = useRef(expandKey)
-
-  // Only react to a real change: calling the imperative handle on mount throws
-  // "Panel constraints not found" because the group has not registered the panel yet.
-  useEffect(() => {
-    if (lastExpandKey.current === expandKey) return
-    lastExpandKey.current = expandKey
-    panelRef.current?.expand()
-  }, [expandKey])
-
-  const handleClose = () => {
-    if (onClose) onClose()
-    else panelRef.current?.collapse()
-  }
 
   return (
     <ResizablePanel
@@ -55,12 +49,12 @@ export default function SnapPanel({
       minSize={SNAP_THRESHOLD}
       collapsible
       collapsedSize={RAIL_SIZE}
-      onResize={() => setCollapsed(panelRef.current?.isCollapsed() ?? false)}
+      onResize={() => onCollapsedChange?.(panelRef.current?.isCollapsed() ?? false)}
     >
       {collapsed ? (
         <button
           type="button"
-          onClick={() => panelRef.current?.expand()}
+          onClick={onShow}
           aria-label={`Open ${title}`}
           title={`Open ${title}`}
           className="flex h-full w-full flex-col items-center gap-3 bg-card py-4 text-muted-foreground transition-colors hover:text-foreground"
@@ -80,9 +74,10 @@ export default function SnapPanel({
             <Button
               variant="ghost"
               size="icon-sm"
-              onClick={handleClose}
-              aria-label={`Close ${title}`}
-              title="Close"
+              onClick={onHide}
+              disabled={!canCollapse}
+              aria-label={`Hide ${title}`}
+              title={canCollapse ? "Hide panel" : "Keep at least one panel open"}
               className="text-muted-foreground hover:text-foreground"
             >
               <Eye className="h-4 w-4" />

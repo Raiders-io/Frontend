@@ -1,15 +1,16 @@
 import { CustomResizablePanelGroup } from "@/components/CustomResizablePanel"
 import LessonDisplay from "@/components/lesson/LessonDisplay"
 import FilePreviewPanel from "@/components/lesson/FilePreviewPanel"
-import SnapPanel from "@/components/lesson/SnapPanel"
+import SnapPanel, { RAIL_SIZE } from "@/components/lesson/SnapPanel"
 import { ResizableHandle } from "@/components/ui/resizable"
 import { lessonService } from "@/services/lesson_service"
 import { objectService } from "@/services/object_service"
 import { toast } from "sonner"
 import { useParams, Link } from "react-router-dom"
 import { useEffect, useState } from "react"
+import { useGroupCallbackRef, type GroupImperativeHandle } from "react-resizable-panels"
 import type { Lesson, file as FileItem } from "@/utils/types/lesson"
-import { ArrowLeft, Download, Edit } from "lucide-react"
+import { ArrowLeft, Download, Edit, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/utils/lib/shadcn"
 import { changePageBack, changePageLessonEdit } from "@/utils/router/changePage"
@@ -19,12 +20,26 @@ interface LessonPageProps {
   className?: string
 }
 
+const PANEL_IDS = ["file", "lesson", "exam"] as const
+type PanelId = (typeof PANEL_IDS)[number]
+const DEFAULT_OPEN_SIZE: Record<PanelId, number> = { file: 35, lesson: 40, exam: 25 }
+
 export default function LessonPage({ className }: LessonPageProps) {
   const { author, slug } = useParams<{ author: string; slug: string }>()
   const [lesson, setLesson] = useState<Lesson | null>(null)
   const [files, setFiles] = useState<FileItem[]>([])
   const [previewFile, setPreviewFile] = useState<FileItem | null>(null)
   const [loading, setLoading] = useState<boolean>(true)
+  // Which snap panels are on their rail. Snapping by drag is reported back through onCollapsedChange.
+  const [collapsed, setCollapsed] = useState<Record<PanelId, boolean>>({
+    file: false,
+    lesson: false,
+    exam: false,
+  })
+  // Open size of each panel, remembered so a shown panel comes back at its previous size.
+  const [openSizes, setOpenSizes] = useState<Record<PanelId, number>>(DEFAULT_OPEN_SIZE)
+  const [group, setGroup] = useGroupCallbackRef()
+  const [container, setContainer] = useState<HTMLDivElement | null>(null)
   const currentUserId = useAuthStore((s) => s.user?.id)
   const isOwner = Boolean(lesson && currentUserId && currentUserId === lesson.authorId)
 
@@ -70,6 +85,65 @@ export default function LessonPage({ className }: LessonPageProps) {
     }
   }
 
+  const syncCollapsed = (id: PanelId, value: boolean) =>
+    setCollapsed((prev) => (prev[id] === value ? prev : { ...prev, [id]: value }))
+
+  const showFile = Boolean(lesson && previewFile)
+  const visible = PANEL_IDS.filter((id) => id !== "file" || showFile)
+  // Hiding the last open panel is refused: nothing would be left to take the space.
+  const canCollapse = visible.filter((id) => !collapsed[id]).length > 1
+
+  // The library's own collapse hands the freed space to a neighbour it picks, which can be
+  // a panel already on its rail, so the two swap places. Lay the group out by hand instead:
+  // rails keep their size and the open panels share the rest.
+  // Called from event handlers only, with the group and container width read there.
+  const setPanelCollapsed = (
+    id: PanelId,
+    value: boolean,
+    group: GroupImperativeHandle | null,
+    width: number | undefined,
+  ) => {
+    if (!group || !width) return
+
+    const layout = group.getLayout()
+    const railPct = (RAIL_SIZE / width) * 100
+    const isRail = (p: PanelId) => (p === id ? value : collapsed[p])
+    const rails = visible.filter(isRail)
+    const open = visible.filter((p) => !isRail(p))
+    const freeTotal = 100 - rails.length * railPct
+
+    // Showing a panel gives it back the size it had; the other open panels keep their ratio.
+    const weight = (p: PanelId) =>
+      p === id && !value ? openSizes[p] : (layout[p] ?? 0)
+    const weightSum = open.reduce((sum, p) => sum + weight(p), 0)
+
+    const next: Record<string, number> = {}
+    rails.forEach((p) => {
+      next[p] = railPct
+    })
+    open.forEach((p) => {
+      next[p] = weightSum > 0 ? (freeTotal * weight(p)) / weightSum : freeTotal / open.length
+    })
+
+    if (value) setOpenSizes((prev) => ({ ...prev, [id]: layout[id] ?? prev[id] }))
+    group.setLayout(next)
+    syncCollapsed(id, value)
+  }
+
+  const panelProps = (id: PanelId) => ({
+    collapsed: collapsed[id],
+    canCollapse,
+    onHide: () => setPanelCollapsed(id, true, group, container?.clientWidth),
+    onShow: () => setPanelCollapsed(id, false, group, container?.clientWidth),
+    onCollapsedChange: (value: boolean) => syncCollapsed(id, value),
+  })
+
+  // A newly picked file opens its panel if the user had hidden it.
+  const openFile = (file: FileItem) => {
+    setPreviewFile(file)
+    if (collapsed.file) setPanelCollapsed("file", false, group, container?.clientWidth)
+  }
+
   if (!loading && !lesson) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
@@ -103,27 +177,38 @@ export default function LessonPage({ className }: LessonPageProps) {
       </header>
 
       {/* ---------- Panels: file · lesson · exam ---------- */}
-      <div className="relative flex-1 overflow-hidden">
-        <CustomResizablePanelGroup>
+      <div ref={setContainer} className="relative flex-1 overflow-hidden">
+        <CustomResizablePanelGroup groupRef={setGroup}>
           {lesson && previewFile && (
             <>
               <SnapPanel
                 id="file"
                 title={previewFile.filename}
                 defaultSize="35%"
-                expandKey={previewFile.filename}
-                onClose={() => setPreviewFile(null)}
+                {...panelProps("file")}
                 actions={
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    onClick={() => handleFileDownload(previewFile)}
-                    aria-label={`Download ${previewFile.filename}`}
-                    title="Download"
-                    className="text-muted-foreground hover:text-foreground"
-                  >
-                    <Download className="h-4 w-4" />
-                  </Button>
+                  <>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      onClick={() => handleFileDownload(previewFile)}
+                      aria-label={`Download ${previewFile.filename}`}
+                      title="Download"
+                      className="text-muted-foreground hover:text-foreground"
+                    >
+                      <Download className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      onClick={() => setPreviewFile(null)}
+                      aria-label="Close file"
+                      title="Close file"
+                      className="text-muted-foreground hover:text-foreground"
+                    >
+                      <X className="h-4 w-4" />
+                    </Button>
+                  </>
                 }
               >
                 <FilePreviewPanel
@@ -140,6 +225,7 @@ export default function LessonPage({ className }: LessonPageProps) {
             id="lesson"
             title="Lesson"
             defaultSize={previewFile ? "40%" : "75%"}
+            {...panelProps("lesson")}
             actions={
               isOwner && lesson ? (
                 <Button
@@ -160,7 +246,7 @@ export default function LessonPage({ className }: LessonPageProps) {
               <LessonDisplay
                 lesson={lesson}
                 files={files}
-                onFilePreview={setPreviewFile}
+                onFilePreview={openFile}
                 onFileDownload={handleFileDownload}
               />
             ) : (
@@ -170,7 +256,12 @@ export default function LessonPage({ className }: LessonPageProps) {
 
           <ResizableHandle />
 
-          <SnapPanel id="exam" title="Exam" defaultSize="25%">
+          <SnapPanel
+            id="exam"
+            title="Exam"
+            defaultSize="25%"
+            {...panelProps("exam")}
+          >
             <div className="p-6">
               <div className="rounded-xl border border-dashed border-border bg-muted/30 p-6">
                 <h2 className="text-lg font-semibold tracking-tight">Exam</h2>
