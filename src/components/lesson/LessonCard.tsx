@@ -17,7 +17,7 @@ import {
 import { Collapsible, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { PATHS } from "@/utils/router/paths"
 import type { CardVariant } from "@/utils/types/common"
-import { MarkdownContent } from "../MarkdownContent"
+import { MarkdownContent } from "@/components/MarkdownContent"
 
 
 interface LessonCardProps {

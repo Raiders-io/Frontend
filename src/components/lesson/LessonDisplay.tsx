@@ -15,7 +15,7 @@ import {
 } from "lucide-react"
 import { Link } from "react-router-dom"
 import { cn } from "@/utils/lib/shadcn"
-import { MarkdownContent } from "../MarkdownContent"
+import { MarkdownContent } from "@/components/MarkdownContent"
 
 interface LessonDisplayProps {
   lesson: Lesson

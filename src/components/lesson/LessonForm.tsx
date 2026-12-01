@@ -164,21 +164,21 @@ export default function LessonForm({
               )}
             />
             <Field data-invalid={!!errors.tags} className="flex-1">
-            <Controller
-              name="tags"
-              control={control}
-              render={({ field }) => (
-                <TagsField
-                  value={field.value}
-                  onChange={field.onChange}
-                  disabled={disabled}
-                  className="flex-1"
-                  aria-invalid={!!errors.tags}
+              <Controller
+                name="tags"
+                control={control}
+                render={({ field }) => (
+                  <TagsField
+                    value={field.value}
+                    onChange={field.onChange}
+                    disabled={disabled}
+                    className="flex-1"
+                    aria-invalid={!!errors.tags}
 
-                />
-              )}
-            />
-            {errors.tags && <FieldError>{errors.tags.message}</FieldError>}
+                  />
+                )}
+              />
+              {errors.tags && <FieldError>{errors.tags.message}</FieldError>}
             </Field>
           </div>
 
