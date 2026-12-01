@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useState } from "react"
 import { lessonService } from "@/services/lesson_service"
 import type { Lesson } from "@/utils/types/lesson"
 import type { file as FileItem } from "@/utils/types/lesson"
@@ -6,14 +6,12 @@ import LessonCard from "@/components/lesson/LessonCard"
 import { Button } from "@/components/ui/button"
 import {
   Plus,
-  FileText,
   Lock,
   Globe,
   LayoutGrid,
   List,
 } from "lucide-react"
 import LessonActions from "@/components/lesson/LessonActions"
-import FileLessonsView from "@/components/lesson/FileLessonsView"
 import { changePageLessonCreate } from "@/utils/router/changePage"
 import SelectPanel from "@/components/search/SelectPanel"
 import BackgroundPanel from "@/components/homemade/BackgroundPanel"
@@ -21,7 +19,7 @@ import type { ItemLayout } from "@/components/search/ItemGrid"
 import PaginatedGrid from "@/components/search/PaginatedGrid"
 import { useSearchQueryParams } from "@/utils/hooks/searchParams"
 
-type ViewMode = "all" | "public" | "private" | "by-file"
+type ViewMode = "all" | "public" | "private"
 
 export default function MyLessonsPage() {
   const { page, limit, setPage } = useSearchQueryParams()
@@ -31,25 +29,52 @@ export default function MyLessonsPage() {
   const [loading, setLoading] = useState(true)
   const [viewMode, setViewMode] = useState<ViewMode>("all")
   const [layout, setLayout] = useState<ItemLayout>('grid')
-  const [selectedFilename, setSelectedFilename] = useState<string | null>(null)
+  // Totals for each tab, fetched independently of the active tab and page.
+  const [counts, setCounts] = useState({ all: 0, public: 0, private: 0 })
+  // Bumped after a change (privacy toggle, delete) to refetch the list and the counts.
+  const [reloadKey, setReloadKey] = useState(0)
 
-  // Derived from the lessons so attachment changes are reflected in "By File".
-  const files = useMemo(() => {
-    const allFiles = new Map<string, FileItem>()
-    for (const lesson of lessons) {
-      for (const file of lesson.files ?? []) {
-        allFiles.set(file.filename, file)
+  // "all" sends no visibility filter; public/private are filtered by the server before pagination.
+  const visibility = viewMode === "all" ? undefined : viewMode
+
+  // Switching tab restarts pagination on the new tab's first page.
+  const changeViewMode = (mode: ViewMode) => {
+    setViewMode(mode)
+    setPage(1)
+  }
+
+  // One-item requests: only meta.total is used, so each count is exact and cheap.
+  useEffect(() => {
+    let cancelled = false
+    const fetchCounts = async () => {
+      try {
+        const [all, pub, priv] = await Promise.all([
+          lessonService.getAllLessons({ page: 1, limit: 1 }),
+          lessonService.getAllLessons({ page: 1, limit: 1, visibility: "public" }),
+          lessonService.getAllLessons({ page: 1, limit: 1, visibility: "private" }),
+        ])
+        if (cancelled) return
+        setCounts({
+          all: all?.meta?.total ?? 0,
+          public: pub?.meta?.total ?? 0,
+          private: priv?.meta?.total ?? 0,
+        })
+      } catch (error) {
+        if (!cancelled) console.error("Error fetching lesson counts:", error)
       }
     }
-    return Array.from(allFiles.values())
-  }, [lessons])
+    fetchCounts()
+    return () => {
+      cancelled = true
+    }
+  }, [reloadKey])
 
   useEffect(() => {
     let cancelled = false
     const fetchData = async () => {
       setLoading(true)
       try {
-        const response = await lessonService.getAllLessons({ page, limit })
+        const response = await lessonService.getAllLessons({ page, limit, visibility })
         if (cancelled) return
         setLessons(Array.isArray(response?.data) ? response.data : [])
         setTotal(response?.meta?.total ?? 0)
@@ -64,7 +89,7 @@ export default function MyLessonsPage() {
     return () => {
       cancelled = true
     }
-  }, [page, limit])
+  }, [page, limit, visibility, reloadKey])
 
   const handleTogglePrivacy = async (lessonId: string) => {
     try {
@@ -76,13 +101,8 @@ export default function MyLessonsPage() {
       await lessonService.updateLessonById(lessonId, {
         privacy: !lesson.isPrivate,
       })
-      setLessons((prev) =>
-        prev.map((l) =>
-          l.lessonId === lessonId
-            ? { ...l, isPrivate: !l.isPrivate }
-            : l
-        )
-      )
+      // The lesson may now belong to the other tab, so reload rather than patch locally.
+      setReloadKey((k) => k + 1)
     } catch (error) {
       console.error("Error toggling privacy:", error)
     }
@@ -100,28 +120,21 @@ export default function MyLessonsPage() {
         return (
           <>
             <LayoutGrid className="h-3.5 w-3.5" />
-            All ({total})
+            All ({counts.all})
           </>
         )
       case "public":
         return (
           <>
             <Globe className="h-3.5 w-3.5" />
-            Public ({publicCount})
+            Public ({counts.public})
           </>
         )
       case "private":
         return (
           <>
             <Lock className="h-3.5 w-3.5" />
-            Private ({privateCount})
-          </>
-        )
-      case "by-file":
-        return (
-          <>
-            <FileText className="h-3.5 w-3.5" />
-            By File
+            Private ({counts.private})
           </>
         )
     }
@@ -131,25 +144,11 @@ export default function MyLessonsPage() {
     if (!confirm("Are you sure you want to delete this lesson?")) return
     try {
       await lessonService.deleteLessonById(lessonId)
-      setLessons((prev) =>
-        prev.filter((l) => l.lessonId !== lessonId)
-      )
-      setTotal((prev) => Math.max(0, prev - 1))
+      setReloadKey((k) => k + 1)
     } catch (error) {
       console.error("Error deleting lesson:", error)
     }
   }
-
-  const filteredLessons = useMemo(() => {
-    return lessons.filter((lesson) => {
-      if (viewMode === "public") return !lesson.isPrivate
-      if (viewMode === "private") return lesson.isPrivate
-      return true
-    })
-  }, [lessons, viewMode])
-
-  const publicCount = lessons.filter((l) => !l.isPrivate).length
-  const privateCount = lessons.filter((l) => l.isPrivate).length
 
   if (loading && lessons.length === 0) {
     return (
@@ -159,7 +158,8 @@ export default function MyLessonsPage() {
     )
   }
 
-  if (!loading && total === 0) {
+  // Only the "all" tab decides the page-level empty state; an empty public/private tab stays inside the panel.
+  if (!loading && total === 0 && viewMode === "all") {
     return (
       <BackgroundPanel>
         <div className="flex flex-col items-center justify-center py-20 text-center">
@@ -186,13 +186,13 @@ export default function MyLessonsPage() {
   return (
     <BackgroundPanel
       title="My Lessons"
-      subtitle={`${total} ${total === 1 ? "lesson" : "lessons"}`}
+      subtitle={`${counts.all} ${counts.all === 1 ? "lesson" : "lessons"}`}
       controls={
         <div className="flex flex-wrap items-center - gap-2">
           <SelectPanel
-            options={["all", "public", "private", "by-file"]}
+            options={["all", "public", "private"]}
             viewMode={viewMode}
-            setViewMode={setViewMode}
+            setViewMode={changeViewMode}
             render={PanelRender}
           />
           <SelectPanel
@@ -209,30 +209,7 @@ export default function MyLessonsPage() {
         </div>
       }
       toolbar={
-        <div
-          className={
-            viewMode === "by-file"
-              ? "flex items-center gap-2"
-              : "flex justify-end"
-          }
-        >
-          {/* File filter (only visible in "by-file" mode) */}
-          {viewMode === "by-file" && (
-            <select
-              value={selectedFilename ?? ""}
-              onChange={(e) => setSelectedFilename(e.target.value || null)}
-              className="rounded-md border border-border bg-background px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
-            >
-              <option value="">All files</option>
-              {files.map((file) => (
-                <option key={file.filename} value={file.filename}>
-                  {file.filename}
-                </option>
-              ))}
-            </select>
-          )}
-
-          {/* Always visible */}
+        <div className="flex justify-end">
           <Button size="sm" className="gap-2" onClick={changePageLessonCreate}>
             <Plus className="h-4 w-4" />
             New Lesson
@@ -241,38 +218,30 @@ export default function MyLessonsPage() {
       }
     >
       {/* Content */}
-      {viewMode === "by-file" ? (
-        <FileLessonsView
-          lessons={lessons}
-          files={files}
-          selectedFilename={selectedFilename}
-        />
-      ) : (
-        <PaginatedGrid
-          items={filteredLessons.map((lesson) => ({ kind: "lesson", data: lesson }))}
-          loading={loading}
-          limit={limit}
-          currentPage={page}
-          totalPages={lastPage}
-          onPageChange={setPage}
-          layout={layout}
-          getKey={(item) => item.data.lessonId}
-          renderItem={(item) =>
-            <LessonCard
-              lesson={item.data}
-              variant={layout === 'grid' ? 'default' : 'preview'}
-              actions={
-                <LessonActions
-                  lesson={item.data}
-                  onTogglePrivacy={handleTogglePrivacy}
-                  onDelete={handleDelete}
-                  onFilesChange={handleFilesChange}
-                />
-              }
-            />
-          }
-        />
-      )}
+      <PaginatedGrid
+        items={lessons.map((lesson) => ({ kind: "lesson", data: lesson }))}
+        loading={loading}
+        limit={limit}
+        currentPage={page}
+        totalPages={lastPage}
+        onPageChange={setPage}
+        layout={layout}
+        getKey={(item) => item.data.lessonId}
+        renderItem={(item) =>
+          <LessonCard
+            lesson={item.data}
+            variant={layout === 'grid' ? 'default' : 'preview'}
+            actions={
+              <LessonActions
+                lesson={item.data}
+                onTogglePrivacy={handleTogglePrivacy}
+                onDelete={handleDelete}
+                onFilesChange={handleFilesChange}
+              />
+            }
+          />
+        }
+      />
     </BackgroundPanel>
   )
 }
