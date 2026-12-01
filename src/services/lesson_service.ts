@@ -17,7 +17,10 @@ import type {
 
 export const lessonService = {
 
-  getAllLessons: async (params: PaginationParams = {}): Promise<Paginated<Lesson>> => {
+  // visibility omitted -> all lessons of the caller; "public"/"private" -> filtered before pagination.
+  getAllLessons: async (
+    params: PaginationParams & { visibility?: "public" | "private" } = {},
+  ): Promise<Paginated<Lesson>> => {
     const { data } = await api.get<Paginated<Lesson>>("/api/v1/lessons", { params })
     return data
   },
