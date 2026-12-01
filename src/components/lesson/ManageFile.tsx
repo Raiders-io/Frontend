@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
-import { Paperclip, X } from "lucide-react"
+import { AlertTriangle, Paperclip, X } from "lucide-react"
 import {
   Dialog,
   DialogContent,
@@ -9,6 +9,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import {
   Item,
@@ -133,6 +134,13 @@ export default function ManageFile({
             to attach or detach it.
           </DialogDescription>
         </DialogHeader>
+
+        <Alert variant="destructive">
+          <AlertTriangle />
+          <AlertDescription>
+            Attaching a private file to a lesson makes it public.
+          </AlertDescription>
+        </Alert>
 
         <section className="space-y-2">
           <div className="flex items-center justify-between">
