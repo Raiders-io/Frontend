@@ -1,6 +1,7 @@
 import type { ComponentProps } from "react"
 import { useParams } from "react-router-dom"
 import axios from "axios"
+import { Eye } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Empty,
@@ -128,18 +129,20 @@ function ProfileSkeleton({ mode }: { mode: ProfileMode }) {
     >
       <span className="sr-only">Loading profile…</span>
 
-      {/* Header : avatar + nom + action (présente dans les 3 modes) */}
       <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-6">
         <Skeleton className="size-24 shrink-0 rounded-full" />
         <div className="w-full flex-1 space-y-2">
           <Skeleton className="mx-auto h-7 w-48 sm:mx-0" />
           <Skeleton className="mx-auto h-4 w-28 sm:mx-0" />
         </div>
-        <Skeleton
-          className={`h-9 shrink-0 rounded-md ${
-            mode === "guest" ? "w-40" : "w-24"
-          }`}
-        />
+        <div className="flex shrink-0 flex-col items-end gap-2">
+          <Skeleton
+            className={`h-11 shrink-0 rounded-md ${
+              mode === "guest" ? "w-50" : "w-30"
+            }`}
+          />
+          {isOwner && <Skeleton className="h-4 w-32 shrink-0 rounded-md" />}
+        </div>
       </div>
 
       {/* Corps : même structure que le rendu final */}
@@ -219,8 +222,6 @@ function ProfileContent({
     : null
 
   return (
-    // `isolate` crée un stacking context : le -z-10 du fond reste
-    // derrière le contenu sans passer derrière le body/layout parent.
     <div className="relative isolate min-h-dvh w-full">
       <ProfileBackground user={user} isLoading={isPending && !error} />
 
