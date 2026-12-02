@@ -3,7 +3,7 @@ import { createContext, useContext, useEffect, useState } from "react"
 export type Theme = "dark" | "light" | "system" | "coffee" | "silk"
 
 /** Themes whose palette is dark, so dark-only UI (logos, editors) should adapt. */
-const DARK_THEMES: Theme[] = ["dark", "coffee"]
+export const DARK_THEMES: Theme[] = ["dark", "coffee"]
 
 type ThemeProviderProps = {
   children: React.ReactNode
