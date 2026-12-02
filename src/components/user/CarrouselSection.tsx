@@ -24,7 +24,11 @@ import { cn } from "@/utils/lib/shadcn"
 const PRELOAD_SLIDES = 2
 
 const SLIDE =
-  "pl-3 basis-[85%] @lg:basis-[calc(100%/2)] [&>*]:h-full [&>*]:w-full"
+  "pl-3 basis-[85%] " +
+  "@[36rem]:basis-1/2 " + // ≥ 576px  → 2
+  "@[54rem]:basis-1/3 " + // ≥ 864px  → 3
+  "@[72rem]:basis-1/4 " + // ≥ 1152px → 4
+  "[&>*]:h-full [&>*]:w-full"
 const SLIDE_SINGLE = "pl-3 basis-full [&>*]:h-full [&>*]:w-full"
 
 export function isNotFound(error: unknown): boolean {
@@ -33,14 +37,19 @@ export function isNotFound(error: unknown): boolean {
 }
 
 function CarouselSkeleton() {
-  // Même structure que le carousel → pas de layout shift
   return (
     <div className="@container w-full px-0 py-2 sm:px-10" aria-busy="true">
       <div className="-ml-3 flex">
-        {[0, 1].map((i) => (
+        {[0, 1, 2, 3].map((i) => (
           <div
             key={i}
-            className={cn("min-w-0 shrink-0 grow-0", SLIDE, i === 1 && "hidden @2xl:block")}
+            className={cn(
+              "min-w-0 shrink-0 grow-0",
+              SLIDE,
+              i === 1 && "hidden @[36rem]:block",
+              i === 2 && "hidden @[54rem]:block",
+              i === 3 && "hidden @[72rem]:block",
+            )}
           >
             <Skeleton className="h-28 w-full rounded-xl" />
           </div>
@@ -82,8 +91,6 @@ export function CarouselSection<T>({
     isFetchingNextPage,
   } = query
 
-  // Aplati + dédupliqué (pagination par offset = doublons possibles)
-  // NB : si `getKey` est une fonction inline côté parent, passe-la en useCallback.
   const items = useMemo(() => {
     const seen = new Set<string | number>()
     return (data?.pages ?? [])
@@ -105,7 +112,6 @@ export function CarouselSection<T>({
     const sync = () => {
       setCanScroll(api.canScrollPrev() || api.canScrollNext())
 
-      // Pas de retry automatique après une erreur de page suivante
       if (!hasNextPage || isFetchingNextPage || isFetchNextPageError) return
 
       const inView = api.slidesInView()
