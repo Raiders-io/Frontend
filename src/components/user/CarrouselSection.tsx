@@ -24,6 +24,16 @@ const PRELOAD_DISTANCE = 3
 const SLIDE = "pl-3 basis-full sm:basis-1/2 lg:basis-1/3"
 const ARROW = "hidden sm:inline-flex"
 
+// Adapte selon la structure d'erreur de ton client HTTP
+// (fetch/ky custom : error.status, axios : error.response.status)
+export function isNotFound(error: unknown): boolean {
+  const e = error as {
+    status?: number
+    response?: { status?: number }
+  } | null
+  return e?.status === 404 || e?.response?.status === 404
+}
+
 interface Props<T> {
   title: string
   query: UseInfiniteQueryResult<InfiniteData<Paginated<T>>, Error>
@@ -44,6 +54,7 @@ export function CarouselSection<T>({
   const [api, setApi] = useState<CarouselApi>()
   const {
     data,
+    error,
     isPending,
     isError,
     refetch,
@@ -53,7 +64,8 @@ export function CarouselSection<T>({
   } = query
 
   const items = data?.pages.flatMap((p) => p.data) ?? []
-  const total = data?.pages[0]?.meta.total
+  const notFound = isError && isNotFound(error)
+  const total = notFound ? 0 : data?.pages[0]?.meta.total
 
   useEffect(() => {
     if (!api || !hasNextPage || isFetchingNextPage) return
@@ -83,7 +95,7 @@ export function CarouselSection<T>({
         ))}
       </div>
     )
-  } else if (isError && items.length === 0) {
+  } else if (isError && !notFound && items.length === 0) {
     body = (
       <Empty className="border">
         <EmptyHeader>
@@ -98,6 +110,7 @@ export function CarouselSection<T>({
       </Empty>
     )
   } else if (items.length === 0) {
+    // Couvre aussi le cas 404 : on affiche simplement le texte « vide »
     body = (
       <Empty className="border border-dashed">
         <EmptyHeader>
