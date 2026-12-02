@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 import { useState } from "react"
-import { Link } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import { BookOpen, ChevronDown } from "lucide-react"
 import { cn } from "@/utils/lib/shadcn"
 import type { Lesson } from "@/utils/types/lesson"
@@ -8,7 +8,6 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Card,
-  CardContent,
   CardDescription,
   CardFooter,
   CardHeader,
@@ -18,6 +17,8 @@ import { Collapsible, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { PATHS } from "@/utils/router/paths"
 import type { CardVariant } from "@/utils/types/common"
 import { MarkdownContent } from "@/components/MarkdownContent"
+import { UserAvatar } from "@/components/user/UserAvatar"
+import { UserAvatarButton } from "@/components/user/UserAvatarButton"
 
 
 interface LessonCardProps {
@@ -118,12 +119,6 @@ const lessonStyle = {
     small: "box-border [&_p:last-child]:mb-0",
   },
 
-  Content: {
-    default: "shrink-0 px-4",
-    preview: "",
-    small: "shrink-0 px-3",
-  },
-
   /* ⑤ shared tag row – wraps, consistent gap, shrinkable for narrow lists */
   Tags: {
     default: "flex flex-wrap gap-1.5",
@@ -136,21 +131,7 @@ const lessonStyle = {
     default:
       "mt-auto shrink-0 flex-col items-start gap-1 border-t border-border/60 px-4 py-2",
     preview: "",
-    small: "mt-auto shrink-0 border-t border-border/60 px-3 py-1.5",
-  },
-
-  /* ⑧ author label is muted, the username is the visible part */
-  Author: {
-    default: "flex items-center gap-1 text-xs text-muted-foreground",
-    preview: "flex min-w-0 items-center gap-1 text-xs text-muted-foreground",
-    small: "",
-  },
-  AuthorLink: {
-    default:
-      "truncate font-semibold text-foreground underline-offset-2 hover:underline",
-    preview:
-      "max-w-[12ch] truncate font-semibold text-foreground underline-offset-2 hover:underline",
-    small: "",
+    small: "mt-auto shrink-0 flex-col items-start gap-1 border-t border-border/60 px-3 py-1.5",
   },
 
   Dates: {
@@ -189,6 +170,7 @@ export default function LessonCard({
   className,
 }: LessonCardProps) {
   const [open, setOpen] = useState(false)
+  const navigate = useNavigate()
   const { author, title, slug, tags, createdAt, updatedAt } = lesson
   const description = lesson.description?.trim()
   const isPreview = variant === "preview"
@@ -280,13 +262,29 @@ export default function LessonCard({
       </div>
     )
 
-  /* ⑧ author = muted "By:" + bold inline link (never a boxed Button) */
+  /* ⑧ author = round avatar button + name, both open the author's profile */
   const authorNode = author && (
-    <div className={lessonStyle.Author[variant]}>
-      <span>By:</span>
+    <div className="flex min-w-0 items-center gap-2">
+      <UserAvatarButton
+        label={`View ${author.username}'s profile`}
+        onClick={() => navigate(`/users/${author.username}/`)}
+        className="relative z-20 h-8 w-8 shrink-0"
+      >
+        <UserAvatar
+          user={{
+            id: author.id,
+            username: author.username,
+            firstname: null,
+            lastname: null,
+            avatarUpdatedAt: null,
+          }}
+          className="h-7 w-7"
+          fallbackClassName="text-xs"
+        />
+      </UserAvatarButton>
       <Link
         to={`/users/${author.username}/`}
-        className={cn("relative z-20", lessonStyle.AuthorLink[variant])}
+        className="relative z-20 min-w-0 truncate text-sm font-semibold text-foreground underline-offset-2 hover:underline"
       >
         {author.username}
       </Link>
@@ -389,32 +387,31 @@ export default function LessonCard({
     )
   }
 
-  const contentCardVariant = () => {
-    // Preview renders its tags inline in the row
-    if (isPreview || tags.length === 0) return null
-    return (
-      <CardContent className={lessonStyle.Content[variant]}>
-        {tagsNode}
-      </CardContent>
-    )
-  }
-
   const footerCardVariant = () => {
     // Preview keeps everything in the single row above
     if (isPreview) return null
+    /* small: tags sit just above the footer divider, pushed down with mt-auto */
     if (!isDefault) {
       return (
-        <CardFooter className={lessonStyle.Footer[variant]}>
-          {datesNode}
-        </CardFooter>
+        <>
+          {tagsNode && <div className="mt-auto px-3 pb-1.5">{tagsNode}</div>}
+          <CardFooter
+            className={cn(lessonStyle.Footer[variant], tagsNode && "mt-0")}
+          >
+            {datesNode}
+          </CardFooter>
+        </>
       )
     }
-    /* ⑥ quiet footer */
+    /* ⑥ tags sit just above the footer divider */
     return (
-      <CardFooter className={lessonStyle.Footer[variant]}>
-        {authorNode}
-        {datesNode}
-      </CardFooter>
+      <>
+        {tagsNode && <div className="mt-auto px-4 pb-1.5">{tagsNode}</div>}
+        <CardFooter className={cn(lessonStyle.Footer[variant], tagsNode && "mt-0")}>
+          {authorNode}
+          {datesNode}
+        </CardFooter>
+      </>
     )
   }
 
@@ -426,7 +423,6 @@ export default function LessonCard({
         aria-label={`View lesson ${title}`}
       />
       {headerCardVariant()}
-      {contentCardVariant()}
       {footerCardVariant()}
     </Card>
   )

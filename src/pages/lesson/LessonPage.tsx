@@ -8,7 +8,12 @@ import { objectService } from "@/services/object_service"
 import { toast } from "sonner"
 import { useParams, Link } from "react-router-dom"
 import { useEffect, useState } from "react"
-import { useGroupCallbackRef, type GroupImperativeHandle } from "react-resizable-panels"
+import {
+  usePanelCallbackRef,
+  useGroupCallbackRef,
+  type GroupImperativeHandle,
+  type PanelImperativeHandle,
+} from "react-resizable-panels"
 import type { Lesson, file as FileItem } from "@/utils/types/lesson"
 import { ArrowLeft, Download, Edit, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -23,6 +28,9 @@ interface LessonPageProps {
 const PANEL_IDS = ["file", "lesson", "exam"] as const
 type PanelId = (typeof PANEL_IDS)[number]
 const DEFAULT_OPEN_SIZE: Record<PanelId, number> = { file: 35, lesson: 40, exam: 25 }
+
+// The library lays sizes out to 3 decimals; values at that precision survive its rounding unchanged.
+const round3 = (n: number) => Math.round(n * 1000) / 1000
 
 export default function LessonPage({ className }: LessonPageProps) {
   const { author, slug } = useParams<{ author: string; slug: string }>()
@@ -39,6 +47,22 @@ export default function LessonPage({ className }: LessonPageProps) {
   // Open size of each panel, remembered so a shown panel comes back at its previous size.
   const [openSizes, setOpenSizes] = useState<Record<PanelId, number>>(DEFAULT_OPEN_SIZE)
   const [group, setGroup] = useGroupCallbackRef()
+  // Panel handles, so hiding goes through the library's own collapse.
+  const [filePanel, setFilePanel] = usePanelCallbackRef()
+  const [lessonPanel, setLessonPanel] = usePanelCallbackRef()
+  const [examPanel, setExamPanel] = usePanelCallbackRef()
+  const panels: Record<PanelId, PanelImperativeHandle | null> = {
+    file: filePanel,
+    lesson: lessonPanel,
+    exam: examPanel,
+  }
+  const panelSetters: Record<PanelId, (handle: PanelImperativeHandle | null) => void> = {
+    file: setFilePanel,
+    lesson: setLessonPanel,
+    exam: setExamPanel,
+  }
+  // The rail size as the library itself records it. Dragging only recognises a rail at exactly this size.
+  const [railPctState, setRailPct] = useState<number | null>(null)
   const [container, setContainer] = useState<HTMLDivElement | null>(null)
   const currentUserId = useAuthStore((s) => s.user?.id)
   const isOwner = Boolean(lesson && currentUserId && currentUserId === lesson.authorId)
@@ -105,8 +129,17 @@ export default function LessonPage({ className }: LessonPageProps) {
   ) => {
     if (!group || !width) return
 
+    // Read before any change: open sizes and weights come from here.
     const layout = group.getLayout()
-    const railPct = (RAIL_SIZE / width) * 100
+    let rail = railPctState
+    if (value) {
+      // Collapse through the library so the panel gets its exact collapsed size. Its own
+      // isCollapsed() and expand() (used by dragging) only recognise that exact size.
+      panels[id]?.collapse()
+      rail = group.getLayout()[id] ?? rail
+      setRailPct(rail)
+    }
+    const railPct = round3(rail ?? (RAIL_SIZE / width) * 100)
     const isRail = (p: PanelId) => (p === id ? value : collapsed[p])
     const rails = visible.filter(isRail)
     const open = visible.filter((p) => !isRail(p))
@@ -117,13 +150,27 @@ export default function LessonPage({ className }: LessonPageProps) {
       p === id && !value ? openSizes[p] : (layout[p] ?? 0)
     const weightSum = open.reduce((sum, p) => sum + weight(p), 0)
 
-    const next: Record<string, number> = {}
+    // Compute each panel's next size first, then lay them out in DOM order. The library maps
+    // Object.values(layout) onto panel indices by position, so the layout keys must stay in the
+    // same order as the rendered panels — otherwise a drag on one separator resizes the wrong pair.
+    const sizes: Record<string, number> = {}
     rails.forEach((p) => {
-      next[p] = railPct
+      sizes[p] = railPct
     })
-    open.forEach((p) => {
-      next[p] = weightSum > 0 ? (freeTotal * weight(p)) / weightSum : freeTotal / open.length
+    // Open sizes are rounded to 3 decimals and the last one takes the remainder. Otherwise the
+    // library rescales every panel, rails included, and a rail stops matching its collapsed size.
+    let openTotal = 0
+    open.forEach((p, i) => {
+      if (i === open.length - 1) {
+        sizes[p] = round3(100 - rails.length * railPct - openTotal)
+      } else {
+        sizes[p] = round3(weightSum > 0 ? (freeTotal * weight(p)) / weightSum : freeTotal / open.length)
+        openTotal += sizes[p]
+      }
     })
+
+    const next: Record<string, number> = {}
+    for (const p of visible) next[p] = sizes[p]
 
     if (value) setOpenSizes((prev) => ({ ...prev, [id]: layout[id] ?? prev[id] }))
     group.setLayout(next)
@@ -133,9 +180,14 @@ export default function LessonPage({ className }: LessonPageProps) {
   const panelProps = (id: PanelId) => ({
     collapsed: collapsed[id],
     canCollapse,
+    panelRef: panelSetters[id],
     onHide: () => setPanelCollapsed(id, true, group, container?.clientWidth),
     onShow: () => setPanelCollapsed(id, false, group, container?.clientWidth),
-    onCollapsedChange: (value: boolean) => syncCollapsed(id, value),
+    onCollapsedChange: (value: boolean) => {
+      // A drag-snap is the library's own collapse, so its rail size is the one to keep.
+      if (value) setRailPct(group?.getLayout()[id] ?? railPctState)
+      syncCollapsed(id, value)
+    },
   })
 
   // A newly picked file opens its panel if the user had hidden it.

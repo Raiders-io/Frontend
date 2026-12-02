@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, type ReactNode } from "react"
-import { useForm, Controller } from "react-hook-form"
+import { useForm, Controller, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 
 import { Button } from "@/components/ui/button"
@@ -24,6 +24,8 @@ import TagsField from "./TagsField"
 import {
   EMPTY_LESSON_VALUES,
   CreateLessonSchema,
+  TITLE_MAX_LENGTH,
+  DESCRIPTION_MAX_LENGTH,
   type CreateLessonPayload,
 } from "@/utils/schema/lessonSchema"
 
@@ -95,6 +97,8 @@ export default function LessonForm({
   }, [watch, onChange])
 
   const disabled = readOnly || loading
+  const titleValue = useWatch({ control, name: "title" }) ?? ""
+  const descriptionValue = useWatch({ control, name: "description" }) ?? ""
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate>
@@ -119,16 +123,20 @@ export default function LessonForm({
                   <Input
                     id="title"
                     placeholder="e.g., Mathematics for Beginners"
+                    maxLength={TITLE_MAX_LENGTH}
                     aria-invalid={!!errors.title}
                     {...field}
                   />
                 )}
               />
             </FieldContent>
+            <span className="ml-auto block text-right text-xs tabular-nums text-muted-foreground">
+              {titleValue.length}/{TITLE_MAX_LENGTH}
+            </span>
             {errors.title && <FieldError>{errors.title.message}</FieldError>}
           </Field>
 
-          <Field>
+          <Field data-invalid={!!errors.description}>
             <FieldLabel htmlFor="description" className="text-lg font-medium">
               Description
             </FieldLabel>
@@ -142,12 +150,20 @@ export default function LessonForm({
                     placeholder="Briefly describe what this lesson covers..."
                     className="resize-none"
                     rows={5}
+                    maxLength={DESCRIPTION_MAX_LENGTH}
+                    aria-invalid={!!errors.description}
                     {...field}
                     value={field.value ?? ""}
                   />
                 )}
               />
             </FieldContent>
+            <span className="ml-auto block text-right text-xs tabular-nums text-muted-foreground">
+              {descriptionValue.length}/{DESCRIPTION_MAX_LENGTH}
+            </span>
+            {errors.description && (
+              <FieldError>{errors.description.message}</FieldError>
+            )}
           </Field>
 
           <div className="flex flex-col gap-4 md:flex-row">

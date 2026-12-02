@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from "react"
+import { useCallback, useRef, type ReactNode } from "react"
 import type { PanelImperativeHandle } from "react-resizable-panels"
 import { ResizablePanel } from "@/components/ui/resizable"
 import { Button } from "@/components/ui/button"
@@ -22,6 +22,8 @@ interface SnapPanelProps {
   onShow: () => void
   /** False when hiding would leave no open panel to take the space. */
   canCollapse?: boolean
+  /** Receives the panel's imperative handle, so the parent can collapse it through the library. */
+  panelRef?: (handle: PanelImperativeHandle | null) => void
   /** Reports snaps caused by dragging the separator. */
   onCollapsedChange?: (collapsed: boolean) => void
   children: ReactNode
@@ -36,20 +38,34 @@ export default function SnapPanel({
   onHide,
   onShow,
   canCollapse = true,
+  panelRef: externalPanelRef,
   onCollapsedChange,
   children,
 }: SnapPanelProps) {
-  const panelRef = useRef<PanelImperativeHandle | null>(null)
+  const ownPanelRef = useRef<PanelImperativeHandle | null>(null)
+  const setHandle = useCallback(
+    (handle: PanelImperativeHandle | null) => {
+      ownPanelRef.current = handle
+      externalPanelRef?.(handle)
+    },
+    [externalPanelRef]
+  )
+
+  // The library's isCollapsed() compares percentages with no tolerance, so a rail set
+  // by the parent can read as "open" by a rounding hair and overwrite the parent's state.
+  // Comparing pixels with a 1px tolerance reports the rail reliably.
+  const isOnRail = () =>
+    (ownPanelRef.current?.getSize().inPixels ?? Infinity) <= RAIL_SIZE + 1
 
   return (
     <ResizablePanel
       id={id}
-      panelRef={panelRef}
+      panelRef={setHandle}
       defaultSize={defaultSize}
       minSize={SNAP_THRESHOLD}
       collapsible
       collapsedSize={RAIL_SIZE}
-      onResize={() => onCollapsedChange?.(panelRef.current?.isCollapsed() ?? false)}
+      onResize={() => onCollapsedChange?.(isOnRail())}
     >
       {collapsed ? (
         <button

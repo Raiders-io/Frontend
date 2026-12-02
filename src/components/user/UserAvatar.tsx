@@ -5,7 +5,9 @@ import { avatarColor, getInitials } from "@/utils/lib/user"
 import type { PublicProfile } from "@/utils/types/user"
 
 type UserAvatarProps = {
-  user: PublicProfile
+  // Only the fields the avatar reads, so callers with a partial user (e.g. a lesson author) can use it.
+  user: Pick<PublicProfile, "id" | "username" | "firstname" | "lastname" | "avatarUpdatedAt">
+
   className?: string
   fallbackClassName?: string
   src?: string | null

@@ -11,6 +11,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { toast } from "sonner";
 import { FileText } from "lucide-react";
 import { changePageLessons, changePageLessonView } from "@/utils/router/changePage";
+import { slugify } from "@/utils/lib/slugify";
 
 export default function EditLessonPage() {
   const { author, slug } = useParams<{ author: string; slug: string }>()
@@ -46,15 +47,18 @@ export default function EditLessonPage() {
 
   const handleSubmit = async (values: UpdateLessonPayload) => {
     console.log("Submitting Lesson:", values)
+    if (!lesson) return
     try {
-      if (!lesson)
-        throw Error("Lesson not found")
       await lessonService.updateLessonById(lesson.lessonId, values)
-      toast.success("Lesson updated successfully!")
-      changePageLessonView(author ?? '', slug ?? '')
     } catch (error) {
-      console.error("Error creating lesson:", error)
+      console.error("Error updating lesson:", error)
+      toast.error("Could not save the lesson. The title may already be used by one of your lessons.")
+      return
     }
+    toast.success("Lesson updated successfully!")
+
+    // The slug comes from the title, so a title change changes the page address.
+    changePageLessonView(lesson.author.username, slugify(values.title ?? lesson.title))
   }
 
   const handleDelete = async () => {
