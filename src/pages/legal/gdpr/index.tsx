@@ -50,7 +50,6 @@ export default function GdprPage() {
         <ul className="divide-y">
           {rights.map((right) => (
             <li key={right.title} className="py-5 first:pt-0 last:pb-0">
-              
               <h3 className="mb-1 font-medium"> {right.title} </h3>
               <p className="text-sm leading-6 text-muted-foreground">
                 {right.description}
@@ -60,13 +59,10 @@ export default function GdprPage() {
         </ul>
       </section>
       <section className="space-y-3">
-        
         <h2 className="text-xl font-semibold tracking-tight">
-          
           Exercising Your Rights
         </h2>
         <p className="text-sm leading-7 text-muted-foreground">
-          
           You may contact the data controller to exercise your rights under
           applicable data protection laws.
         </p>

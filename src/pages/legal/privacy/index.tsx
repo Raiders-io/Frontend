@@ -1,9 +1,9 @@
+import LegalPage from "@/components/LegalPage"
+
 export default function PrivacyPolicy() {
   return (
-    <>
-      <div className="mx-auto max-w-2xl px-6 py-16">
-        <h1 id="privacy">Privacy Policy</h1>
-        <p>Last updated: September 29, 2026</p>
+    <LegalPage title="Privacy Policy" lastUpdated="September 29, 2026">
+      <div>
         <p>
           This Privacy Policy describes Our policies and procedures on the
           collection, use and disclosure of Your information when You use the
@@ -673,6 +673,6 @@ export default function PrivacyPolicy() {
           </li>
         </ul>
       </div>
-    </>
+    </LegalPage>
   )
 }
