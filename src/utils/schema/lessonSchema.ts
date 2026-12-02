@@ -7,9 +7,18 @@ export const tagSchema = z.object({
 })
 export type Tag = z.infer<typeof tagSchema>
 
+export const TITLE_MAX_LENGTH = 100
+export const DESCRIPTION_MAX_LENGTH = 5000
+
 export const CreateLessonSchema = z.object({
-  title: z.string().min(1, "Title is required"),
-  description: z.string().optional(),
+  title: z
+    .string()
+    .min(1, "Title is required")
+    .max(TITLE_MAX_LENGTH, `Title must be ${TITLE_MAX_LENGTH} characters or fewer`),
+  description: z
+    .string()
+    .max(DESCRIPTION_MAX_LENGTH, `Description must be ${DESCRIPTION_MAX_LENGTH} characters or fewer`)
+    .optional(),
   tags: tagSchema.array().min(1, "At least one tag is required"),
   privacy: z.boolean(),
   files: z.array(z.string()).optional(),
@@ -18,8 +27,15 @@ export type CreateLessonPayload = z.infer<typeof CreateLessonSchema>
 
 export const UpdateLessonSchema = z
   .object({
-    title: z.string().min(1).optional(),
-    description: z.string().optional(),
+    title: z
+      .string()
+      .min(1)
+      .max(TITLE_MAX_LENGTH, `Title must be ${TITLE_MAX_LENGTH} characters or fewer`)
+      .optional(),
+    description: z
+      .string()
+      .max(DESCRIPTION_MAX_LENGTH, `Description must be ${DESCRIPTION_MAX_LENGTH} characters or fewer`)
+      .optional(),
     tags: tagSchema.array().min(1).optional(),
     privacy: z.boolean().optional(),
     files: z.array(z.string()).optional(),

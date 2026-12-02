@@ -8,13 +8,13 @@ import {
   Download,
   Eye,
   Calendar,
-  User,
   Paperclip,
   ArrowLeft,
 } from "lucide-react"
 import { Link } from "react-router-dom"
 import { cn } from "@/utils/lib/shadcn"
 import { MarkdownContent } from "@/components/MarkdownContent"
+import { UserAvatar } from "@/components/user/UserAvatar"
 
 interface LessonDisplayProps {
   lesson: Lesson
@@ -102,7 +102,17 @@ export default function LessonDisplay({
         <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
           {lesson.author?.username && (
             <div className="flex items-center gap-1.5">
-              <User className="h-4 w-4" />
+              <UserAvatar
+                user={{
+                  id: lesson.author.id,
+                  username: lesson.author.username,
+                  firstname: null,
+                  lastname: null,
+                  avatarUpdatedAt: null,
+                }}
+                className="h-6 w-6"
+                fallbackClassName="text-xs"
+              />
               <Link
                 to={`/users/${lesson.author.username}/`}
                 className="font-semibold text-foreground underline-offset-2 hover:underline"
