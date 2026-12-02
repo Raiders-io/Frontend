@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:is(.dark *, .coffee *));
+/* Which themes count as dark is owned by DARK_THEMES in theme-provider.tsx;
+   the provider sets data-scheme on <html> accordingly. */
+@custom-variant dark (&:is([data-scheme="dark"] *));
 
 /* `.light` repeats the defaults so a light mockup stays light inside a dark page. */
 :root,
