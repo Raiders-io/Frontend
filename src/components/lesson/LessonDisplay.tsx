@@ -2,7 +2,6 @@ import type { file as FileItem } from "@/utils/types/lesson"
 import type { Lesson } from "@/utils/types/lesson"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { ScrollArea } from "@/components/ui/scroll-area"
 import {
   Lock,
   Globe,
@@ -132,10 +131,9 @@ export default function LessonDisplay({
           Description
         </h2>
         {lesson.description?.trim() ? (
-          <ScrollArea className="mt-3 max-h-96">
-            <MarkdownContent content={lesson.description} className="whitespace-pre-wrap text-base leading-relaxed text-foreground/90">
-            </MarkdownContent>
-          </ScrollArea>
+          <div className="mt-3 max-h-96 overflow-y-auto pr-2">
+            <MarkdownContent content={lesson.description} />
+          </div>
         ) : (
           <p className="mt-3 text-sm italic text-muted-foreground">
             No description provided.

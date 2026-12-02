@@ -105,8 +105,17 @@ const lessonStyle = {
 
   Description: {
     default: "line-clamp-4 text-pretty text-sm leading-relaxed text-muted-foreground",
-    preview: "line-clamp-1 text-pretty text-sm text-muted-foreground",
+    preview: "min-w-0 text-sm text-muted-foreground",
     small: "line-clamp-3 text-pretty text-xs leading-relaxed text-muted-foreground",
+  },
+
+  /* markdown inside the description: drop trailing paragraph margins so the
+     box hugs its text (keeps the row vertically centred); preview is one
+     truncated line */
+  DescriptionMarkdown: {
+    default: "box-border [&_p:last-child]:mb-0",
+    preview: "box-border",
+    small: "box-border [&_p:last-child]:mb-0",
   },
 
   Content: {
@@ -157,6 +166,15 @@ const TAG_LIMIT: Record<CardVariant, number | undefined> = {
   small: 2,
   preview: 2,
 }
+
+/* First non-empty line of a markdown description, with markup stripped */
+const previewSummary = (text: string) =>
+  text
+    .split("\n")
+    .map((line) => line.trim())
+    .find(Boolean)
+    ?.replace(/^[#>*+\-\s]+/, "")
+    .replace(/[*_`~[\]]/g, "") ?? ""
 
 const formatDate = (value: string | Date) =>
   new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(
@@ -209,15 +227,18 @@ export default function LessonCard({
   )
 
   /* ⑨ explicit empty-state for missing description */
-  const descriptionNode = description ? (
+  const fullDescriptionNode = description ? (
     <CardDescription
       className={cn(
         lessonStyle.Description[variant],
-        "rounded-md border border-border/60 bg-muted/40 px-2.5 py-1.5",
+        "rounded-md bg-muted/25 px-2 py-1",
         isDefault && open && "line-clamp-none"
       )}
     >
-      <MarkdownContent content={description} className="box-border" />
+      <MarkdownContent
+        content={description}
+        className={lessonStyle.DescriptionMarkdown[variant]}
+      />
     </CardDescription>
   ) : (
     <CardDescription
@@ -226,6 +247,21 @@ export default function LessonCard({
       No description
     </CardDescription>
   )
+
+  /* preview: one short plain-text line, so the row stays compact */
+  const descriptionNode =
+    isPreview && description ? (
+      <CardDescription
+        className={cn(
+          lessonStyle.Description[variant],
+          "truncate rounded-md bg-muted/25 px-2 py-1"
+        )}
+      >
+        {previewSummary(description)}
+      </CardDescription>
+    ) : (
+      fullDescriptionNode
+    )
 
   /* ⑤ consistent badge sizing across every variant */
   const tagsNode =
