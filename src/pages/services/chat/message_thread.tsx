@@ -55,8 +55,14 @@ export function MessageThread({ messages, currentUserId, hasMore, onLoadOlder }:
 			loadingRef.current = true
 			prevScrollHeightRef.current = container.scrollHeight
 			shouldRestoreRef.current = true
-			await onLoadOlder()
-			loadingRef.current = false
+			try {
+				await onLoadOlder()
+			} catch (error) {
+				shouldRestoreRef.current = false
+				console.error(error)
+			} finally {
+				loadingRef.current = false
+			}
 		}
 	}
 
