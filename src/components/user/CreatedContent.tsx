@@ -7,7 +7,7 @@ export function CreatedContent({ userId }: { userId: string }) {
   const lessons = useCreatedLessons(userId)
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       <CarouselSection
         title="Lessons created"
         getKey={(l) => l.lessonId}
