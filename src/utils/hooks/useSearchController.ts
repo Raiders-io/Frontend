@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react"
+import { useDebouncedValue } from "@/utils/hooks/useDebouncedValue"
 import { useSearchQueryParams } from "@/utils/hooks/searchParams"
 import { useLocation, useNavigate } from "react-router-dom"
 import type {
@@ -10,15 +11,6 @@ import type { Tag } from "../types/lesson"
 import { useTagStore } from "../stores/tag_store"
 
 const TIMER = 300
-
-export function useDebouncedValue<T>(value: T, delay = 300): T {
-  const [debounced, setDebounced] = useState(value)
-  useEffect(() => {
-    const t = setTimeout(() => setDebounced(value), delay)
-    return () => clearTimeout(t)
-  }, [value, delay])
-  return debounced
-}
 
 export function useSearchController(
   resources?: SearchResourceOption[],

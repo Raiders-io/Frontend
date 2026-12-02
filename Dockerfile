@@ -4,5 +4,6 @@ WORKDIR /app
 
 COPY package*.json ./
 RUN npm clean-install --include=dev
+COPY . .
 
 CMD ["npm", "run", "build"]

@@ -50,6 +50,7 @@ import { formatFileSize, formatDate, getFileIcon } from "@/utils/utils/object"
 import { type ObjectSuccess } from "@/utils/types/object"
 import { toast } from "sonner"
 import { withTimeout } from "@/utils/utils/timeout"
+import { useDebouncedValue } from "@/utils/hooks/useDebouncedValue"
 
 export default function FileListWidget({
   mode = "full",
@@ -71,6 +72,8 @@ export default function FileListWidget({
   const [uploadSuccess, setUploadSuccess] = useState<string | null>(null)
   const [page, setPage] = useState(1)
   const [limit, setLimit] = useState(initialLimit)
+  const debouncedPage = useDebouncedValue(page, 200)
+  const debouncedLimit = useDebouncedValue(limit, 200)
   const [meta, setMeta] = useState<PaginationMeta | null>(null)
   const [selectedFiles, setSelectedFiles] = useState<Set<string>>(new Set())
   const [conflictDialog, setConflictDialog] = useState<{
@@ -116,7 +119,7 @@ export default function FileListWidget({
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void refreshFiles()
-  }, [page, limit, refreshTrigger])
+  }, [debouncedPage, debouncedLimit, refreshTrigger])
 
   useEffect(() => {
     const resetDragging = () => {

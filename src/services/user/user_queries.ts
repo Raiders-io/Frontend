@@ -1,5 +1,4 @@
 import type { Paginated, PaginationParams, Username } from "@/utils/types/common"
-import { useEffect, useState } from "react"
 import {
   keepPreviousData,
   useInfiniteQuery,
@@ -10,6 +9,7 @@ import {
 } from "@tanstack/react-query"
 import { userService } from "./user_service"
 import { lessonService } from "@/services/lesson_service"
+import { useDebouncedValue } from "@/utils/hooks/useDebouncedValue"
 import type { PublicProfile, RelationshipStatus, UpdateMePayload } from "@/utils/types/user"
 import { useAuthStore } from "@/utils/stores/auth_store"
 import axios from "axios"
@@ -51,15 +51,6 @@ export const userKeys = {
 
   infiniteList: (name: string, scope: string) =>
     [...userKeys.all, "infinite", name, scope] as const,
-}
-
-function useDebouncedValue<T>(value: T, delay: number) {
-  const [debounced, setDebounced] = useState(value)
-  useEffect(() => {
-    const id = setTimeout(() => setDebounced(value), delay)
-    return () => clearTimeout(id)
-  }, [value, delay])
-  return debounced
 }
 
 export function useUpdateMe() {
