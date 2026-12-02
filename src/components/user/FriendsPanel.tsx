@@ -39,8 +39,8 @@ import { IconAction } from "../homemade/IconAction"
 import { SectionCard } from "./SectionCard"
 import { UnfriendDialog } from "@/pages/user/UnfriendDialog"
 import { getErrorMessage } from "@/pages/user/utils"
-import { changePageUser } from "@/utils/router/changePage"
-import { useMessageFriend } from "@/utils/hooks/use_message_friend"
+import { changePageContact, changePageUser } from "@/utils/router/changePage"
+import { Link } from "react-router-dom"
 
 function PersonItem({
   user,
@@ -55,14 +55,21 @@ function PersonItem({
         <UserAvatarButton
           label={`View ${user.username}'s profile`}
           className="size-10"
-          onClick={() => changePageUser(user.id)}
+          onClick={() => changePageUser(user.username)}
         >
           <UserAvatar user={user} className="size-10" />
         </UserAvatarButton>
       </ItemMedia>
 
       <ItemContent>
-        <ItemTitle>{user.username}</ItemTitle>
+        <ItemTitle>
+          <Link
+            to={`/users/${user.username}/`}
+            className="relative z-20 hover:underline underline-offset-2"
+          >
+            {user.username}
+          </Link>
+        </ItemTitle>
         <ItemDescription className="mt-0!">@{user.username}</ItemDescription>
       </ItemContent>
 
@@ -178,8 +185,9 @@ export function FriendsPanel() {
                 <IconAction
                   icon={MessageCircle}
                   label={`Message ${friend.username}`}
-                  tooltip="Send message"
-                  onClick={() => void messageFriend(friend)}
+                  tooltip={onMessage ? "Send message" : "Messaging coming soon"}
+                  disabled={!onMessage}
+                  onClick={() => onMessage?.(friend)}
                 />
 
                 <UnfriendDialog

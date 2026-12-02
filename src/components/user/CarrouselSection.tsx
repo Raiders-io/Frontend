@@ -21,11 +21,10 @@ import type { Paginated } from "@/utils/types/common"
 import { SectionCard } from "./SectionCard"
 
 const PRELOAD_DISTANCE = 3
-const SLIDE = "pl-3 basis-full sm:basis-1/2 lg:basis-1/3"
+// 1 card en mobile, 2 dès md (au lieu de 3 dès lg) → cards plus larges
+const SLIDE = "pl-3 basis-full md:basis-1/2"
 const ARROW = "hidden sm:inline-flex"
 
-// Adapte selon la structure d'erreur de ton client HTTP
-// (fetch/ky custom : error.status, axios : error.response.status)
 export function isNotFound(error: unknown): boolean {
   const e = error as {
     status?: number
@@ -89,8 +88,8 @@ export function CarouselSection<T>({
   let body: ReactNode
   if (isPending) {
     body = (
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {[0, 1, 2].map((i) => (
+      <div className="grid gap-3 md:grid-cols-2">
+        {[0, 1].map((i) => (
           <Skeleton key={i} className="h-28 w-full rounded-xl" />
         ))}
       </div>
@@ -123,7 +122,7 @@ export function CarouselSection<T>({
       <Carousel
         setApi={setApi}
         opts={{ align: "start" }}
-        className="w-full px-0 py-2 sm:px-12"
+        className="w-full px-0 py-2 sm:px-10"
       >
         <CarouselContent className="-ml-3">
           {items.map((item) => (
