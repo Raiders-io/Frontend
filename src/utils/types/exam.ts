@@ -6,6 +6,7 @@ export type Question = {
   type: "multiple_choice" | "written_answer" | "c_function"
   starterCode?: string
   referenceCode?: string
+  description?: string
   answers?: string[]
   choices?: QuestionChoice[]
 }

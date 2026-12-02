@@ -16,6 +16,7 @@ export function CreateQuestion({ onAdd }: CreateQuestionProps) {
   const [questionTitle, setQuestionTitle] = useState("")
   const [file, setFile] = useState<File | null>(null)
   const [referenceFile, setReferenceFile] = useState<File | null>(null)
+  const [descriptionFile, setDescriptionFile] = useState<File | null>(null)
   const [type, setType] = useState<Question["type"]>("multiple_choice")
   const [pos, setPos] = useState(1)
   const [answer, setAnswer] = useState("")
@@ -39,6 +40,7 @@ export function CreateQuestion({ onAdd }: CreateQuestionProps) {
     setCurrentPoints(1)
     setFile(null)
     setReferenceFile(null)
+    setDescriptionFile(null)
     setFileError("")
     setCodeEditorKey((previousKey) => previousKey + 1)
   }
@@ -58,6 +60,7 @@ export function CreateQuestion({ onAdd }: CreateQuestionProps) {
   async function submitQuestion(
     codeAnswer = answer,
     referenceCode = "",
+    description = "",
   ): Promise<void> {
     if (!questionTitle.trim()) return
     if (type === "multiple_choice") {
@@ -76,6 +79,8 @@ export function CreateQuestion({ onAdd }: CreateQuestionProps) {
         type === "c_function" ? codeAnswer.trim() || undefined : undefined,
       referenceCode:
         type === "c_function" ? referenceCode.trim() || undefined : undefined,
+      description:
+        type === "c_function" ? description || undefined : undefined,
       answers:
         type === "written_answer" && answers.length > 0 ? answers : undefined,
       choices:
@@ -94,18 +99,18 @@ export function CreateQuestion({ onAdd }: CreateQuestionProps) {
       return
     }
 
-    if (!file || !referenceFile) return
+    if (!file || !referenceFile || !descriptionFile) return
 
     setFileError("")
     try {
-      const [mainCode, referenceCode] = await Promise.all(
-        [file, referenceFile].map(
+      const [mainCode, referenceCode, description] = await Promise.all(
+        [file, referenceFile, descriptionFile].map(
           (selectedFile) =>
             new Promise<string>((resolve, reject) => {
               const reader = new FileReader()
               reader.onload = () => {
                 if (typeof reader.result !== "string") {
-                  reject(new Error("Unable to read the selected C file"))
+                  reject(new Error("Unable to read the selected file"))
                   return
                 }
                 resolve(reader.result)
@@ -115,12 +120,12 @@ export function CreateQuestion({ onAdd }: CreateQuestionProps) {
             }),
         ),
       )
-      await submitQuestion(mainCode, referenceCode)
+      await submitQuestion(mainCode, referenceCode, description)
     } catch (error) {
       setFileError(
         error instanceof Error
           ? error.message
-          : "Unable to read the selected C files",
+          : "Unable to read the selected files",
       )
     }
   }
@@ -215,8 +220,10 @@ export function CreateQuestion({ onAdd }: CreateQuestionProps) {
                 key={codeEditorKey}
                 mainFile={file}
                 referenceFile={referenceFile}
+                descriptionFile={descriptionFile}
                 onMainFileChange={setFile}
                 onReferenceFileChange={setReferenceFile}
+                onDescriptionFileChange={setDescriptionFile}
               />
             )
         }
