@@ -45,10 +45,12 @@ export function ThemeProvider({
         : "light"
 
       root.classList.add(systemTheme)
+      root.dataset.scheme = systemTheme
       return
     }
 
     root.classList.add(theme)
+    root.dataset.scheme = DARK_THEMES.includes(theme) ? "dark" : "light"
   }, [theme])
 
   const value = {
