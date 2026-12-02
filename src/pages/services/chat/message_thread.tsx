@@ -98,7 +98,7 @@ export function MessageThread({ messages, currentUserId, hasMore, onLoadOlder }:
 
 						<Message align={isOwn ? 'end' : 'start'}>
 							<MessageContent>
-								<Bubble variant={isOwn ? 'default' : 'secondary'}>
+								<Bubble variant="secondary">
 									<BubbleContent className="whitespace-pre-wrap break-words">
 										{message.content}
 									</BubbleContent>

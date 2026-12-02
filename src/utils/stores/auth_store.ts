@@ -1,6 +1,7 @@
 import { create } from "zustand"
 import { createJSONStorage, persist } from "zustand/middleware"
 import type { Credentials } from "@/utils/types/auth"
+import { useChatStore } from "@/utils/stores/chat_store"
 
 interface AuthState {
   user: Credentials | null
@@ -15,7 +16,10 @@ export const useAuthStore = create<AuthState>()(
       user: null,
       token: null,
       setAuth: (user, token) => set({ user, token }),
-      logout: () => set({ user: null, token: null }),
+      logout: () => {
+        useChatStore.getState().setActiveConversation(null)
+        set({ user: null, token: null })
+      },
     }),
     {
       name: "auth-storage",

@@ -10,7 +10,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { ConversationList } from './conversation_list'
 import { MessageThread } from './message_thread'
 import { MessageInput } from './message_input'
-import { authService } from '@/services/auth_service'
+import { userService } from '@/services/user/user_service'
 
 export default function ChatPage() {
 	const { sendMessage } = useChat()
@@ -29,12 +29,15 @@ export default function ChatPage() {
 	})
 
 	useEffect(() => {
-	authService.fetchUsers()
-		.then((users) =>
-		setUserMap(Object.fromEntries(users.map((u) => [u.id, u.fullName]))),
-		)
-		.catch(console.error)
-	}, [])
+	const ids = new Set(conversations.flatMap((c) => c.participantIds ?? []))
+	for (const id of ids) {
+		if (id === currentUserId || id in userMap)
+			continue
+		userService.fetchUserById(id)
+			.then((user) => setUserMap((prev) => ({ ...prev, [id]: user.username })))
+			.catch(console.error)
+	}
+	}, [conversations])
 
 	useEffect(() => {
 		if (activeConversationId === null)
