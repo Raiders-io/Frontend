@@ -1,6 +1,8 @@
-import { Textarea } from "@/components/ui/textarea"
-import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
 import { ExamTagsInput } from "@/components/exam/ExamTagsInput"
 
 export function InitExam({
@@ -27,33 +29,55 @@ export function InitExam({
   handleCreateExam: (event: React.FormEvent<HTMLFormElement>) => void
 }) {
   return (
-    <form className="flex flex-col gap-3" onSubmit={handleCreateExam}>
-      <Input
-        value={title}
-        onChange={(event) => setTitle(event.target.value)}
-        placeholder="Exam Name"
-        id="input-required"
-        required
-      />
+    <Card>
+      <CardHeader>
+        <CardTitle>Exam details</CardTitle>
+        <CardDescription>
+          Set the basic information for your exam before adding questions.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form className="flex flex-col gap-5" onSubmit={handleCreateExam}>
+          <div className="space-y-2">
+            <Label htmlFor="exam-title">Exam title</Label>
+            <Input
+              id="exam-title"
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+              placeholder="e.g., C Functions Basics"
+              required
+            />
+          </div>
 
-      <ExamTagsInput
-        tags={tags}
-        onRemoveTag={removeTag}
-        value={tagInput}
-        onChange={setTagInput}
-        onAddTag={addTag}
-      />
+          <div className="space-y-2">
+            <Label htmlFor="exam-tag-input">Tags</Label>
+            <ExamTagsInput
+              tags={tags}
+              onRemoveTag={removeTag}
+              value={tagInput}
+              onChange={setTagInput}
+              onAddTag={addTag}
+            />
+          </div>
 
-      <Textarea
-        className="w-full min-h-24"
-        placeholder="Exam Description"
-        value={description}
-        onChange={(event) => setDescription(event.target.value)}
-      />
+          <div className="space-y-2">
+            <Label htmlFor="exam-description">Description</Label>
+            <Textarea
+              id="exam-description"
+              className="min-h-28 resize-none"
+              placeholder="Briefly describe what this exam covers..."
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+            />
+          </div>
 
-      <Button variant="default" type="submit" disabled={!title.trim()}>
-        Create exam
-      </Button>
-    </form>
+          <div className="flex justify-end border-t pt-4">
+            <Button type="submit" disabled={!title.trim()}>
+              Create exam
+            </Button>
+          </div>
+        </form>
+      </CardContent>
+    </Card>
   )
 }

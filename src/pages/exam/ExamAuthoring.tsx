@@ -1,14 +1,17 @@
-import { CreateQuestion } from "@/pages/exam/Question"
-import { DisplayQuestion } from "@/components/exam/DisplayQuestion"
-import { DeleteQuestion } from "@/components/exam/DeleteQuestion"
-import type { Question } from "@/utils/types/exam"
-import { examApi } from "@/utils/lib/exam_api/requests"
-import { toQuestion } from "@/utils/lib/exam_api/utils"
-import { GripVertical } from "lucide-react"
+import { GripVertical, ListChecks } from "lucide-react"
 import { useEffect, useState } from "react"
 import { useSearchParams } from "react-router-dom"
+import { DeleteQuestion } from "@/components/exam/DeleteQuestion"
+import { DisplayQuestion } from "@/components/exam/DisplayQuestion"
 import { InitExam } from "@/components/exam/InitExam"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { Badge } from "@/components/ui/badge"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { CreateQuestion } from "@/pages/exam/Question"
 import { lessonService } from "@/services/lesson_service"
+import { examApi } from "@/utils/lib/exam_api/requests"
+import { toQuestion } from "@/utils/lib/exam_api/utils"
+import type { Question } from "@/utils/types/exam"
 
 export default function ExamAuthoring() {
   const [searchParams] = useSearchParams()
@@ -93,6 +96,7 @@ export default function ExamAuthoring() {
             : [],
         starterCode: question.starterCode ?? "",
         referenceCode: question.referenceCode ?? "",
+        description: question.description ?? "",
       })
       const createdQuestion = toQuestion(
         data,
@@ -171,75 +175,126 @@ export default function ExamAuthoring() {
   }
 
   return (
-    <main className="flex flex-col gap-6 p-6">
-      <h1 className="text-3xl font-bold">Create an exam</h1>
-      {lessonRelatedId && (
-        <section className="rounded-md border p-3" aria-label="Lesson related">
-          <h2 className="font-semibold">Lesson related</h2>
-          <p className="text-sm text-muted-foreground">
-            {lessonTitle ?? `Lesson UUID: ${lessonRelatedId}`}
+    <div className="min-h-screen w-full bg-background p-6 md:p-10">
+      <main className="mx-auto flex w-full max-w-5xl flex-col gap-6">
+        <div className="space-y-2">
+          <p className="text-sm font-medium text-muted-foreground">Exam authoring</p>
+          <h1 className="text-3xl font-bold tracking-tight">Create an exam</h1>
+          <p className="text-muted-foreground">
+            Define the exam details, add questions, and organize them before publishing.
           </p>
-        </section>
-      )}
-      <InitExam
-        title={title}
-        setTitle={handleTitleChange}
-        tags={tags}
-        removeTag={(tag) => {
-          setTitleTags((current) =>
-            current.filter(
-              (item) => item.toLocaleLowerCase() !== tag.toLocaleLowerCase(),
-            ),
-          )
-          setManualTags((current) =>
-            current.filter(
-              (item) => item.toLocaleLowerCase() !== tag.toLocaleLowerCase(),
-            ),
-          )
-        }}
-        tagInput={tagInput}
-        setTagInput={setTagInput}
-        addTag={handleAddTag}
-        description={description}
-        setDescription={setDescription}
-        handleCreateExam={handleCreateExam}
-      />
-      <section>
-        <p>Questions added: {questions.length}</p>
-        {questions.map((question, index) => (
-          <div
-            key={question.id}
-            draggable
-            onDragStart={() => setDraggedQuestionIndex(index)}
-            onDragOver={(event) => event.preventDefault()}
-            onDrop={() => handleDropQuestion(index)}
-            onDragEnd={() => setDraggedQuestionIndex(null)}
-            className="flex items-start gap-2 cursor-grab active:cursor-grabbing"
-          >
-            <GripVertical
-              className="text-muted-foreground mt-1 shrink-0"
-              aria-hidden="true"
-            />
+        </div>
 
-            <div className="flex-1">
-              <div className="flex items-center justify-between">
-                <div>
-                  <strong>Question {question.pos}:</strong> {question.title}
-                </div>
+        {lessonRelatedId && (
+          <Alert>
+            <ListChecks />
+            <AlertTitle>Linked lesson</AlertTitle>
+            <AlertDescription>
+              {lessonTitle ?? `Lesson UUID: ${lessonRelatedId}`}
+            </AlertDescription>
+          </Alert>
+        )}
 
-                <DeleteQuestion
-                  question={question}
-                  onDelete={handleRemoveQuestion}
-                />
+        <InitExam
+          title={title}
+          setTitle={handleTitleChange}
+          tags={tags}
+          removeTag={(tag) => {
+            setTitleTags((current) =>
+              current.filter(
+                (item) => item.toLocaleLowerCase() !== tag.toLocaleLowerCase(),
+              ),
+            )
+            setManualTags((current) =>
+              current.filter(
+                (item) => item.toLocaleLowerCase() !== tag.toLocaleLowerCase(),
+              ),
+            )
+          }}
+          tagInput={tagInput}
+          setTagInput={setTagInput}
+          addTag={handleAddTag}
+          description={description}
+          setDescription={setDescription}
+          handleCreateExam={handleCreateExam}
+        />
+
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <CardTitle>Questions</CardTitle>
+                <CardDescription>
+                  Drag questions to reorder them. Changes affect the final exam order.
+                </CardDescription>
               </div>
-
-              <DisplayQuestion question={question} />
+              <Badge variant="secondary">{questions.length} added</Badge>
             </div>
-          </div>
-        ))}
-      </section>
-      <CreateQuestion onAdd={handleAddQuestion} />
-      {message && <p role="status">{message}</p>}
-    </main>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {questions.length === 0 ? (
+              <div className="rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
+                No questions added yet. Create one below to start building your exam.
+              </div>
+            ) : (
+              questions.map((question, index) => (
+                <div
+                  key={question.id}
+                  draggable
+                  onDragStart={() => setDraggedQuestionIndex(index)}
+                  onDragOver={(event) => event.preventDefault()}
+                  onDrop={() => handleDropQuestion(index)}
+                  onDragEnd={() => setDraggedQuestionIndex(null)}
+                  className="flex items-start gap-3 rounded-lg border bg-card p-4 transition-colors hover:bg-accent/20"
+                >
+                  <GripVertical
+                    className="mt-1 size-4 shrink-0 cursor-grab text-muted-foreground active:cursor-grabbing"
+                    aria-hidden="true"
+                  />
+
+                  <div className="min-w-0 flex-1 space-y-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="space-y-1">
+                        <p className="text-sm text-muted-foreground">
+                          Question {question.pos} · {question.points} point
+                          {question.points > 1 ? "s" : ""}
+                        </p>
+                        <p className="font-medium">{question.title}</p>
+                      </div>
+
+                      <DeleteQuestion
+                        question={question}
+                        onDelete={handleRemoveQuestion}
+                      />
+                    </div>
+
+                    <DisplayQuestion question={question} />
+                  </div>
+                </div>
+              ))
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Add a question</CardTitle>
+            <CardDescription>
+              Create a multiple choice, written answer, or C function question.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <CreateQuestion onAdd={handleAddQuestion} />
+          </CardContent>
+        </Card>
+
+        {message && (
+          <Alert>
+            <AlertTitle>Status</AlertTitle>
+            <AlertDescription>{message}</AlertDescription>
+          </Alert>
+        )}
+      </main>
+    </div>
   )
 }

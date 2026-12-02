@@ -7,6 +7,7 @@ export type BackendQuestion = {
   badAnswers: string[] | string | null
   starterCode: string | null
   referenceCode: string | null
+  description: string | null
 }
 
 export type CreateQuestionPayload = {
@@ -16,6 +17,7 @@ export type CreateQuestionPayload = {
   badAnswers: string[]
   starterCode: string
   referenceCode: string
+  description: string
 }
 
 // <Exam API data>
@@ -30,6 +32,7 @@ export type BackendExam = {
   id: string
   title: string | null
   description: string | null
+  lessonRelatedId?: string | null
   tags?: string[]
   questions?: BackendQuestion[]
 }
