@@ -14,10 +14,10 @@ export interface Lesson {
   lessonId: string
   slug: string
   authorId: string
-  author: {
+  author?: {
     username: string
     id: string
-  }
+  } | null
   isPrivate?: boolean
   description?: string
   tags: Tag[]

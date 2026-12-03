@@ -51,9 +51,10 @@ export default function LessonActions({
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-48">
           <DropdownMenuItem className="gap-2 cursor-pointer"
+            disabled={!author?.username}
             onSelect={(e) => {
               e.stopPropagation();
-              changePageLessonEdit(author.username, slug)
+              if (author?.username) changePageLessonEdit(author.username, slug)
             }}
           >
             <Edit className="h-4 w-4" />

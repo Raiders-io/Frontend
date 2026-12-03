@@ -181,6 +181,31 @@ function LessonStack({
           "--d": `${420 + (n - 1 - k) * 140}ms`,
         } as CSSProperties
         const description = lesson?.description?.trim()
+        const authorUsername = lesson?.author?.username
+        const cardContent = lesson && (
+          <>
+            <h3 className="rh-display line-clamp-2 text-2xl leading-tight">
+              {lesson.title}
+            </h3>
+            <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+              {description || "No description provided."}
+            </p>
+            <div className="mt-auto flex items-center justify-between gap-3">
+              <div className="flex min-w-0 gap-1.5">
+                {lesson.tags.slice(0, 2).map((tag) => (
+                  <Badge key={tag.id} variant="secondary">
+                    {tag.name}
+                  </Badge>
+                ))}
+              </div>
+              {authorUsername && (
+                <span className="shrink-0 text-xs text-muted-foreground">
+                  @{authorUsername}
+                </span>
+              )}
+            </div>
+          </>
+        )
 
         return (
           <li
@@ -189,29 +214,18 @@ function LessonStack({
             style={style}
           >
             {lesson ? (
-              <Link
-                to={PATHS.lessonView(lesson.author.username, lesson.slug)}
-                className="flex h-60 flex-col rounded-3xl bg-card p-6 text-card-foreground shadow-lg ring-1 ring-foreground/10 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-              >
-                <h3 className="rh-display line-clamp-2 text-2xl leading-tight">
-                  {lesson.title}
-                </h3>
-                <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
-                  {description || "No description provided."}
-                </p>
-                <div className="mt-auto flex items-center justify-between gap-3">
-                  <div className="flex min-w-0 gap-1.5">
-                    {lesson.tags.slice(0, 2).map((tag) => (
-                      <Badge key={tag.id} variant="secondary">
-                        {tag.name}
-                      </Badge>
-                    ))}
-                  </div>
-                  <span className="shrink-0 text-xs text-muted-foreground">
-                    @{lesson.author.username}
-                  </span>
+              authorUsername ? (
+                <Link
+                  to={PATHS.lessonView(authorUsername, lesson.slug)}
+                  className="flex h-60 flex-col rounded-3xl bg-card p-6 text-card-foreground shadow-lg ring-1 ring-foreground/10 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  {cardContent}
+                </Link>
+              ) : (
+                <div className="flex h-60 flex-col rounded-3xl bg-card p-6 text-card-foreground shadow-lg ring-1 ring-foreground/10">
+                  {cardContent}
                 </div>
-              </Link>
+              )
             ) : (
               <div className="flex h-60 flex-col gap-3 rounded-3xl bg-card p-6 shadow-lg ring-1 ring-foreground/10">
                 <Skeleton className="h-7 w-4/5 rounded-lg" />

@@ -417,11 +417,13 @@ export default function LessonCard({
 
   return (
     <Card className={cn(lessonStyle.base[variant], cardSurface, className)}>
-      <Link
-        to={PATHS.lessonView(author.username, slug)}
-        className="absolute inset-0 z-10 rounded-[inherit] focus-visible:outline-none"
-        aria-label={`View lesson ${title}`}
-      />
+      {author?.username && (
+        <Link
+          to={PATHS.lessonView(author.username, slug)}
+          className="absolute inset-0 z-10 rounded-[inherit] focus-visible:outline-none"
+          aria-label={`View lesson ${title}`}
+        />
+      )}
       {headerCardVariant()}
       {footerCardVariant()}
     </Card>
