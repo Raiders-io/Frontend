@@ -1,13 +1,15 @@
 import LessonCard from "@/components/lesson/LessonCard"
 import ExamCard from "@/components/exam/ExamCard"
 import FileCard from "@/components/search/FileCard"
+import UserCard from "@/components/user/UserCard"
 import type { Lesson } from "@/utils/types/lesson"
 import type { ExamSummary } from "@/utils/types/exam"
 import type { FileObject } from "@/utils/types/object"
+import type { UserSearchResult } from "@/utils/types/user"
 import type { SerializedSearchItem } from "@/utils/types/component"
 import type { SearchableItem } from "@/utils/hooks/useSearchResource"
 
-/** Variants shared by every search card (LessonCard, FileCard, ExamCard). */
+/** Variants shared by every search card (LessonCard, FileCard, ExamCard, UserCard). */
 export type SearchCardVariant = "default" | "preview"
 
 /** Renders a search result with the card matching its `kind`. */
@@ -16,6 +18,10 @@ export function renderSearchItem(
   variant: SearchCardVariant = "default",
   className?: string,
 ) {
+  // Dispatch on `kind` first: user records share no shape with the others.
+  if (item.kind === "user") {
+    return <UserCard user={item.data as UserSearchResult} variant={variant} className={className} />
+  }
   if ("lessonId" in item.data) {
     return <LessonCard lesson={item.data as Lesson} variant={variant} className={className} />
   }
@@ -34,6 +40,8 @@ export function getSearchItemKey(item: SerializedSearchItem<SearchableItem>): st
       return (item.data as ExamSummary).id
     case "file":
       return (item.data as FileObject).name
+    case "user":
+      return (item.data as UserSearchResult).id
     default:
       return "None"
   }

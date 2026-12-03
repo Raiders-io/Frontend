@@ -89,10 +89,12 @@ export const userService = {
 
   searchUsers: async (
     q: string,
-    { page, limit }: PaginationParams = {}
+    { page, limit }: PaginationParams = {},
+    signal?: AbortSignal
   ): Promise<Paginated<UserSearchResult>> => {
     const { data } = await api.get<Paginated<UserSearchResult>>(`${PROFILE}/search`, {
       params: { q, page, limit },
+      signal,
     })
     return data
   },
