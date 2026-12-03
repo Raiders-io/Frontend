@@ -2,13 +2,15 @@ import { useMemo } from "react"
 import { useSearchLesson } from "@/utils/hooks/useSearch"
 import { useSearchExam } from "@/utils/hooks/useSearchExam"
 import { useSearchFiles } from "@/utils/hooks/useSearchFiles"
+import { useSearchUser } from "@/utils/hooks/useSearchUser"
 import { useSearchQueryParams } from "@/utils/hooks/searchParams"
 import type { SerializedSearchItem } from "@/utils/types/component"
 import type { Lesson } from "@/utils/types/lesson"
 import type { ExamSummary } from "@/utils/types/exam"
 import type { FileObject } from "@/utils/types/object"
+import type { UserSearchResult } from "@/utils/types/user"
 
-export type SearchableItem = Lesson | ExamSummary | FileObject
+export type SearchableItem = Lesson | ExamSummary | FileObject | UserSearchResult
 
 interface UseSearchResourceOptions {
   /** Overrides the `resource` URL param (previews, tests, ...). */
@@ -26,7 +28,7 @@ interface UseSearchResourceOptions {
  * results into `SerializedSearchItem`s. Every hook is always called (rules of
  * hooks), only the one matching the resource is enabled.
  *
- * Resources without a dedicated hook ("all", "user", ...) fall back to lessons.
+ * Resources without a dedicated hook ("all", "video", ...) fall back to lessons.
  */
 export function useSearchResource({
   resource: resourceOverride,
@@ -40,15 +42,21 @@ export function useSearchResource({
 
   const isExamSearch = resource === "exam"
   const isFileSearch = resource === "file"
-  const isSearchUer = resource === "user"
-  const isLessonSearch = !isExamSearch && !isFileSearch && !isSearchUer
+  const isUserSearch = resource === "user"
+  const isLessonSearch = !isExamSearch && !isFileSearch && !isUserSearch
 
   const lessonSearch = useSearchLesson({ query, limit, enabled: enabled && isLessonSearch })
   const examSearch = useSearchExam({ query, limit, enabled: enabled && isExamSearch, useMock })
   const fileSearch = useSearchFiles({ query, limit, enabled: enabled && isFileSearch })
-  // const userSearch = userSearchUser({ enabled: enabled && isSearchUer })
+  const userSearch = useSearchUser({ query, limit, enabled: enabled && isUserSearch })
 
-  const active = isExamSearch ? examSearch : isFileSearch ? fileSearch : lessonSearch
+  const active = isExamSearch
+    ? examSearch
+    : isFileSearch
+      ? fileSearch
+      : isUserSearch
+        ? userSearch
+        : lessonSearch
 
   const items = useMemo<SerializedSearchItem<SearchableItem>[]>(() => {
     if (isExamSearch) {
@@ -57,11 +65,19 @@ export function useSearchResource({
     if (isFileSearch) {
       return fileSearch.items.map((data) => ({ kind: "file", data }))
     }
-    // if (isSearchUser) {
-    //   return userSearch.items.map((data) => ({ kind: "user", data }))
-    // }
+    if (isUserSearch) {
+      return userSearch.items.map((data) => ({ kind: "user", data }))
+    }
     return lessonSearch.items.map((data) => ({ kind: "lesson", data }))
-  }, [isExamSearch, isFileSearch, examSearch.items, fileSearch.items, lessonSearch.items])
+  }, [
+    isExamSearch,
+    isFileSearch,
+    isUserSearch,
+    examSearch.items,
+    fileSearch.items,
+    userSearch.items,
+    lessonSearch.items,
+  ])
 
   return {
     resource,
