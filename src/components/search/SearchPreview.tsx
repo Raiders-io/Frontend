@@ -21,7 +21,11 @@ export function SearchPreview({
   children,
   className,
 }: SearchPreviewProps) {
-  const enabled = isFocus && query.trim().length >= 2
+  const location = useLocation()
+  // On the search page the results are already rendered by the page itself,
+  // so the preview must not run its own request.
+  const isSearchPage = location.pathname.startsWith("/search")
+  const enabled = !isSearchPage && isFocus && query.trim().length >= 2
   const limit = resource === "file" ? 10 : 5
   const { items, total, loading } = useSearchResource({
     resource,
@@ -30,9 +34,8 @@ export function SearchPreview({
     enabled,
   })
   const isOpen = enabled && (loading || items.length > 0)
-  const location = useLocation()
 
-  if (location.pathname.startsWith("/search")) {
+  if (isSearchPage) {
     return <div className={`${className} relative w-full`}>{children}</div>
   }
 
