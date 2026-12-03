@@ -47,6 +47,10 @@ import {
 import { TrashIcon } from "lucide-react"
 import { DeleteButton } from "@/components/DeleteButton"
 import { formatFileSize, formatDate, getFileIcon } from "@/utils/utils/object"
+import {
+  SUPPORTED_FILE_EXTENSIONS,
+  isSupportedFile,
+} from "@/utils/utils/fileTypes"
 import { type ObjectSuccess } from "@/utils/types/object"
 import { toast } from "sonner"
 import { withTimeout } from "@/utils/utils/timeout"
@@ -173,6 +177,20 @@ export default function FileListWidget({
 
     if (filesToUpload.length === 0) {
       setUploadError("Add at least one file.")
+      return
+    }
+
+    const unsupportedFiles = filesToUpload.filter(
+      (file) => !isSupportedFile(file.name),
+    )
+    if (unsupportedFiles.length > 0) {
+      setUploadError(
+        `Unsupported file type(s): ${unsupportedFiles
+          .map((file) => file.name)
+          .join(", ")}. Supported formats: ${SUPPORTED_FILE_EXTENSIONS.join(
+          ", ",
+        )}.`,
+      )
       return
     }
 
@@ -407,6 +425,9 @@ export default function FileListWidget({
           ref={fileInputRef}
           type="file"
           multiple
+          accept={SUPPORTED_FILE_EXTENSIONS.map(
+            (extension) => `.${extension}`,
+          ).join(",")}
           className="hidden"
           onChange={handleInputChange}
         />

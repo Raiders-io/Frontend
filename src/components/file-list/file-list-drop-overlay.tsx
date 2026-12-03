@@ -1,3 +1,5 @@
+import { SUPPORTED_FILE_EXTENSIONS } from "@/utils/utils/fileTypes"
+
 type FileListDropOverlayProps = {
   visible: boolean
 }
@@ -17,7 +19,7 @@ export default function FileListDropOverlay({
           Multiple file types are supported, upload will start automatically.
         </p>
         <p className="mt-3 text-sm text-muted-foreground">
-          Formats: txt, pdf, md, tex.
+          Formats: {SUPPORTED_FILE_EXTENSIONS.join(", ")}.
         </p>
       </div>
     </div>

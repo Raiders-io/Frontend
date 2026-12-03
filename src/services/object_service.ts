@@ -1,4 +1,5 @@
 import api from "@/utils/lib/axios"
+import { getMimeTypeFromExtension } from "@/utils/utils/fileTypes"
 import type {
   ObjectIndexResponse,
   ObjectStoreResponse,
@@ -155,14 +156,5 @@ export const objectService = {
 
 function getMimeTypeFromFilename(filename: string): string {
   const extension = filename.split(".").pop()?.toLowerCase()
-  switch (extension) {
-    case "pdf":
-      return "application/pdf"
-    case "md":
-      return "text/markdown"
-    case "txt":
-      return "text/plain"
-    default:
-      return "application/octet-stream"
-  }
+  return getMimeTypeFromExtension(extension ?? "") ?? "application/octet-stream"
 }

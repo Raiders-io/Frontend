@@ -12,6 +12,8 @@ import {
   formatDate,
   getFileIcon,
 } from "@/utils/utils/object"
+import { getFileExtension } from "@/utils/utils/fileTypes"
+import { MarkdownContent } from "@/components/MarkdownContent"
 
 type PreviewState =
   | { status: "loading" }
@@ -24,7 +26,7 @@ type PreviewState =
       meta: FileObject | null
     }
 
-const TEXT_MIME_PREFIXES = ["text/", "application/json"]
+const TEXT_MIME_PREFIXES = ["text/", "application/json", "application/x-tex"]
 
 export default function FileViewPage() {
   const { name } = useParams<{ name: string }>()
@@ -94,6 +96,8 @@ export default function FileViewPage() {
   const meta =
     preview.status === "ok" ? preview.meta : null
   const mimeType = preview.status === "ok" ? preview.mimeType : ""
+  const isMarkdown =
+    mimeType.includes("markdown") || getFileExtension(fileName) === "md"
 
   const handleDownload = async () => {
     setDownloading(true)
@@ -171,7 +175,13 @@ export default function FileViewPage() {
             />
           )}
 
-          {preview.textContent !== null && (
+          {isMarkdown && preview.textContent !== null && (
+            <div className="max-h-[70vh] w-full overflow-auto rounded bg-muted/50 p-4 text-sm">
+              <MarkdownContent content={preview.textContent} />
+            </div>
+          )}
+
+          {!isMarkdown && preview.textContent !== null && (
             <pre className="max-h-[70vh] w-full overflow-auto whitespace-pre-wrap rounded bg-muted/50 p-4 text-sm">
               {preview.textContent}
             </pre>
