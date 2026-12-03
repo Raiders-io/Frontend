@@ -42,6 +42,7 @@ export default function LessonPage({ className }: LessonPageProps) {
   const [container, setContainer] = useState<HTMLDivElement | null>(null)
   const currentUserId = useAuthStore((s) => s.user?.id)
   const isOwner = Boolean(lesson && currentUserId && currentUserId === lesson.authorId)
+  const lessonAuthorUsername = lesson?.author?.username
 
   useEffect(() => {
     if (!author || !slug) return
@@ -227,11 +228,11 @@ export default function LessonPage({ className }: LessonPageProps) {
             defaultSize={previewFile ? "40%" : "75%"}
             {...panelProps("lesson")}
             actions={
-              isOwner && lesson ? (
+              isOwner && lessonAuthorUsername ? (
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => changePageLessonEdit(lesson.author.username, lesson.slug)}
+                  onClick={() => changePageLessonEdit(lessonAuthorUsername, lesson.slug)}
                   className="gap-1.5"
                 >
                   <Edit className="h-4 w-4" />
