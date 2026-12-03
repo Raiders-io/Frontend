@@ -35,6 +35,11 @@ function previewKindOf(mimeType: string, filename: string): PreviewKind {
   if (mime === "text/html" || mime === "application/xhtml+xml" || ext === "html" || ext === "htm")
     return "unsupported"
   if (mime.includes("markdown") || ext === "md") return "markdown"
+  if (mime === "application/x-tex" || ext === "tex") return "text"
+  if (mime === "application/octet-stream") {
+    if (ext === "md") return "markdown"
+    if (ext === "txt" || ext === "tex") return "text"
+  }
   if (mime.startsWith("text/") || mime.includes("json") || mime.includes("xml")) return "text"
   return "unsupported"
 }
