@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useChat } from '@/utils/hooks/use_chat'
 import { useChatStore } from '@/utils/stores/chat_store'
 import { useAuthStore } from '@/utils/stores/auth_store'
-import { chatService } from '@/services/chat_service'
+import { chatService, conversationsQueryKey } from '@/services/chat_service'
 import { avatarColor, initials } from '@/utils/lib/avatar'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { ConversationList } from './conversation_list'
@@ -24,7 +24,7 @@ export default function ChatPage() {
 	const [hasMore, setHasMore] = useState(true)
 
 	const { data: conversations = [], isError } = useQuery({
-		queryKey: ['conversations'],
+		queryKey: conversationsQueryKey,
 		queryFn: chatService.fetchConversations,
 	})
 
