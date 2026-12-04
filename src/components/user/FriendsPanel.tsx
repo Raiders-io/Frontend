@@ -39,8 +39,9 @@ import { IconAction } from "../homemade/IconAction"
 import { SectionCard } from "./SectionCard"
 import { UnfriendDialog } from "@/pages/user/UnfriendDialog"
 import { getErrorMessage } from "@/pages/user/utils"
-import { changePageContact, changePageUser } from "@/utils/router/changePage"
+import { changePageUser } from "@/utils/router/changePage"
 import { Link } from "react-router-dom"
+import { useMessageFriend } from "@/utils/hooks/use_message_friend"
 
 function PersonItem({
   user,
@@ -185,9 +186,8 @@ export function FriendsPanel() {
                 <IconAction
                   icon={MessageCircle}
                   label={`Message ${friend.username}`}
-                  tooltip={onMessage ? "Send message" : "Messaging coming soon"}
-                  disabled={!onMessage}
-                  onClick={() => onMessage?.(friend)}
+                  tooltip={"Send message"}
+                  onClick={() => messageFriend(friend)}
                 />
 
                 <UnfriendDialog
