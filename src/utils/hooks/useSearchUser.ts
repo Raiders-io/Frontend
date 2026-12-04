@@ -6,14 +6,14 @@ import { useSearchQueryParams } from "@/utils/hooks/searchParams"
 
 interface UseSearchUserOptions {
   query?: string
-  limit?: number
+  limit?: number | null
   enabled?: boolean
 }
 
 interface SearchUserParams {
   q: string
   page: number
-  limit: number
+  limit?: number
 }
 
 /**
@@ -34,7 +34,7 @@ export function useSearchUser({
     () => ({
       q: query,
       page: isPreview ? 1 : page,
-      limit: limitOverride ?? limit,
+      limit: limitOverride === null ? undefined : (limitOverride ?? limit),
     }),
     [query, page, limit, limitOverride, isPreview],
   )

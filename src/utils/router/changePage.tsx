@@ -38,3 +38,7 @@ export const changePageBack = () => {
   if (window.history.state?.idx > 0) router.navigate(-1);
   else changePageHome();
 };
+
+export const changePageSearch = (params: string) => {
+  router.navigate(PATHS.searchWithParams(params));
+};
