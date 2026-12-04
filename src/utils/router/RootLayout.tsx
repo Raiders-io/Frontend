@@ -2,8 +2,11 @@ import { FooterComponent } from "@/components/FooterComponent"
 import TopNavBar from "@/components/TopNavBar"
 import { Outlet } from "react-router-dom"
 import { Toaster } from "sonner"
+import { useChatSocket } from "@/utils/hooks/use_chat"
 
 export default function RootLayout() {
+  useChatSocket()
+
   return (
     <div>
       <TopNavBar />
