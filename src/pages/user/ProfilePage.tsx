@@ -12,17 +12,16 @@ import { Skeleton } from "@/components/ui/skeleton"
 import type { PrivateProfile } from "@/utils/types/user"
 import { useProfile } from "@/services/user/user_queries"
 import { UserBackground } from "@/components/user/UserBackground"
-import { changePageLogin } from "@/utils/router/changePage"
 import { useAuthStore } from "@/utils/stores/auth_store"
 import { ProfileHeader } from "../../components/user/ProfileHeader"
 import { MyLearning } from "../../components/user/MyLearning"
 import { CreatedContent } from "../../components/user/CreatedContent"
 import { FriendsPanel } from "../../components/user/FriendsPanel"
 import { EditProfileDialog } from "./EditProfileDialog"
-import { FriendButton } from "../../components/user/FriendButton"
 import { Biography } from "../../components/user/Biography"
 import { getErrorMessage } from "./utils"
 import NotFound from "../NotFound"
+import { LoginButton, UserActions } from "@/components/user/UserAction"
 
 type ProfileMode = "owner" | "visitor" | "guest"
 
@@ -34,14 +33,6 @@ function getMode(
 ): ProfileMode {
   if (!isAuthenticated) return "guest"
   return userId ? "visitor" : "owner"
-}
-
-function LoginButton({ label = "Log in" }: { label?: string }) {
-  return (
-    <Button size="sm" onClick={() => changePageLogin()}>
-      {label}
-    </Button>
-  )
 }
 
 function ProfileBackground({
@@ -62,12 +53,11 @@ function ProfileBackground({
           className="absolute inset-0 size-full object-cover animate-in fade-in duration-500"
         />
       ) : (
-        // Statique (pas de pulse) : le skeleton du contenu indique déjà le chargement
         <div
           className={
             isLoading
               ? "absolute inset-0 bg-muted"
-              : "absolute inset-0 bg-gradient-to-b from-muted/60 to-transparent"
+              : "absolute inset-0 bg-linear-to-b from-muted/60 to-transparent"
           }
         />
       )}
@@ -228,18 +218,6 @@ function ProfileContent({
     ? getErrorMessage(error, "Failed to load profile")
     : null
 
-  const renderActions = () => {
-    if (!user) return null
-    switch (mode) {
-      case "owner":
-        return <EditProfileDialog me={user as PrivateProfile} />
-      case "visitor":
-        return <FriendButton userId={user.id} username={user.username} />
-      case "guest":
-        return <LoginButton label="Log in to add friend" />
-    }
-  }
-
   return (
     // `isolate` crée un stacking context : le -z-10 du fond reste
     // derrière le contenu sans passer derrière le body/layout parent.
@@ -253,7 +231,17 @@ function ProfileContent({
           <ProfileSkeleton mode={mode} />
         ) : (
           <div className="space-y-10">
-            <ProfileHeader user={user} actions={renderActions()} />
+            <ProfileHeader
+              user={user}
+              actions={
+                <UserActions
+                  user={user}
+                  mode={mode}
+                  guestLabel="Log in to add friend"
+                  ownerActions={<EditProfileDialog me={user as PrivateProfile} />}
+                />
+              }
+            />
 
             {mode === "owner" ? (
               <div className={OWNER_GRID}>

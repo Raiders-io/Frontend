@@ -1,44 +1,16 @@
-import { BookCheck, Flame, Trophy } from "lucide-react"
-import type { LucideIcon } from "lucide-react"
+
 import type { PublicProfile } from "@/utils/types/user"
 import { getDisplayName } from "@/utils/lib/user"
 import { UserAvatar } from "@/components/user/UserAvatar"
 import { Card, CardContent } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
-import { cn } from "@/utils/lib/shadcn"
+
+import { ProfileStats } from "./ProfileStats"
 
 interface Props {
   user: PublicProfile
   actions?: React.ReactNode
 }
-
-interface StatConfig {
-  key: "currentStreak" | "longestStreak" | "lessonsCompletedCount"
-  label: string
-  icon: LucideIcon
-  accent: string
-}
-
-const STATS: StatConfig[] = [
-  {
-    key: "currentStreak",
-    label: "Série actuelle",
-    icon: Flame,
-    accent: "bg-orange-500/10 text-orange-500",
-  },
-  {
-    key: "longestStreak",
-    label: "Meilleure série",
-    icon: Trophy,
-    accent: "bg-amber-500/10 text-amber-500",
-  },
-  {
-    key: "lessonsCompletedCount",
-    label: "Leçons terminées",
-    icon: BookCheck,
-    accent: "bg-emerald-500/10 text-emerald-500",
-  },
-]
 
 export function ProfileHeader({ user, actions }: Props) {
   const fullName = getDisplayName(user)
@@ -73,32 +45,7 @@ export function ProfileHeader({ user, actions }: Props) {
         </CardContent>
 
         <Separator />
-
-        <dl className="grid grid-cols-3 divide-x">
-          {STATS.map(({ key, label, icon: Icon, accent }) => (
-            <div
-              key={key}
-              className="select-none flex flex-col items-center justify-center gap-2 px-3 py-4 text-center sm:flex-row sm:gap-3 sm:px-6"
-            >
-              <div
-                className={cn(
-                  "flex size-9 shrink-0 items-center justify-center rounded-lg sm:size-10",
-                  accent,
-                )}
-              >
-                <Icon className="size-4 sm:size-5" />
-              </div>
-              <div className="min-w-0 text-center sm:text-left">
-                <dd className="text-xl leading-none font-semibold tabular-nums sm:text-2xl">
-                  {user[key]}
-                </dd>
-                <dt className="text-muted-foreground mt-1 truncate text-xs">
-                  {label}
-                </dt>
-              </div>
-            </div>
-          ))}
-        </dl>
+        <ProfileStats user={user} />
       </Card>
     </header>
   )
