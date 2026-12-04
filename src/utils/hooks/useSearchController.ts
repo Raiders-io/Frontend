@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useSearchQueryParams } from "@/utils/hooks/searchParams"
-import { useLocation, useNavigate } from "react-router-dom"
+import { useLocation } from "react-router-dom"
 import type {
   SearchResourceOption,
   SearchSort,
   SearchSortValue,
-} from "../types/component"
-import type { Tag } from "../types/lesson"
-import { useTagStore } from "../stores/tag_store"
-import { useSearchStore } from "../stores/search_store"
+} from "@/utils/types/component"
+import type { Tag } from "@/utils/types/lesson"
+import { useTagStore } from "@/utils/stores/tag_store"
+import { useSearchStore } from "@/utils/stores/search_store"
+import { changePageSearch } from "@/utils/router/changePage"
 
 const TIMER = 300
 
@@ -16,7 +17,6 @@ export function useSearchController(
   resources?: SearchResourceOption[],
   sortOptions?: { label: string; value: SearchSortValue }[],
 ) {
-  const navigate = useNavigate()
   const location = useLocation()
   const focus = useRef(false)
   const [isFocus, setIsFocus] = useState(false)
@@ -122,7 +122,7 @@ export function useSearchController(
         if (tags && tags.length > 0) params.set("tags", tags.join(","))
         if (sort) params.set("sort", sort)
         if (order) params.set("order", order)
-        navigate(`/search?${params.toString()}`)
+        changePageSearch(`${params.toString()}`)
       } else {
         setQuery(search)
       }
