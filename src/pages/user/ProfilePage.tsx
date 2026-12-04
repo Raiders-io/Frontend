@@ -23,6 +23,7 @@ import { Biography } from "../../components/user/Biography"
 import { getErrorMessage } from "./utils"
 import NotFound from "../NotFound"
 import { LoginButton, UserActions } from "@/components/user/UserAction"
+import { changePageUser } from "@/utils/router/changePage"
 
 type ProfileMode = "owner" | "visitor" | "guest"
 
@@ -239,7 +240,20 @@ function ProfileContent({
                   user={user}
                   mode={mode}
                   guestLabel="Log in to add friend"
-                  ownerActions={<EditProfileDialog me={user as PrivateProfile} />}
+                  ownerActions={
+                    <>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-muted-foreground hover:text-foreground h-auto px-1 py-0.5 text-xs font-normal"
+                        onClick={() => changePageUser(user.username)}
+                      >
+                        <Eye className="size-3.5" />
+                        View public profile
+                      </Button>
+                      <EditProfileDialog me={user as PrivateProfile} />
+                    </>
+                  }
                 />
               }
             />
