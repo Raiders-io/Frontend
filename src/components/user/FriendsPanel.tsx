@@ -40,10 +40,7 @@ import { SectionCard } from "./SectionCard"
 import { UnfriendDialog } from "@/pages/user/UnfriendDialog"
 import { getErrorMessage } from "@/pages/user/utils"
 import { changePageUser } from "@/utils/router/changePage"
-
-interface FriendsPanelProps {
-  onMessage?: (friend: PublicProfile) => void
-}
+import { useMessageFriend } from "@/utils/hooks/use_message_friend"
 
 function PersonItem({
   user,
@@ -74,8 +71,9 @@ function PersonItem({
   )
 }
 
-export function FriendsPanel({ onMessage }: FriendsPanelProps) {
+export function FriendsPanel() {
   const { data, error: loadError, refetch } = useFriendships()
+  const messageFriend = useMessageFriend()
 
   const accept = useAcceptFriendRequest()
   const decline = useDeclineFriendRequest()
@@ -180,9 +178,8 @@ export function FriendsPanel({ onMessage }: FriendsPanelProps) {
                 <IconAction
                   icon={MessageCircle}
                   label={`Message ${friend.username}`}
-                  tooltip={onMessage ? "Send message" : "Messaging coming soon"}
-                  disabled={!onMessage}
-                  onClick={() => onMessage?.(friend)}
+                  tooltip="Send message"
+                  onClick={() => void messageFriend(friend)}
                 />
 
                 <UnfriendDialog
