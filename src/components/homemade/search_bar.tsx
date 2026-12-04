@@ -2,12 +2,12 @@
 import { InputGroup } from "@/components/ui/input-group"
 import type { SearchResourceOption } from "@/utils/types/component"
 import React, { useEffect, useState } from "react"
-import { SearchBarSorting } from "./searchbar_addons/searchbar_sorting"
-import { SearchBarResource } from "./searchbar_addons/searchbar_resource"
-import { SearchBarAddons } from "./searchbar_addons/searchbar_addons"
-import { SearchBarInput } from "./searchbar_addons/searchbar_input"
-import { SearchBarContext } from "./searchbar_addons/searchbar_context"
-import { SearchBarPreview } from "./searchbar_addons/searchbar_preview"
+import { SearchBarSorting } from "@/components/homemade/searchbar_addons/searchbar_sorting"
+import { SearchBarResource } from "@/components/homemade/searchbar_addons/searchbar_resource"
+import { SearchBarAddons } from "@/components/homemade/searchbar_addons/searchbar_addons"
+import { SearchBarInput } from "@/components/homemade/searchbar_addons/searchbar_input"
+import { SearchBarContext } from "@/components/homemade/searchbar_addons/searchbar_context"
+import { SearchBarPreview } from "@/components/homemade/searchbar_addons/searchbar_preview"
 import { cn } from "@/utils/lib/shadcn"
 
 interface SearchBarProps {

@@ -7,7 +7,7 @@ import {
 } from "@/components/ui/select"
 import { cn } from "@/utils/lib/shadcn"
 import type { SearchResourceOption } from "@/utils/types/component"
-import { useSearchBar } from "./searchbar_context"
+import { useSearchBar } from "@/components/homemade/searchbar_addons/searchbar_context"
 
 interface SearchBarResourceProps {
   options: SearchResourceOption[]

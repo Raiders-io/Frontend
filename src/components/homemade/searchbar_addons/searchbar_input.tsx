@@ -1,5 +1,5 @@
 import { InputGroupInput } from "@/components/ui/input-group"
-import { useSearchBar } from "./searchbar_context"
+import { useSearchBar } from "@/components/homemade/searchbar_addons/searchbar_context"
 import React from "react"
 
 type SearchBarInputProps = React.ComponentPropsWithoutRef<
