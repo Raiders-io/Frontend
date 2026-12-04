@@ -6,7 +6,7 @@ import { useSearchResource } from "@/utils/hooks/useSearchResource"
 import { useDebouncedValue } from "@/utils/hooks/useDebouncedValue"
 import { getSearchItemKey, renderSearchItem } from "@/utils/utils/searchItem"
 import { PATHS } from "@/utils/router/paths"
-import { useSearchBar } from "./searchbar_context"
+import { useSearchBar } from "@/components/homemade/searchbar_addons/searchbar_context"
 
 const PREVIEW_DELAY = 300
 const MIN_QUERY_LENGTH = 2

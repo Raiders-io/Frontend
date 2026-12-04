@@ -5,8 +5,8 @@ import {
   PaginationItem,
   PaginationPrevious,
   PaginationNext,
-} from "../ui/pagination"
-import { Button } from "../ui/button"
+} from "@/components/ui/pagination"
+import { Button } from "@/components/ui/button"
 interface LessonPaginationProps {
   currentPage: number
   totalPages: number
