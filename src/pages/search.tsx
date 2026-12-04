@@ -20,6 +20,11 @@ export default function SearchPage() {
   return (
     <BackgroundPanel
       title="Search Results"
+      subtitle={
+        loading
+          ? undefined
+          : `${total} ${total === 1 ? "result" : "results"} found`
+      }
       controls={<SelectPanel
         options={['grid', 'list']}
         viewMode={viewMode}

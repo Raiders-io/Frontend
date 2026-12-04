@@ -13,10 +13,10 @@ import TagsSelector from "@/components/lesson/TagsSelector"
 import { SearchIcon } from "lucide-react"
 import { Kbd, KbdGroup } from "@/components/ui/kbd"
 import { useSearchController } from "@/utils/hooks/useSearchController"
-import { SearchPreview } from "./SearchPreview"
 import { mockTag } from "@/utils/mock"
 
 interface CustomSearchBarProps {
+  defaultResource?: string
   className?: string
   resources?: SearchResourceOption[]
   sortOptions?: { label: string; value: SearchSortValue }[]
@@ -32,7 +32,6 @@ export default function CustomSearchBar({
   const {
     searchInputRef,
     search,
-    debouncedSearch,
     tagRef,
     currResource,
     currTags,
@@ -48,25 +47,21 @@ export default function CustomSearchBar({
   } = useSearchController(resources, sortOptions)
 
   return (
-    <SearchPreview
-      isFocus={isFocus}
-      resource={currResource?.value}
-      query={debouncedSearch}
-      className={className}
-    >
     <SearchBar
       search={search}
       onSearch={onQueryChange}
       resource={currResource}
       onResourceChange={onResourceChange}
-      className=""
+      className={className}
+      preview
+      isFocus={isFocus}
     >
-      <SearchBarInput 
+      <SearchBarInput
         ref={searchInputRef}
         onKeyDown={handleEnterKey}
         onFocus={onFocus}
         onBlur={onBlur}
-        />
+      />
       <SearchBarAddons align="inline-end">
         <KbdGroup>
           <Kbd>Ctrl</Kbd>
@@ -102,6 +97,5 @@ export default function CustomSearchBar({
       </SearchBarAddons>
       {children}
     </SearchBar>
-    </SearchPreview>
   )
 }

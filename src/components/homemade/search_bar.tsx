@@ -7,6 +7,8 @@ import { SearchBarResource } from "./searchbar_addons/searchbar_resource"
 import { SearchBarAddons } from "./searchbar_addons/searchbar_addons"
 import { SearchBarInput } from "./searchbar_addons/searchbar_input"
 import { SearchBarContext } from "./searchbar_addons/searchbar_context"
+import { SearchBarPreview } from "./searchbar_addons/searchbar_preview"
+import { cn } from "@/utils/lib/shadcn"
 
 interface SearchBarProps {
   search: string
@@ -15,6 +17,10 @@ interface SearchBarProps {
   onResourceChange?: (value: SearchResourceOption) => void
   className?: string
   children?: React.ReactNode
+  /** Renders the live results dropdown under the bar. */
+  preview?: boolean
+  /** The preview only shows while the bar is focused. */
+  isFocus?: boolean
 }
 
 const SearchBar = ({
@@ -24,6 +30,8 @@ const SearchBar = ({
   resource,
   onResourceChange,
   className,
+  preview = false,
+  isFocus = false,
 }: SearchBarProps) => {
   const [query, setQuery] = useState(search)
   const [currResource, setCurrResource] = useState(resource)
@@ -56,7 +64,10 @@ const SearchBar = ({
         setResource: handleResourceChange,
       }}
     >
-      <InputGroup className={className}>{children}</InputGroup>
+      <div className={cn("relative w-full", className)}>
+        <InputGroup>{children}</InputGroup>
+        {preview && <SearchBarPreview isFocus={isFocus} />}
+      </div>
     </SearchBarContext.Provider>
   )
 }

@@ -54,9 +54,9 @@ export function useSearchQueryParams() {
   )
 
   const setResource = useCallback(
-    (newResource: string) => {
+    (newResource: string, { replace = false }: { replace?: boolean } = {}) => {
       // Reset page to 1 whenever a new resource is selected
-      updateParams({ resource: newResource, page: 1 })
+      updateParams({ resource: newResource, page: 1 }, { replace })
     },
     [updateParams],
   )

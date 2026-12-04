@@ -7,7 +7,8 @@ import { useSearchQueryParams } from "@/utils/hooks/searchParams"
 
 interface UseSearchExamOptions {
   query?: string
-  limit?: number
+  /** `null` drops the limit param entirely (backend default). */
+  limit?: number | null
   enabled?: boolean
   useMock?: boolean
 }
@@ -29,7 +30,7 @@ export function useSearchExam({
     () => ({
       q: query,
       page: isPreview ? 1 : page,
-      limit: limitOverride ?? limit,
+      limit: limitOverride === null ? undefined : (limitOverride ?? limit),
       useMock,
     }),
     [query, page, limit, limitOverride, isPreview, useMock],
@@ -55,9 +56,11 @@ export function useSearchExam({
       return title.includes(normalizedQuery) || description.includes(normalizedQuery)
     })
 
-    const startIndex = (searchParams.page - 1) * searchParams.limit
+    // Without a limit the whole match list is one page.
+    const pageSize = searchParams.limit ?? matchingExams.length
+    const startIndex = (searchParams.page - 1) * pageSize
     return {
-      data: matchingExams.slice(startIndex, startIndex + searchParams.limit),
+      data: matchingExams.slice(startIndex, startIndex + pageSize),
       meta: { total: matchingExams.length },
     }
   }, [])

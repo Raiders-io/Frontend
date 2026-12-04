@@ -67,7 +67,8 @@ export const useSearch = <TParams, TItem>(
 
 interface UseSearchLessonOptions {
   query?: string
-  limit?: number
+  /** `null` drops the limit param entirely (backend default). */
+  limit?: number | null
   enabled?: boolean
 }
 
@@ -87,7 +88,7 @@ export function useSearchLesson({
     sortBy: sort as SearchSortValue,
     direction: order as "asc" | "desc",
     page: isPreview ? 1 : page,
-    limit: limitOverride ?? limit,
+    limit: limitOverride === null ? undefined : (limitOverride ?? limit),
   }), [query, tags, sort, order, page, limit, limitOverride, isPreview])
 
   const fetcher = useCallback(
