@@ -225,6 +225,87 @@ p {
   @apply font-medium text-primary underline-offset-4 hover:underline;
 }
 
+/* Chat effects (`<hearts>`, `<fire>`, `<party>`, `<sparkle>`): each keyword has its own motion.
+   Every emoji is a span inside `.chat-effect`; the animation is staggered inline per span. */
+.chat-effect span {
+  display: inline-block;
+  animation-iteration-count: infinite;
+  animation-duration: 1.6s;
+  animation-timing-function: ease-in-out;
+}
+
+@keyframes chat-float-up {
+  0% {
+    transform: translateY(0) scale(0.8);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-14px) scale(1.15);
+    opacity: 0;
+  }
+}
+
+@keyframes chat-flame {
+  0%,
+  100% {
+    transform: scale(1) rotate(-4deg);
+  }
+  50% {
+    transform: scale(1.2) rotate(4deg);
+  }
+}
+
+@keyframes chat-confetti {
+  0% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(180deg);
+  }
+  100% {
+    transform: translateY(0) rotate(360deg);
+  }
+}
+
+@keyframes chat-sparkle {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.7);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+.chat-effect-hearts span {
+  animation-name: chat-float-up;
+}
+
+.chat-effect-fire span {
+  animation-name: chat-flame;
+  animation-duration: 0.9s;
+}
+
+.chat-effect-party span {
+  animation-name: chat-confetti;
+  animation-duration: 1.2s;
+}
+
+.chat-effect-sparkle span {
+  animation-name: chat-sparkle;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-effect span {
+    animation: none;
+  }
+}
+
 body {
   @apply bg-background text-foreground;
   -webkit-font-smoothing: antialiased;

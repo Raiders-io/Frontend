@@ -1,19 +1,17 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowLeft, MessagesSquare, Search, SendHorizonal, UserRound } from 'lucide-react'
+import { ArrowLeft, MessagesSquare, Search, UserRound } from 'lucide-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
-import { Bubble, BubbleContent, BubbleGroup } from '@/components/ui/bubble'
+import { Bubble, BubbleContent } from '@/components/ui/bubble'
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
-import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, InputGroupTextarea } from '@/components/ui/input-group'
-import { Kbd } from '@/components/ui/kbd'
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { UserAvatar } from '@/components/user/UserAvatar'
-import { UserAvatarButton } from '@/components/user/UserAvatarButton'
 import { UserBackground } from '@/components/user/UserBackground'
 import { useFriendships } from '@/services/user/user_queries'
 import { chatService, conversationsQueryKey } from '@/services/chat_service'
@@ -25,13 +23,18 @@ import { cn } from '@/utils/lib/shadcn'
 import { getDisplayName } from '@/utils/lib/user'
 import type { Conversation, Message } from '@/utils/types/chat'
 import type { PublicProfile } from '@/utils/types/user'
+import { Composer } from './composer'
+import { MessageText } from './rich_text'
 
 /* -------------------------------------------------------------------------- */
 /*                                  Helpers                                   */
 /* -------------------------------------------------------------------------- */
 
-/** Messages closer together than this share a single timestamp. */
-const TIME_GAP_MS = 5 * 60 * 1000
+/** Messages are grouped per sender and per minute: one timestamp per group. */
+const minuteOf = (iso: string) => Math.floor(Date.parse(iso) / 60_000)
+
+/** Same text shadow as UserCard, so text stays readable over a profile background. */
+const TEXT_SHADOW = 'drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]'
 
 const messagesQueryKey = (conversationId: number | null) => ['messages', conversationId] as const
 
@@ -61,13 +64,17 @@ const formatListTime = (date: Date) =>
     : date.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
 
 /** Most recent activity first: last message, then last update, then creation. */
-const activityTime = (c: Conversation) =>
-  Date.parse(c.lastMessage?.createdAt ?? c.updatedAt ?? c.createdAt ?? '') || 0
+const activityTime = (item: ChatItem) =>
+  Date.parse(
+    item.lastMessage?.createdAt ?? item.conversation.updatedAt ?? item.conversation.createdAt ?? '',
+  ) || 0
 
 interface ChatItem {
   conversation: Conversation
   profile?: PublicProfile
   title: string
+  /** Latest known message: from the loaded thread if any, otherwise from the conversation list. */
+  lastMessage?: Message
 }
 
 interface MessageGroup {
@@ -77,7 +84,7 @@ interface MessageGroup {
   messages: Message[]
 }
 
-/** Consecutive messages from the same sender on the same day form one group. */
+/** Consecutive messages from the same sender, within the same minute and day, form one group. */
 function groupMessages(messages: Message[]): MessageGroup[] {
   const groups: MessageGroup[] = []
 
@@ -86,8 +93,16 @@ function groupMessages(messages: Message[]): MessageGroup[] {
     const previous = messages[index - 1]
     const newDay = !previous || !isSameDay(new Date(previous.createdAt), date)
     const current = groups[groups.length - 1]
+    const currentLast = current?.messages[current.messages.length - 1]
 
-    if (!newDay && current && current.senderId === message.senderId) {
+    const sameBlock =
+      !newDay &&
+      current !== undefined &&
+      current.senderId === message.senderId &&
+      currentLast !== undefined &&
+      minuteOf(currentLast.createdAt) === minuteOf(message.createdAt)
+
+    if (sameBlock) {
       current.messages.push(message)
     } else {
       groups.push({
@@ -122,6 +137,26 @@ function DayDivider({ label }: { label: string }) {
       <Separator className="flex-1" />
       <span className="text-xs font-medium text-muted-foreground">{label}</span>
       <Separator className="flex-1" />
+    </div>
+  )
+}
+
+function MessageItem({ message, own, showTime }: { message: Message; own: boolean; showTime: boolean }) {
+  return (
+    <div className={cn('flex flex-col gap-0.5', own ? 'items-end' : 'items-start')}>
+      <Bubble variant={own ? 'default' : 'muted'} align={own ? 'end' : 'start'} className="max-w-full">
+        <BubbleContent>
+          <MessageText content={message.content} />
+        </BubbleContent>
+        {showTime && (
+          <time
+            dateTime={message.createdAt}
+            className={cn('px-1 text-[11px] text-muted-foreground', own ? 'text-right' : 'text-left')}
+          >
+            {formatTime(new Date(message.createdAt))}
+          </time>
+        )}
+      </Bubble>
     </div>
   )
 }
@@ -202,19 +237,19 @@ function ConversationSidebar({
     )
   } else if (visible.length === 0) {
     content = (
-      <p className="px-3 py-10 text-center text-sm text-muted-foreground">
+      <p className="m-0 px-3 py-10 text-center text-sm text-muted-foreground">
         No conversation matches “{query.trim()}”.
       </p>
     )
   } else {
-    content = visible.map(({ conversation, profile, title }) => {
+    content = visible.map(({ conversation, profile, title, lastMessage: last }) => {
       const isActive = conversation.id === activeId
-      const last = conversation.lastMessage
+      // Only shown when a message is actually known; never claim "no messages" from missing data.
       const preview = last
         ? last.senderId === meId
           ? `You: ${last.content}`
           : last.content
-        : 'No messages yet'
+        : null
 
       return (
         <Button
@@ -239,7 +274,9 @@ function ConversationSidebar({
                 </time>
               )}
             </span>
-            <span className="mt-0.5 block truncate text-xs text-muted-foreground">{preview}</span>
+            {preview && (
+              <span className="mt-0.5 block truncate text-xs text-muted-foreground">{preview}</span>
+            )}
           </span>
         </Button>
       )
@@ -290,49 +327,70 @@ interface ChatHeaderProps {
 }
 
 function ChatHeader({ title, profile, onBack }: ChatHeaderProps) {
+  // Same treatment as UserCard: full-bleed profile background, white text with a shadow.
+  // Note: the global stylesheet gives every <p> a top margin, so text uses <span> with m-0.
   return (
     <header
       className={cn(
-        'relative flex h-16 shrink-0 items-center gap-3 overflow-hidden border-b px-4',
+        'relative isolate flex h-16 shrink-0 items-center gap-3 overflow-hidden border-b px-4',
         profile && 'text-white',
       )}
     >
       {profile && (
-        <>
-          <UserBackground user={profile} className="absolute inset-0" />
-          <div aria-hidden className="absolute inset-0 bg-linear-to-r from-black/70 via-black/50 to-black/30" />
-        </>
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+          <UserBackground user={profile} className="absolute inset-0 size-full object-cover" />
+        </div>
       )}
 
       <Button
         variant="ghost"
         size="icon"
-        className={cn('relative md:hidden', profile && 'hover:bg-white/15 hover:text-white')}
+        className={cn(
+          'relative z-10 md:hidden',
+          profile && 'text-white hover:bg-white/15 hover:text-white',
+        )}
         onClick={onBack}
         aria-label="Back to conversations"
       >
         <ArrowLeft />
       </Button>
 
-      <div className="relative flex min-w-0 flex-1 items-center gap-3">
+      <div className="relative z-10 flex min-w-0 flex-1 items-center gap-3">
         {profile ? (
-          <UserAvatarButton
-            label={`View ${profile.username}'s profile`}
-            className="size-10 shrink-0"
-            onClick={() => changePageUser(profile.username)}
-          >
-            <UserAvatar user={profile} className="size-10" />
-          </UserAvatarButton>
+          <UserAvatar user={profile} className="size-10 shrink-0 ring-2 ring-background" />
         ) : (
           <PeerAvatar className="size-10 shrink-0" />
         )}
 
-        <div className="min-w-0">
-          <p className="truncate text-sm leading-none font-semibold">{title}</p>
-          {profile && (
-            <p className="mt-1 truncate text-xs leading-none opacity-80">@{profile.username}</p>
-          )}
-        </div>
+        {profile ? (
+          <Button
+            variant="ghost"
+            aria-label={`View ${profile.username}'s profile`}
+            onClick={() => changePageUser(profile.username)}
+            className="group h-auto min-w-0 flex-1 justify-start gap-0 p-0 text-left text-white hover:bg-transparent hover:text-white"
+          >
+            <span className="m-0 flex min-w-0 flex-col items-start justify-center p-0">
+              <span
+                className={cn(
+                  'm-0 block max-w-full truncate p-0 text-sm font-bold leading-tight group-hover:underline underline-offset-4',
+                  TEXT_SHADOW,
+                )}
+              >
+                {title}
+              </span>
+              <span
+                className={cn(
+                  'm-0 block max-w-full truncate p-0 text-xs font-medium leading-tight text-white/90',
+                  TEXT_SHADOW,
+                )}
+              >
+                @{profile.username}
+              </span>
+            </span>
+          </Button>
+        ) : (
+          <span className="m-0 min-w-0 truncate p-0 text-sm font-bold leading-tight">{title}</span>
+        )}
       </div>
     </header>
   )
@@ -404,9 +462,12 @@ function MessageList({
 
   const groups = groupMessages(messages)
 
+  // Plain overflow container on purpose: Radix ScrollArea wraps its content in a
+  // `display: table` element that sizes to the widest line, so one long message
+  // stretched the whole thread and pushed every row off to the side.
   return (
-    <ScrollArea className="min-h-0 flex-1">
-      <div className="flex min-h-full flex-col justify-end px-4 py-4 md:px-6">
+    <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain">
+      <div className="flex min-h-full min-w-0 flex-col justify-end px-4 py-4 md:px-6">
         {groups.map((group) => {
           const own = group.senderId === meId
 
@@ -416,104 +477,41 @@ function MessageList({
 
               <div
                 className={cn(
-                  'mt-3 flex items-end gap-2',
+                  'mt-3 flex items-start gap-2',
                   own ? 'justify-end' : 'justify-start',
                 )}
               >
-                {!own && <PeerAvatar profile={peer} className="size-7 shrink-0" />}
+                {!own &&
+                  (peer ? (
+                    <UserAvatar user={peer} className="size-8 shrink-0" />
+                  ) : (
+                    <PeerAvatar className="size-8 shrink-0" />
+                  ))}
 
-                <BubbleGroup className="min-w-0 gap-0.5">
-                  {group.messages.map((message, index) => {
-                    const next = group.messages[index + 1]
-                    const showTime =
-                      !next ||
-                      Date.parse(next.createdAt) - Date.parse(message.createdAt) >= TIME_GAP_MS
-
-                    return (
-                      <Bubble
-                        key={message.id}
-                        variant={own ? 'default' : 'muted'}
-                        align={own ? 'end' : 'start'}
-                      >
-                        <BubbleContent className="whitespace-pre-wrap">{message.content}</BubbleContent>
-                        {showTime && (
-                          <time
-                            dateTime={message.createdAt}
-                            className={cn(
-                              'px-1 text-[11px] text-muted-foreground',
-                              own ? 'text-right' : 'text-left',
-                            )}
-                          >
-                            {formatTime(new Date(message.createdAt))}
-                          </time>
-                        )}
-                      </Bubble>
-                    )
-                  })}
-                </BubbleGroup>
+                {/* The column has a fixed max width and the bubbles fill it, so a long
+                    message wraps inside it instead of resizing the group or its neighbours. */}
+                <div
+                  className={cn(
+                    'flex min-w-0 max-w-[80%] flex-col gap-0.5 md:max-w-[70%]',
+                    own ? 'items-end' : 'items-start',
+                  )}
+                >
+                  {group.messages.map((message, index) => (
+                    <MessageItem
+                      key={message.id}
+                      message={message}
+                      own={own}
+                      showTime={index === group.messages.length - 1}
+                    />
+                  ))}
+                </div>
               </div>
             </div>
           )
         })}
         <div ref={endRef} />
       </div>
-    </ScrollArea>
-  )
-}
-
-interface ComposerProps {
-  placeholder: string
-  onSend: (content: string) => void
-}
-
-/** Keyed by conversation in the parent, so the draft resets when the conversation changes. */
-function Composer({ placeholder, onSend }: ComposerProps) {
-  const [draft, setDraft] = useState('')
-  const canSend = draft.trim().length > 0
-
-  const submit = (event?: FormEvent) => {
-    event?.preventDefault()
-    const content = draft.trim()
-    if (!content) return
-    onSend(content)
-    setDraft('')
-  }
-
-  const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
-      event.preventDefault()
-      submit()
-    }
-  }
-
-  return (
-    <form onSubmit={submit} className="shrink-0 border-t p-3 md:p-4">
-      <InputGroup className="h-auto min-h-10 items-end">
-        <InputGroupTextarea
-          rows={1}
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={onKeyDown}
-          placeholder={placeholder}
-          aria-label="Message"
-          className="max-h-40 field-sizing-content min-h-10"
-        />
-        <InputGroupAddon align="inline-end">
-          <InputGroupButton
-            type="submit"
-            variant="default"
-            size="icon-sm"
-            disabled={!canSend}
-            aria-label="Send message"
-          >
-            <SendHorizonal />
-          </InputGroupButton>
-        </InputGroupAddon>
-      </InputGroup>
-      <p className="mt-1.5 hidden items-center gap-1 px-1 text-[11px] text-muted-foreground md:flex">
-        <Kbd>Enter</Kbd> to send · <Kbd>Shift</Kbd>+<Kbd>Enter</Kbd> for a new line
-      </p>
-    </form>
+    </div>
   )
 }
 
@@ -557,15 +555,17 @@ export default function ChatPage() {
   const items = useMemo<ChatItem[]>(() => {
     const labelFallback = friendsQuery.isPending ? 'Loading…' : 'Unknown user'
 
-    return [...(conversationsQuery.data ?? [])]
-      .sort((a, b) => activityTime(b) - activityTime(a))
-      .map((conversation) => {
+    return (conversationsQuery.data ?? [])
+      .map((conversation): ChatItem => {
         const peerId = conversation.participantIds?.find((id) => id !== meId)
         const profile = peerId ? profiles.get(peerId) : undefined
         const title = profile ? getDisplayName(profile) || profile.username : labelFallback
-        return { conversation, profile, title }
+        const thread = messagesByConversation[conversation.id] ?? []
+        const lastMessage = thread[thread.length - 1] ?? conversation.lastMessage
+        return { conversation, profile, title, lastMessage }
       })
-  }, [conversationsQuery.data, profiles, meId, friendsQuery.isPending])
+      .sort((a, b) => activityTime(b) - activityTime(a))
+  }, [conversationsQuery.data, profiles, meId, friendsQuery.isPending, messagesByConversation])
 
   const active = items.find((item) => item.conversation.id === activeId)
   const messages = activeId !== null ? messagesByConversation[activeId] ?? [] : []
