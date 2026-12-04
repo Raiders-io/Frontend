@@ -36,7 +36,7 @@ export type ExamSummary = {
 
 export type ExamSearchParams = {
   page: number
-  limit: number
+  limit?: number
   q: string
 }
 

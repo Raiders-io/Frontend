@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from "react"
-import { useDebouncedValue } from "@/utils/hooks/useDebouncedValue"
 import { useSearchQueryParams } from "@/utils/hooks/searchParams"
 import { useLocation, useNavigate } from "react-router-dom"
 import type {
@@ -9,6 +8,7 @@ import type {
 } from "../types/component"
 import type { Tag } from "../types/lesson"
 import { useTagStore } from "../stores/tag_store"
+import { useSearchStore } from "../stores/search_store"
 
 const TIMER = 300
 
@@ -26,7 +26,8 @@ export function useSearchController(
     () => location.pathname.startsWith("/search"),
     [location.pathname],
   )
-  const debouncedSearch = useDebouncedValue(search, TIMER)
+  const rememberedResource = useSearchStore((s) => s.resource)
+  const rememberResource = useSearchStore((s) => s.setResource)
   const tagRef = useTagStore((s) => s.tags);
   const fetchData = useTagStore((s) => s.fetchData);
   const loading = useTagStore((s) => s.loading);
@@ -34,7 +35,7 @@ export function useSearchController(
 
   const {
     query,
-    resource,
+    resource: urlResource,
     tags,
     sort,
     order,
@@ -44,11 +45,23 @@ export function useSearchController(
     setSort,
   } = useSearchQueryParams()
 
+  // The resource in use: the URL one on the search page, otherwise the one
+  // the user picked last (so it survives navigating between pages).
+  const resource = urlResource || rememberedResource
+
   useEffect(() => {
     if (!isFetched && !loading) {
       fetchData()
     }
   }, [fetchData, isFetched, loading])
+
+  // Keep the memory in sync with the search page URL, and make the URL carry
+  // the remembered resource when the page is opened without one.
+  useEffect(() => {
+    if (!isSearchPage) return
+    if (urlResource) rememberResource(urlResource)
+    else if (rememberedResource) setResource(rememberedResource, { replace: true })
+  }, [isSearchPage, urlResource, rememberedResource, rememberResource, setResource])
 
   useEffect(() => {
     if (isSearchPage && !focus.current) setSearch(query)
@@ -94,6 +107,11 @@ export function useSearchController(
     }
   }, [sort, order, sortOptions])
 
+  const changeResource = (newResource: string) => {
+    rememberResource(newResource)
+    if (isSearchPage) setResource(newResource)
+  }
+
   const handleEnterKey = (event: React.KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "Enter") {
       event.preventDefault()
@@ -112,7 +130,7 @@ export function useSearchController(
   }
 
   const onResourceChange = (newResource: SearchResourceOption) => {
-    setResource(newResource.value)
+    changeResource(newResource.value)
   }
 
   const onSortChange = (newSort: SearchSort) => {
@@ -132,7 +150,7 @@ export function useSearchController(
       )
       if (matchedRes) {
         setSearch(queryText)
-        setResource(matchedRes.value)
+        changeResource(matchedRes.value)
         return
       }
     }
@@ -151,7 +169,6 @@ export function useSearchController(
   return {
     searchInputRef,
     search,
-    debouncedSearch,
     currResource,
     currTags,
     currSort,

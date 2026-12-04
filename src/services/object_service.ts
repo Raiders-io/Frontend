@@ -31,14 +31,16 @@ export const objectService = {
   },
 
   // search files of the authenticated user by name (substring match on 'q')
+  // `limit` is optional: when omitted, the backend default applies
   search: async (
     q: string,
     page: number = 1,
-    limit: number = 10,
+    limit?: number,
     signal?: AbortSignal,
   ): Promise<ObjectIndexResponse> => {
+    const limitParam = limit === undefined ? "" : `&limit=${limit}`
     const { data } = await api.get<ObjectIndexResponse>(
-      `/api/v1/storage/objects/?q=${encodeURIComponent(q)}&page=${page}&limit=${limit}`,
+      `/api/v1/storage/objects/?q=${encodeURIComponent(q)}&page=${page}${limitParam}`,
       { signal },
     )
 

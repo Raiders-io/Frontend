@@ -15,8 +15,8 @@ interface UseSearchResourceOptions {
   resource?: string
   /** Overrides the `q` URL param (previews searching the input's text). */
   query?: string
-  /** Overrides the `limit` URL param. */
-  limit?: number
+  /** Overrides the `limit` URL param. `null` sends no limit (backend default). */
+  limit?: number | null
   enabled?: boolean
   useMock?: boolean
 }

@@ -18,7 +18,6 @@ const sortOptions: { label: string; value: SearchSortValue }[] = [
   { label: "Title", value: "title" },
   { label: "Creation Date", value: "created_at" },
   { label: "Updated Date", value: "updated_at" },
-  // { label: "Relevance", value: "relevance" },
 ]
 
 const TopNavBar = () => {
