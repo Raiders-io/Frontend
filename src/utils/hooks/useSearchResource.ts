@@ -8,9 +8,9 @@ import type { SerializedSearchItem } from "@/utils/types/component"
 import type { Lesson } from "@/utils/types/lesson"
 import type { ExamSummary } from "@/utils/types/exam"
 import type { FileObject } from "@/utils/types/object"
-import type { UserSearchResult } from "@/utils/types/user"
+import type { PublicProfile } from "@/utils/types/user"
 
-export type SearchableItem = Lesson | ExamSummary | FileObject | UserSearchResult
+export type SearchableItem = Lesson | ExamSummary | FileObject | PublicProfile
 
 interface UseSearchResourceOptions {
   /** Overrides the `resource` URL param (previews, tests, ...). */

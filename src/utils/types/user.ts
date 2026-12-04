@@ -28,14 +28,6 @@ export interface UpdateMePayload {
   background?: File | Blob
 }
 
-export interface UserSearchResult {
-  id: string
-  username: Username
-  firstname: string | null
-  lastname: string | null
-  avatar_url: string | null
-}
-
 export type FriendshipStatus = "pending" | "accepted"
 
 export type RelationshipStatus = 'self' | 'none' | 'friends' | 'pending_sent' | 'pending_received'

@@ -12,7 +12,8 @@ import type {
   RelationshipStatus,
   SentFriendRequest,
   UpdateMePayload,
-  UserSearchResult } from "@/utils/types/user"
+} from "@/utils/types/user"
+
 import { validate as isUUID } from 'uuid'
 
 const PROFILE = "/api/v1/profile"
@@ -91,8 +92,8 @@ export const userService = {
     q: string,
     { page, limit }: PaginationParams = {},
     signal?: AbortSignal
-  ): Promise<Paginated<UserSearchResult>> => {
-    const { data } = await api.get<Paginated<UserSearchResult>>(`${PROFILE}/search`, {
+  ): Promise<Paginated<PublicProfile>> => {
+    const { data } = await api.get<Paginated<PublicProfile>>(`${PROFILE}/search`, {
       params: { q, page, limit },
       signal,
     })

@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from "react"
 import { userService } from "@/services/user/user_service"
-import type { UserSearchResult } from "@/utils/types/user"
+import type { PublicProfile } from "@/utils/types/user"
 import { useSearch } from "@/utils/hooks/useSearch"
 import { useSearchQueryParams } from "@/utils/hooks/searchParams"
 
@@ -50,5 +50,5 @@ export function useSearchUser({
     [],
   )
 
-  return useSearch<SearchUserParams, UserSearchResult>(params, fetcher, enabled)
+  return useSearch<SearchUserParams, PublicProfile>(params, fetcher, enabled)
 }
