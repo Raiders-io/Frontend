@@ -18,22 +18,13 @@ export default function ExamAuthoring() {
   const [lessonTitle, setLessonTitle] = useState<string | null>(null)
   const [questions, setQuestions] = useState<Question[]>([])
   const [title, setTitle] = useState("")
-  const [titleTags, setTitleTags] = useState<string[]>([])
-  const [manualTags, setManualTags] = useState<string[]>([])
+  const [tags, setTags] = useState<string[]>([])
   const [tagInput, setTagInput] = useState("")
   const [description, setDescription] = useState("")
   const [message, setMessage] = useState("")
   const [draggedQuestionIndex, setDraggedQuestionIndex] = useState<
     number | null
   >(null)
-  const tags = [
-    ...new Map(
-      [...titleTags, ...manualTags].map((tag) => [
-        tag.toLocaleLowerCase(),
-        tag,
-      ]),
-    ).values(),
-  ]
 
   useEffect(() => {
     if (!lessonRelatedId) return
@@ -41,19 +32,6 @@ export default function ExamAuthoring() {
       .then((lesson) => setLessonTitle(lesson.title))
       .catch(() => setLessonTitle(null))
   }, [lessonRelatedId])
-
-  function handleTitleChange(value: string) {
-    setTitle(value)
-    const words = value
-      .split(/\s+/u)
-      .map((word) => word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ""))
-      .filter(Boolean)
-    setTitleTags([
-      ...new Map(
-        words.map((word) => [word.toLocaleLowerCase(), word]),
-      ).values(),
-    ])
-  }
 
   function handleAddTag() {
     const tag = tagInput.trim()
@@ -65,7 +43,7 @@ export default function ExamAuthoring() {
       )
     )
       return
-    setManualTags((currentTags) => [...currentTags, tag])
+    setTags((currentTags) => [...currentTags, tag])
     setTagInput("")
   }
 
@@ -152,9 +130,8 @@ export default function ExamAuthoring() {
       })
       setMessage("Exam created.")
       setTitle("")
-      setTitleTags([])
       setDescription("")
-      setManualTags([])
+      setTags([])
       setTagInput("")
       setQuestions([])
     } catch {
@@ -185,20 +162,15 @@ export default function ExamAuthoring() {
 
         <InitExam
           title={title}
-          setTitle={handleTitleChange}
+          setTitle={setTitle}
           tags={tags}
-          removeTag={(tag) => {
-            setTitleTags((current) =>
+          removeTag={(tag) =>
+            setTags((current) =>
               current.filter(
                 (item) => item.toLocaleLowerCase() !== tag.toLocaleLowerCase(),
               ),
             )
-            setManualTags((current) =>
-              current.filter(
-                (item) => item.toLocaleLowerCase() !== tag.toLocaleLowerCase(),
-              ),
-            )
-          }}
+          }
           tagInput={tagInput}
           setTagInput={setTagInput}
           addTag={handleAddTag}
