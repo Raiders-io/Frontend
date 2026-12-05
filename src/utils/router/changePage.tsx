@@ -43,3 +43,8 @@ export const changePageBack = () => {
 export const changePageSearch = (params: string) => {
   router.navigate(PATHS.searchWithParams(params));
 };
+
+
+export const changePageExamPaper = (paperId: string) => {
+  router.navigate(PATHS.examPaperView(paperId));
+};

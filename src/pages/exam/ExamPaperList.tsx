@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
-import { useNavigate } from "react-router-dom"
 import { examApi } from "@/utils/lib/exam_api/requests"
+import { changePageExamPaper } from "@/utils/router/changePage"
 
 type ExamOption = {
   id: string
@@ -9,7 +9,6 @@ type ExamOption = {
 }
 
 export default function ExamPaperList() {
-  const navigate = useNavigate()
   const [exams, setExams] = useState<ExamOption[]>([])
   const [message, setMessage] = useState("")
 
@@ -23,7 +22,7 @@ export default function ExamPaperList() {
   async function startExam(examId: string) {
     try {
       const { data } = await examApi.startPaper(examId)
-      navigate(`/exam/paper/${data.id}`)
+      changePageExamPaper(data.id)
     } catch {
       setMessage("Unable to start the exam. Check your authentication.")
     }
