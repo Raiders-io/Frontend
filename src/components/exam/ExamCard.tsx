@@ -1,12 +1,11 @@
 import { BookOpen } from "lucide-react"
 import { useState } from "react"
-import { useNavigate } from "react-router-dom"
 import { cn } from "@/utils/lib/shadcn"
 import type { ExamSummary } from "@/utils/types/exam"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { examApi } from "@/utils/lib/exam_api/requests"
-import { PATHS } from "@/utils/router/paths"
+import { changePageExamPaper } from "@/utils/router/changePage"
 import {
   Card,
   CardDescription,
@@ -74,7 +73,6 @@ export default function ExamCard({
   onStart,
 }: ExamCardProps) {
   const isPreview = variant === "preview"
-  const navigate = useNavigate()
   const [starting, setStarting] = useState(false)
   const [startError, setStartError] = useState("")
   const title = exam.title?.trim() || "Untitled exam"
@@ -94,7 +92,7 @@ export default function ExamCard({
     setStartError("")
     try {
       const { data } = await examApi.startPaper(exam.id)
-      navigate(PATHS.examPaperView(data.id))
+      changePageExamPaper(data.id)
     } catch {
       setStartError("Unable to start the exam.")
     } finally {
