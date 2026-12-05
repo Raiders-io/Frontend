@@ -10,7 +10,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { CreateQuestion } from "@/pages/exam/Question"
 import { lessonService } from "@/services/lesson_service"
 import { examApi } from "@/utils/lib/exam_api/requests"
-import { toQuestion } from "@/utils/lib/exam_api/utils"
 import type { Question } from "@/utils/types/exam"
 
 export default function ExamAuthoring() {
@@ -71,65 +70,26 @@ export default function ExamAuthoring() {
   }
 
   async function handleAddQuestion(question: Question): Promise<boolean> {
-    try {
-      const { data } = await examApi.createQuestion({
-        title: question.title,
-        questionType:
-          question.type === "multiple_choice"
-            ? "MCQ"
-            : question.type === "written_answer"
-              ? "TEXT"
-              : "C_FUNCTION",
-        goodAnswers:
-          question.type === "multiple_choice"
-            ? (question.choices
-                ?.filter((choice) => choice.isCorrect)
-                .map((choice) => choice.text) ?? [])
-            : question.type === "written_answer"
-              ? (question.answers ?? [])
-              : [],
-        badAnswers:
-          question.type === "multiple_choice"
-            ? (question.choices
-                ?.filter((choice) => !choice.isCorrect)
-                .map((choice) => choice.text) ?? [])
-            : [],
-        starterCode: question.starterCode ?? "",
-        referenceCode: question.referenceCode ?? "",
-        description: question.description ?? "",
-      })
-      const createdQuestion = toQuestion(
-        data,
-        questions.length + 1,
-        question.points,
-      )
-      setQuestions((previousQuestions) => [
-        ...previousQuestions,
-        { ...createdQuestion, points: question.points },
-      ])
-      setMessage("Question created.")
-      return true
-    } catch {
-      setMessage("Failed to create question.")
-      return false
+    const draftQuestion: Question = {
+      ...question,
+      id: `draft-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+      pos: questions.length + 1,
     }
+    setQuestions((previousQuestions) => [...previousQuestions, draftQuestion])
+    setMessage("Question added to draft.")
+    return true
   }
 
   async function handleRemoveQuestion(question: Question) {
-    try {
-      await examApi.deleteQuestion(question.id)
-      setQuestions((previousQuestions) =>
-        previousQuestions
-          .filter((currentQuestion) => currentQuestion.id !== question.id)
-          .map((currentQuestion, index) => ({
-            ...currentQuestion,
-            pos: index + 1,
-          })),
-      )
-      setMessage("Deleted question.")
-    } catch {
-      setMessage("Failed to delete question.")
-    }
+    setQuestions((previousQuestions) =>
+      previousQuestions
+        .filter((currentQuestion) => currentQuestion.id !== question.id)
+        .map((currentQuestion, index) => ({
+          ...currentQuestion,
+          pos: index + 1,
+        })),
+    )
+    setMessage("Question removed from draft.")
   }
 
   function handleDropQuestion(targetIndex: number) {
@@ -152,16 +112,43 @@ export default function ExamAuthoring() {
     event.preventDefault()
     if (!title.trim() || questions.length === 0) return
     try {
+      const createdQuestions = [] as { id: string; position: number; points: number }[]
+      for (const [index, question] of questions.entries()) {
+        const { data } = await examApi.createQuestion({
+          title: question.title,
+          questionType:
+            question.type === "multiple_choice"
+              ? "MCQ"
+              : question.type === "written_answer"
+                ? "TEXT"
+                : "C_FUNCTION",
+          goodAnswers:
+            question.type === "multiple_choice"
+              ? (question.choices
+                  ?.filter((choice) => choice.isCorrect)
+                  .map((choice) => choice.text) ?? [])
+              : question.type === "written_answer"
+                ? (question.answers ?? [])
+                : [],
+          badAnswers:
+            question.type === "multiple_choice"
+              ? (question.choices
+                  ?.filter((choice) => !choice.isCorrect)
+                  .map((choice) => choice.text) ?? [])
+              : [],
+          starterCode: question.starterCode ?? "",
+          referenceCode: question.referenceCode ?? "",
+          description: question.description ?? "",
+        })
+        createdQuestions.push({ id: data.id, position: index + 1, points: question.points })
+      }
+
       await examApi.createExam({
         title: title.trim(),
         description: description.trim(),
         tags,
         ...(lessonRelatedId ? { lesson_related_id: lessonRelatedId } : {}),
-        questions: questions.map((question, index) => ({
-          id: question.id,
-          position: index + 1,
-          points: question.points,
-        })),
+        questions: createdQuestions,
       })
       setMessage("Exam created.")
       setTitle("")
@@ -169,6 +156,7 @@ export default function ExamAuthoring() {
       setDescription("")
       setManualTags([])
       setTagInput("")
+      setQuestions([])
     } catch {
       setMessage("Failed to create exam.")
     }
