@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button"
 import { cn } from "@/utils/lib/shadcn"
 import { changePageBack, changePageLessonEdit } from "@/utils/router/changePage"
 import { useAuthStore } from "@/utils/stores/auth_store"
+import { LessonRelatedExams } from "@/components/exam/LessonRelatedExams"
 
 interface LessonPageProps {
   className?: string
@@ -314,13 +315,17 @@ export default function LessonPage({ className }: LessonPageProps) {
             defaultSize="25%"
             {...panelProps("exam")}
           >
-            <div className="p-6">
-              <div className="rounded-xl border border-dashed border-border bg-muted/30 p-6">
-                <h2 className="text-lg font-semibold tracking-tight">Exam</h2>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  This section is under development.
-                </p>
-              </div>
+            <div className="h-full overflow-y-auto p-6">
+              {lesson ? (
+                <LessonRelatedExams lessonUuid={lesson.lessonId} />
+              ) : (
+                <div className="rounded-xl border border-dashed border-border bg-muted/30 p-6">
+                  <h2 className="text-lg font-semibold tracking-tight">Exam</h2>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Load a lesson to see related exams.
+                  </p>
+                </div>
+              )}
             </div>
           </SnapPanel>
         </CustomResizablePanelGroup>

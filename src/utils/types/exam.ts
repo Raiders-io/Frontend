@@ -6,6 +6,7 @@ export type Question = {
   type: "multiple_choice" | "written_answer" | "c_function"
   starterCode?: string
   referenceCode?: string
+  description?: string
   answers?: string[]
   choices?: QuestionChoice[]
 }
@@ -31,6 +32,7 @@ export type ExamSummary = {
   updatedAt: string | null
   authorId: string | null
   authorNickname: string | null
+  lessonRelatedId?: string | null
   tags: string[]
 }
 
@@ -38,6 +40,7 @@ export type ExamSearchParams = {
   page: number
   limit?: number
   q: string
+  lesson_related_id?: string
 }
 
 export type PaginatedExamResponse = {

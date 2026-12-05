@@ -65,22 +65,38 @@ export default function ExamPaper() {
   }
 
   return (
-    <main className="flex flex-col gap-6 p-6">
-      {!paper && !message && <p>Loading exam paper...</p>}
-      {paper && (
-        <ExamPaperView
-          paper={paper}
-          answers={answers}
-          onAnswerChange={(answerId, answer) =>
-            setAnswers((current) => ({ ...current, [answerId]: answer }))
-          }
-          onSubmit={handleSubmit}
-        />
-      )}
-      {paper && goodAnswersId && (
-        <DisplayResult examPaper={paper} goodAnswersIds={goodAnswersId} />
-      )}
-      {message && <p role="status">{message}</p>}
-    </main>
+    <div className="min-h-screen w-full bg-background p-6 md:p-10">
+      <main className="mx-auto flex w-full max-w-4xl flex-col gap-6">
+        {!paper && !message && (
+          <div className="rounded-xl border bg-card p-8 text-sm text-muted-foreground">
+            Loading exam paper...
+          </div>
+        )}
+
+        {paper && (
+          <ExamPaperView
+            paper={paper}
+            answers={answers}
+            onAnswerChange={(answerId, answer) =>
+              setAnswers((current) => ({ ...current, [answerId]: answer }))
+            }
+            onSubmit={handleSubmit}
+          />
+        )}
+
+        {paper && goodAnswersId && (
+          <div className="rounded-xl border bg-card p-6">
+            <h2 className="mb-4 text-lg font-semibold">Results</h2>
+            <DisplayResult examPaper={paper} goodAnswersIds={goodAnswersId} />
+          </div>
+        )}
+
+        {message && (
+          <p role="status" className="rounded-lg border bg-card px-4 py-3 text-sm text-muted-foreground">
+            {message}
+          </p>
+        )}
+      </main>
+    </div>
   )
 }
