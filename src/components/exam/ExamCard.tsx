@@ -1,8 +1,12 @@
 import { BookOpen } from "lucide-react"
+import { useState } from "react"
+import { useNavigate } from "react-router-dom"
 import { cn } from "@/utils/lib/shadcn"
 import type { ExamSummary } from "@/utils/types/exam"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { examApi } from "@/utils/lib/exam_api/requests"
+import { PATHS } from "@/utils/router/paths"
 import {
   Card,
   CardDescription,
@@ -70,12 +74,33 @@ export default function ExamCard({
   onStart,
 }: ExamCardProps) {
   const isPreview = variant === "preview"
+  const navigate = useNavigate()
+  const [starting, setStarting] = useState(false)
+  const [startError, setStartError] = useState("")
   const title = exam.title?.trim() || "Untitled exam"
   const description = exam.description?.trim()
   const createdDate = formatDate(exam.createdAt)
   const updatedDate = formatDate(exam.updatedAt)
   const visibleTags = isPreview ? exam.tags.slice(0, 2) : exam.tags
   const hiddenTagCount = exam.tags.length - visibleTags.length
+
+  async function handleStart() {
+    if (onStart) {
+      onStart()
+      return
+    }
+    if (starting) return
+    setStarting(true)
+    setStartError("")
+    try {
+      const { data } = await examApi.startPaper(exam.id)
+      navigate(PATHS.examPaperView(data.id))
+    } catch {
+      setStartError("Unable to start the exam.")
+    } finally {
+      setStarting(false)
+    }
+  }
 
   const authorNode = exam.authorNickname && (
     <p className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
@@ -122,28 +147,28 @@ export default function ExamCard({
 
   const titleNode = (
     <CardTitle className={examStyle.title[variant]}>
-      {onStart ? (
-        <Button
-          type="button"
-          variant="link"
-          aria-label={`Start exam: ${title}`}
-          className="h-auto p-0 text-left underline-offset-4 group-hover/card:underline after:absolute after:inset-0 after:content-['']"
-          onClick={onStart}
-        >
-          {title}
-        </Button>
-      ) : (
-        title
-      )}
+      <Button
+        type="button"
+        variant="link"
+        aria-label={`Start exam: ${title}`}
+        disabled={starting}
+        className="h-auto p-0 text-left underline-offset-4 group-hover/card:underline after:absolute after:inset-0 after:content-['']"
+        onClick={() => void handleStart()}
+      >
+        {starting ? "Starting exam…" : title}
+      </Button>
     </CardTitle>
   )
 
   const descriptionNode = (
-    <CardDescription
-      className={cn(examStyle.description[variant], !description && "italic opacity-50")}
-    >
-      {description || "No description"}
-    </CardDescription>
+    <div className="space-y-1">
+      <CardDescription
+        className={cn(examStyle.description[variant], !description && "italic opacity-50")}
+      >
+        {description || "No description"}
+      </CardDescription>
+      {startError && <p role="alert" className="text-xs text-destructive">{startError}</p>}
+    </div>
   )
 
   return (
