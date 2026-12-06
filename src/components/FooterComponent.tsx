@@ -3,6 +3,7 @@ import {
   changePageChat,
   changePageFileList,
   changePageLessons,
+  changePageMyExams,
   changePageProfile,
   changePageEditProfile,
   changePageAbout,
@@ -24,6 +25,7 @@ const NAV_COLUMNS: {
     links: [
       { label: "Home", onClick: changePageHome },
       { label: "Lessons", onClick: changePageLessons },
+      { label: "Exams", onClick: changePageMyExams },
       { label: "Files", onClick: changePageFileList },
     ],
   },
