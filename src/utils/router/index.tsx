@@ -22,6 +22,7 @@ import {
   SearchPage,
   GDPRPage,
   MyLessonsPage,
+  MyExamsPage,
   EditLessonPage,
   ChooseUsername,
   ProfilePage,
@@ -186,6 +187,14 @@ export const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <MyLessonsPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: PATHS.myExams,
+        element: (
+          <ProtectedRoute>
+            <MyExamsPage />
           </ProtectedRoute>
         ),
       },

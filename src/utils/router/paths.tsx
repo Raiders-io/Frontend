@@ -9,6 +9,7 @@ export const PATHS = {
   search: "/search",
   searchWithParams: (params: string) => `/search?${params}`,
   myLesson: "/myLesson",
+  myExams: "/myExams",
   lessonCreate: "/create/lesson",
   lessonEdit: (author: string, slug: string) => `/lesson/${author}/${slug}/edit`,
   lessonView: (author: string, slug: string) => `/lesson/${author}/${slug}`,

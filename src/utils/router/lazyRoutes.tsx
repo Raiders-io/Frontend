@@ -21,6 +21,7 @@ const RootLayout = lazy(() => import("@/utils/router/RootLayout"))
 const SearchPage = lazy(() => import("@/pages/search"))
 const GDPRPage = lazy(() => import("@/pages/legal/gdpr"))
 const MyLessonsPage = lazy(() => import("@/pages/lesson/ManageLesson"))
+const MyExamsPage = lazy(() => import("@/pages/exam/MyExams"))
 const EditLessonPage = lazy(() => import("@/pages/lesson/EditLessonPage"))
 const Settings = lazy(() => import("@/pages/settings/Settings"))
 const ChooseUsername = lazy(() => import("@/pages/user/ChooseUsername"))
@@ -54,6 +55,7 @@ export {
   SearchPage,
   GDPRPage,
   MyLessonsPage,
+  MyExamsPage,
   EditLessonPage,
   BadgesPage
 }
