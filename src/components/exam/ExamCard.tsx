@@ -3,7 +3,6 @@ import { useState } from "react"
 import { cn } from "@/utils/lib/shadcn"
 import type { ExamSummary } from "@/utils/types/exam"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 import { examApi } from "@/utils/lib/exam_api/requests"
 import { changePageExamPaper } from "@/utils/router/changePage"
 import {
@@ -145,16 +144,9 @@ export default function ExamCard({
 
   const titleNode = (
     <CardTitle className={examStyle.title[variant]}>
-      <Button
-        type="button"
-        variant="link"
-        aria-label={`Start exam: ${title}`}
-        disabled={starting}
-        className="h-auto p-0 text-left underline-offset-4 group-hover/card:underline after:absolute after:inset-0 after:content-['']"
-        onClick={() => void handleStart()}
-      >
+      <span className="underline-offset-4 group-hover/card:underline">
         {starting ? "Starting exam…" : title}
-      </Button>
+      </span>
     </CardTitle>
   )
 
@@ -170,7 +162,26 @@ export default function ExamCard({
   )
 
   return (
-    <Card className={cn(examStyle.base[variant], cardSurface, className)}>
+    <Card
+      className={cn(
+        examStyle.base[variant],
+        cardSurface,
+        "cursor-pointer",
+        starting && "pointer-events-none opacity-70",
+        className,
+      )}
+      role="link"
+      tabIndex={0}
+      aria-label={`Start exam: ${title}`}
+      aria-disabled={starting}
+      onClick={() => void handleStart()}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault()
+          void handleStart()
+        }
+      }}
+    >
       {isPreview ? (
         <>
           <BookOpen aria-hidden="true" className="size-7 shrink-0 text-muted-foreground" />
