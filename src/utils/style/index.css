@@ -203,30 +203,31 @@
 		@apply mt-4 text-sm leading-relaxed text-muted-foreground;
 	}
 
-/* Legal pages content (privacy, cookies, terms), rendered inside LegalPage.
-   Body text is covered by the global `p` rule above; these rules cover the
-   headings, lists and links so they follow the theme variables. */
-.legal-content h2 {
-  @apply mt-10 text-3xl font-bold tracking-tight text-foreground sm:text-4xl;
-}
+  /* Legal pages content (privacy, cookies, terms), rendered inside LegalPage.
+    Body text is covered by the global `p` rule above; these rules cover the
+    headings, lists and links so they follow the theme variables. */
+  .legal-content h2 {
+    @apply mt-10 text-3xl font-bold tracking-tight text-foreground sm:text-4xl;
+  }
 
-.legal-content h3 {
-  @apply mt-8 text-2xl font-bold tracking-tight text-foreground sm:text-3xl;
-}
+  .legal-content h3 {
+    @apply mt-8 text-2xl font-bold tracking-tight text-foreground sm:text-3xl;
+  }
 
-.legal-content h4 {
-  @apply mt-6 text-xl font-bold tracking-tight text-foreground sm:text-2xl;
-}
+  .legal-content h4 {
+    @apply mt-6 text-xl font-bold tracking-tight text-foreground sm:text-2xl;
+  }
 
-.legal-content ul {
-  @apply my-4 list-disc space-y-2 pl-6;
-}
+  .legal-content ul {
+    @apply my-4 list-disc space-y-2 pl-6;
+  }
 
-.legal-content a {
-  @apply font-medium text-primary underline-offset-4 hover:underline;
-}
+  .legal-content a {
+    @apply font-medium text-primary underline-offset-4 hover:underline;
+  }
 
-body {
-  @apply bg-background text-foreground;
-  -webkit-font-smoothing: antialiased;
+  body {
+    @apply bg-background text-foreground;
+    -webkit-font-smoothing: antialiased;
+  }
 }
