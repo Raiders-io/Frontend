@@ -42,7 +42,7 @@ export function MyLearning() {
           <div className="h-full rounded-lg border">
             <ItemRow
               icon={BookOpen}
-              title={`Lesson ${l.lesson_id.slice(0, 8)}`}
+              title={`Lesson ${l.lessonId.slice(0, 8)}`}
               subtitle={`Started on ${formatDate(l.started_at)}`}
             />
           </div>
@@ -58,7 +58,7 @@ export function MyLearning() {
           <div className="h-full rounded-lg border">
             <ItemRow
               icon={BookCheck}
-              title={`Lesson ${l.lesson_id.slice(0, 8)}`}
+              title={`Lesson ${l.lessonId.slice(0, 8)}`}
               subtitle={`Finished on ${formatDate(l.completed_at)}`}
             />
           </div>

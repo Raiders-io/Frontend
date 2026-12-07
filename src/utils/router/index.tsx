@@ -45,9 +45,7 @@ export const router = createBrowserRouter([
       {
         path: PATHS.home,
         element: (
-          <ProtectedRoute>
-            <HomePage />
-          </ProtectedRoute>
+          <HomePage />
         ),
       },
       {

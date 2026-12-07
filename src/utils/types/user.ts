@@ -53,8 +53,8 @@ export type LessonStatus = "none" | "ongoing" | "completed"
 
 export interface LessonCompleted {
   id: number
-  user_id: string
-  lesson_id: string
+  userId: string
+  lessonId: string
   completed_at: string
   created_at: string | null
   updated_at: string | null
@@ -62,8 +62,8 @@ export interface LessonCompleted {
 
 export interface LessonOngoing {
   id: number
-  user_id: string
-  lesson_id: string
+  userId: string
+  lessonId: string
   started_at: string
   created_at: string | null
   updated_at: string | null

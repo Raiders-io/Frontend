@@ -24,7 +24,21 @@ export function renderSearchItem(
     return <UserCard user={item.data as PublicProfile} variant={variant} className={className} />
   }
   if ("lessonId" in item.data) {
-    return <LessonCard lesson={item.data as Lesson} variant={variant} className={className} actions={<LessonSubscribeButton lessonId={(item.data as Lesson).lessonId}/>}/>
+    const lesson = item.data as Lesson
+    return (
+    <LessonCard
+      lesson={lesson}
+      variant={variant}
+      className={className}
+      actions={
+        <LessonSubscribeButton
+          lessonId={lesson.lessonId}
+          authorId={lesson.authorId}
+          variant={variant === "preview" ? "small" : "default"}
+        />
+      }
+    />
+  )
   }
   if ("name" in item.data) {
     return <FileCard file={item.data as FileObject} variant={variant} className={className} />
