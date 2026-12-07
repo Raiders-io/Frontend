@@ -5,6 +5,7 @@ import type { ExamSummary } from "@/utils/types/exam"
 import { Badge } from "@/components/ui/badge"
 import { examApi } from "@/utils/lib/exam_api/requests"
 import { changePageExamPaper } from "@/utils/router/changePage"
+import { LessonRelatedLink } from "@/components/exam/LessonRelatedLink"
 import {
   Card,
   CardDescription,
@@ -150,6 +151,14 @@ export default function ExamCard({
     </CardTitle>
   )
 
+  const lessonNode = exam.lessonRelatedId ? (
+    <LessonRelatedLink
+      lessonId={exam.lessonRelatedId}
+      stopCardClick
+      className="mt-1"
+    />
+  ) : null
+
   const descriptionNode = (
     <div className="space-y-1">
       <CardDescription
@@ -157,6 +166,7 @@ export default function ExamCard({
       >
         {description || "No description"}
       </CardDescription>
+      {lessonNode}
       {startError && <p role="alert" className="text-xs text-destructive">{startError}</p>}
     </div>
   )
@@ -174,9 +184,15 @@ export default function ExamCard({
       tabIndex={0}
       aria-label={`Start exam: ${title}`}
       aria-disabled={starting}
-      onClick={() => void handleStart()}
+      onClick={(event) => {
+        const target = event.target as HTMLElement | null
+        if (target?.closest("a, button, [data-no-card-click], [role='button']")) return
+        void handleStart()
+      }}
       onKeyDown={(event) => {
         if (event.key === "Enter" || event.key === " ") {
+          const target = event.target as HTMLElement | null
+          if (target?.closest("a, button, [data-no-card-click], [role='button']")) return
           event.preventDefault()
           void handleStart()
         }
