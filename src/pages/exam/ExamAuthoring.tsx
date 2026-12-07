@@ -86,94 +86,119 @@ export default function ExamAuthoring() {
     setDraggedQuestionIndex(null)
   }
 
-  async function handleCreateExam(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (!title.trim() || questions.length === 0) return
-    try {
-      const createdQuestions = [] as {
-        id: string
-        position: number
-        points: number
-      }[]
-      const failures = [] as { pos: number; title: string; reason: string }[]
 
-      for (const [index, question] of questions.entries()) {
-        try {
-          const { data } = await examApi.createQuestion({
-            title: question.title,
-            questionType:
-              question.type === "multiple_choice"
-                ? "MCQ"
-                : question.type === "written_answer"
-                  ? "TEXT"
-                  : "C_FUNCTION",
-            goodAnswers:
-              question.type === "multiple_choice"
-                ? (question.choices
-                    ?.filter((choice) => choice.isCorrect)
-                    .map((choice) => choice.text) ?? [])
-                : question.type === "written_answer"
-                  ? (question.answers ?? [])
-                  : [],
-            badAnswers:
-              question.type === "multiple_choice"
-                ? (question.choices
-                    ?.filter((choice) => !choice.isCorrect)
-                    .map((choice) => choice.text) ?? [])
-                : [],
-            starterCode: question.starterCode ?? "",
-            referenceCode: question.referenceCode ?? "",
-            description: question.description ?? "",
-          })
-          createdQuestions.push({
-            id: data.id,
-            position: index + 1,
-            points: question.points,
-          })
-        } catch (error: any) {
-          const reason =
-            error?.response?.data?.error ||
-            error?.response?.data?.message ||
-            error?.message ||
-            "Unknown error"
-          failures.push({ pos: index + 1, title: question.title, reason: String(reason) })
-        }
-      }
 
-      if (failures.length > 0) {
-        // Avoid orphan questions when exam creation cannot proceed.
-        await Promise.all(
-          createdQuestions.map((q) => examApi.deleteQuestion(q.id).catch(() => undefined)),
-        )
-        const details = failures
-          .map((f) => `Question ${f.pos} (${f.title}): ${f.reason}`)
-          .join("\n")
-        setMessage(`Exam not created. Compilation/validation failed:\n${details}`)
-        return
-      }
 
-      await examApi.createExam({
-        title: title.trim(),
-        description: description.trim(),
-        tags,
-        ...(lessonRelatedId ? { lesson_related_id: lessonRelatedId } : {}),
-        questions: createdQuestions,
-      })
-      setMessage("Exam created.")
-      setTitle("")
-      setDescription("")
-      setTags([])
-      setTagInput("")
-      setQuestions([])
-    } catch (error: any) {
-      const reason =
-        error?.response?.data?.error ||
-        error?.response?.data?.message ||
-        error?.message ||
-        "Unknown error"
-      setMessage(`Failed to create exam: ${reason}`)
-    }
+
+async function handleCreateExam(event: React.FormEvent<HTMLFormElement>) {
+  event.preventDefault()
+  if (!title.trim() || questions.length === 0) return
+
+  const createdQuestions: {
+    id: string
+    position: number
+    points: number
+  }[] = []
+
+  async function cleanupCreatedQuestions() {
+    await Promise.all(
+      createdQuestions.map((q) =>
+        examApi.deleteQuestion(q.id).catch(() => undefined),
+      ),
+    )
   }
+
+  try {
+    const failures: { pos: number; title: string; reason: string }[] = []
+
+    for (const [index, question] of questions.entries()) {
+      try {
+        const { data } = await examApi.createQuestion({
+          title: question.title,
+          questionType:
+            question.type === "multiple_choice"
+              ? "MCQ"
+              : question.type === "written_answer"
+                ? "TEXT"
+                : "C_FUNCTION",
+          goodAnswers:
+            question.type === "multiple_choice"
+              ? (question.choices
+                  ?.filter((choice) => choice.isCorrect)
+                  .map((choice) => choice.text) ?? [])
+              : question.type === "written_answer"
+                ? (question.answers ?? [])
+                : [],
+          badAnswers:
+            question.type === "multiple_choice"
+              ? (question.choices
+                  ?.filter((choice) => !choice.isCorrect)
+                  .map((choice) => choice.text) ?? [])
+              : [],
+          starterCode: question.starterCode ?? "",
+          referenceCode: question.referenceCode ?? "",
+          description: question.description ?? "",
+        })
+
+        createdQuestions.push({
+          id: data.id,
+          position: index + 1,
+          points: question.points,
+        })
+      } catch (error: any) {
+        const reason =
+          error?.response?.data?.error ||
+          error?.response?.data?.message ||
+          error?.message ||
+          "Unknown error"
+
+        failures.push({
+          pos: index + 1,
+          title: question.title,
+          reason: String(reason),
+        })
+      }
+    }
+
+    if (failures.length > 0) {
+      await cleanupCreatedQuestions()
+
+      const details = failures
+        .map((f) => `Question ${f.pos} (${f.title}): ${f.reason}`)
+        .join("\n")
+
+      setMessage(`Exam not created. Compilation/validation failed:\n${details}`)
+      return
+    }
+
+    await examApi.createExam({
+      title: title.trim(),
+      description: description.trim(),
+      tags,
+      ...(lessonRelatedId ? { lesson_related_id: lessonRelatedId } : {}),
+      questions: createdQuestions,
+    })
+
+    setMessage("Exam created.")
+    setTitle("")
+    setDescription("")
+    setTags([])
+    setTagInput("")
+    setQuestions([])
+  } catch (error: any) {
+    await cleanupCreatedQuestions()
+
+    const reason =
+      error?.response?.data?.error ||
+      error?.response?.data?.message ||
+      error?.message ||
+      "Unknown error"
+
+    setMessage(`Failed to create exam: ${reason}`)
+  }
+}
+
+
 
   return (
     <div className="min-h-screen w-full bg-background p-6 md:p-10">
