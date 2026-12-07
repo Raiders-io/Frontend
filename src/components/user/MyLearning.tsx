@@ -1,28 +1,69 @@
-import { BookCheck, BookOpen, type LucideIcon } from "lucide-react"
+import type { ReactNode } from "react"
+import { CalendarCheck, CalendarClock, Trophy } from "lucide-react"
 import { useCompletedLessons, useOngoingLessons } from "@/services/user/user_queries"
+import { useLesson } from "@/services/lesson_service"
 import { formatDate } from "../../pages/user/utils"
-import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "../ui/item"
 import { CarouselSection } from "./CarrouselSection"
+import LessonCard from "../lesson/LessonCard"
+import { Skeleton } from "../ui/skeleton"
+import { Badge } from "../ui/badge"
+import { Button } from "../ui/button"
+import { changePageLessonView } from "@/utils/router/changePage"
 
-export function ItemRow({
-  icon: Icon,
-  title,
-  subtitle,
+type LessonData = NonNullable<ReturnType<typeof useLesson>["data"]>
+
+function LessonCardById({
+  lessonId,
+  renderActions,
 }: {
-  icon: LucideIcon
-  title: string
-  subtitle?: string
+  lessonId: string
+  renderActions: (lesson: LessonData) => ReactNode
+}) {
+  const { data: lesson, isLoading, isError } = useLesson(lessonId)
+
+  if (isLoading) return <Skeleton className="h-full min-h-32 rounded-lg" />
+  if (isError || !lesson) return null
+
+  return <LessonCard lesson={lesson} variant="small" actions={renderActions(lesson)} />
+}
+
+function OngoingActions({ lesson, startedAt }: { lesson: LessonData; startedAt: string }) {
+  return (
+    <div className="flex w-full items-center justify-between gap-2">
+      <Badge variant="secondary" className="gap-1 font-normal">
+        <CalendarClock className="size-3" />
+        Started {formatDate(startedAt)}
+      </Badge>
+      <Button asChild size="sm" onClick={() => changePageLessonView(lesson.author.username, lesson.slug)} />
+    </div>
+  )
+}
+
+function CompletedActions({
+  lesson,
+  completedAt,
+  score,
+}: {
+  lesson: LessonData
+  completedAt: string
+  score?: number | null
 }) {
   return (
-    <Item size="sm">
-      <ItemMedia variant="icon">
-        <Icon />
-      </ItemMedia>
-      <ItemContent>
-        <ItemTitle>{title}</ItemTitle>
-        {subtitle && <ItemDescription>{subtitle}</ItemDescription>}
-      </ItemContent>
-    </Item>
+    <div className="flex w-full items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge variant="secondary" className="gap-1 font-normal">
+          <CalendarCheck className="size-3" />
+          Finished {formatDate(completedAt)}
+        </Badge>
+        {score != null && (
+          <Badge className="gap-1">
+            <Trophy className="size-3" />
+            {score}%
+          </Badge>
+        )}
+      </div>
+      <Button asChild size="sm" variant="outline" onClick={() => changePageLessonView(lesson.author.username, lesson.slug)} />
+    </div>
   )
 }
 
@@ -31,37 +72,39 @@ export function MyLearning() {
   const completed = useCompletedLessons()
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       <CarouselSection
         title="Ongoing lessons"
         query={ongoing}
         getKey={(l) => l.id}
         emptyText="No ongoing lessons at the moment."
-        errorText="Impossible to load lessons."
+        errorText="Failed to load lessons."
         renderItem={(l) => (
-          <div className="h-full rounded-lg border">
-            <ItemRow
-              icon={BookOpen}
-              title={`Lesson ${l.lessonId.slice(0, 8)}`}
-              subtitle={`Started on ${formatDate(l.started_at)}`}
-            />
-          </div>
+          <LessonCardById
+            lessonId={l.lessonId}
+            renderActions={(lesson) => (
+              <OngoingActions lesson={lesson} startedAt={l.startedAt} />
+            )}
+          />
         )}
       />
       <CarouselSection
         title="Completed lessons"
-        getKey={(l) => l.id}
         query={completed}
+        getKey={(l) => l.id}
         emptyText="No completed lessons at the moment."
-        errorText="Impossible to load lessons."
+        errorText="Failed to load lessons."
         renderItem={(l) => (
-          <div className="h-full rounded-lg border">
-            <ItemRow
-              icon={BookCheck}
-              title={`Lesson ${l.lessonId.slice(0, 8)}`}
-              subtitle={`Finished on ${formatDate(l.completed_at)}`}
-            />
-          </div>
+          <LessonCardById
+            lessonId={l.lessonId}
+            renderActions={(lesson) => (
+              <CompletedActions
+                lesson={lesson}
+                completedAt={l.completedAt}
+                score={l.score}
+              />
+            )}
+          />
         )}
       />
     </div>

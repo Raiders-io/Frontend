@@ -13,10 +13,20 @@ import type {
   CreateLessonResponse,
   FileOperationPayload,
   UpdateLessonPayload,
-} from "@/utils/schema/lessonSchema" // Adjust path to your schemas file
+} from "@/utils/schema/lessonSchema"
+import { useQuery } from "@tanstack/react-query"
+
+export function useLesson(lessonId: string) {
+  return useQuery({
+    queryKey: ["lesson", lessonId],
+    queryFn: () => lessonService.getLessonById(lessonId),
+    enabled: !!lessonId,
+    staleTime: 2 * 60 * 1000,
+  })
+}
 
 export const lessonService = {
-
+  
   // visibility omitted -> all lessons of the caller; "public"/"private" -> filtered before pagination.
   getAllLessons: async (
     params: PaginationParams & { visibility?: "public" | "private" } = {},
