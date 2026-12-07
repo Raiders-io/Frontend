@@ -141,7 +141,6 @@ export default function MyLessonsPage() {
   }
 
   const handleDelete = async (lessonId: string) => {
-    if (!confirm("Are you sure you want to delete this lesson?")) return
     try {
       await lessonService.deleteLessonById(lessonId)
       setReloadKey((k) => k + 1)
