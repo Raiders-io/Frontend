@@ -42,7 +42,7 @@ export function FriendButton({
         {relation === "none" && (
           <Button size="sm" disabled={busy} onClick={() => send.mutate(userId)}>
             <UserPlus />
-            Ajouter
+            Add friend
           </Button>
         )}
 
@@ -50,7 +50,7 @@ export function FriendButton({
           <>
             <Badge variant="secondary">
               <Clock />
-              Demande envoyée
+              Request sent
             </Badge>
             <Button
               variant="outline"
@@ -58,7 +58,7 @@ export function FriendButton({
               disabled={busy}
               onClick={() => cancel.mutate(userId)}
             >
-              Annuler
+              Cancel request
             </Button>
           </>
         )}
@@ -71,7 +71,7 @@ export function FriendButton({
               onClick={() => accept.mutate(userId)}
             >
               <Check />
-              Accepter
+              Accept
             </Button>
             <Button
               variant="outline"
@@ -79,7 +79,7 @@ export function FriendButton({
               disabled={busy}
               onClick={() => decline.mutate(userId)}
             >
-              Refuser
+              Decline request
             </Button>
           </>
         )}
@@ -100,7 +100,7 @@ export function FriendButton({
       </div>
       {failed && (
         <p className="text-destructive text-xs">
-          {getErrorMessage(failed.error, "Une erreur est survenue")}
+          {getErrorMessage(failed.error, "Something went wrong")}
         </p>
       )}
     </div>
