@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input"
 import CodeEditor from "@/components/exam/CodeEditor"
 import { toQuestion } from "@/utils/lib/exam_api/utils"
 import type { ExamPaper as ExamPaperData } from "@/utils/lib/exam_api/types"
+import { LessonRelatedLink } from "@/components/exam/LessonRelatedLink"
 
 type ExamPaperProps = {
   paper: ExamPaperData
@@ -40,6 +41,11 @@ export default function ExamPaper({
               <CardDescription className="max-w-3xl text-sm leading-6">
                 {paper.exam?.description?.trim() || "No description provided."}
               </CardDescription>
+              {paper.exam?.lessonRelatedId && (
+                <div className="pt-1">
+                  <LessonRelatedLink lessonId={paper.exam.lessonRelatedId} />
+                </div>
+              )}
             </div>
             <Badge variant="secondary">{paper.answers.length} questions</Badge>
           </div>
