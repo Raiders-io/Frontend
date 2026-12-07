@@ -9,7 +9,7 @@ import { PATHS } from "@/utils/router/paths"
 import { useSearchBar } from "@/components/homemade/searchbar_addons/searchbar_context"
 
 const PREVIEW_DELAY = 300
-const MIN_QUERY_LENGTH = 2
+const MIN_QUERY_LENGTH = 1
 
 interface SearchBarPreviewProps {
   isFocus: boolean
