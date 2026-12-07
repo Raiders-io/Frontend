@@ -55,7 +55,7 @@ export function MessageInput({ onSend, placeholder = 'Écrire un message…' }: 
 					className="size-11 shrink-0 rounded-full transition-opacity disabled:opacity-30"
 				>
 					<ArrowUp className="size-4" strokeWidth={2.5} />
-					<span className="sr-only">Envoyer</span>
+					<span className="sr-only">Send</span>
 				</Button>
 			</div>
 			{content.length > MAX_LENGTH - 200 && (

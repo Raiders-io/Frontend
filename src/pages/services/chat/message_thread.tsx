@@ -70,7 +70,7 @@ export function MessageThread({ messages, currentUserId, hasMore, onLoadOlder }:
 		return (
 			<div className="flex flex-1 items-center justify-center px-6">
 				<p className="text-sm text-muted-foreground">
-					Aucun message. Écris le premier.
+					No messages
 				</p>
 			</div>
 		)

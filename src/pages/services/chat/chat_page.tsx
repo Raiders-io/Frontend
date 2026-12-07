@@ -122,7 +122,7 @@ export default function ChatPage() {
 								No conversation opened
 							</p>
 							<p className="max-w-xs text-center text-sm text-muted-foreground">
-								Select a conversation to the left, or start one from your friends list.
+								Select a conversation to the left, or start one from your friends list
 							</p>
 						</div>
 					)}

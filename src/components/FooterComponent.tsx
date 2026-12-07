@@ -20,7 +20,7 @@ const NAV_COLUMNS: {
   links: { label: string; onClick: () => void }[]
 }[] = [
   {
-    heading: "Plateforme",
+    heading: "Plateform",
     links: [
       { label: "Home", onClick: changePageHome },
       { label: "Lessons", onClick: changePageLessons },
@@ -28,14 +28,14 @@ const NAV_COLUMNS: {
     ],
   },
   {
-    heading: "Compte",
+    heading: "Account",
     links: [
       { label: "Profile", onClick: changePageProfile },
       { label: "Messages", onClick: changePageChat },
     ],
   },
   {
-    heading: "À propos",
+    heading: "About",
     links: [
       { label: "Settings", onClick: changePageEditProfile },
       { label: "About", onClick: changePageAbout },
@@ -74,7 +74,7 @@ export const FooterComponent = () => {
               </span>
             </Button>
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
-              Apprends, publie tes cours et teste tes connaissances.
+              Learn, publish your courses, and test your knowledge.
             </p>
           </div>
           {NAV_COLUMNS.map((column) => (
