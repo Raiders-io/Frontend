@@ -9,7 +9,7 @@ export default function RootLayout() {
   const hideFooter = pathname === PATHS.chat
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden">
+    <div >
       <TopNavBar />
       <Toaster
         visibleToasts={5}
@@ -17,9 +17,7 @@ export default function RootLayout() {
         expand={false}
         closeButton={true}
       />
-      <main className="min-h-0 flex-1 overflow-y-auto">
-        <Outlet />
-      </main>
+      <Outlet />
       {!hideFooter && <FooterComponent />}
     </div>
   )
