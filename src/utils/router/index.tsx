@@ -28,7 +28,7 @@ import {
   PublicProfilePage,
   Settings,
 } from "@/utils/router/lazyRoutes"
-import { PATHS } from "@/utils/router/paths";
+import { PATHS } from "@/utils/router/paths"
 
 export const router = createBrowserRouter([
   {
@@ -57,10 +57,6 @@ export const router = createBrowserRouter([
       {
         path: PATHS.signup,
         element: <SignupPage />,
-      },
-      {
-        path: "/lessons/:slug",
-        element: <LessonPage />,
       },
       {
         path: PATHS.fileList,
@@ -96,7 +92,7 @@ export const router = createBrowserRouter([
       },
       {
         path: PATHS.user(":identifier"),
-        element: <PublicProfilePage/>,
+        element: <PublicProfilePage />,
       },
       {
         path: PATHS.settings,
@@ -164,7 +160,11 @@ export const router = createBrowserRouter([
       },
       {
         path: PATHS.lessonCreate,
-        element: <LessonCreatePage />
+        element: (
+          <ProtectedRoute>
+            <LessonCreatePage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: PATHS.lessonView(":author", ":slug"),
@@ -172,11 +172,19 @@ export const router = createBrowserRouter([
       },
       {
         path: PATHS.lessonEdit(":author", ":slug"),
-        element: <EditLessonPage />,
+        element: (
+          <ProtectedRoute>
+            <EditLessonPage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: PATHS.myLesson,
-        element: <MyLessonsPage />,
+        element: (
+          <ProtectedRoute>
+            <MyLessonsPage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: PATHS.any,
