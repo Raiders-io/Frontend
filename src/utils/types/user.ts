@@ -55,18 +55,19 @@ export interface LessonCompleted {
   id: number
   userId: string
   lessonId: string
-  completed_at: string
-  created_at: string | null
-  updated_at: string | null
+  completedAt: string
+  createdAt: string | null
+  updatedAt: string | null
+  score?: number | null
 }
 
 export interface LessonOngoing {
   id: number
   userId: string
   lessonId: string
-  started_at: string
-  created_at: string | null
-  updated_at: string | null
+  startedAt: string
+  createdAt: string | null
+  updatedAt: string | null
 }
 
 export interface CreatedLesson {

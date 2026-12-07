@@ -100,7 +100,7 @@ export function useBackground(identifier?: string, version?: string | null) {
   return useQuery({
     queryKey: userKeys.background(identifier, version),
     queryFn: () => userService.fetchBackground(identifier, version),
-    enabled: Boolean(identifier),
+    enabled: Boolean(identifier) && Boolean(version),
     staleTime: Infinity,
   })
 }
