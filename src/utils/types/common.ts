@@ -30,6 +30,15 @@ export interface PaginationParams {
   limit?: number
 }
 
+export interface SearchParams {
+  query?: string
+  tags?: string[]
+  page?: number
+  limit?: number
+  sortBy?: "created_at" | "updated_at" | "title" | "name" | "pertinence"
+  direction?: "asc" | "desc"
+}
+
 export const USERNAME_MAX_LENGTH = 20
 
 export const usernameSchema = z
