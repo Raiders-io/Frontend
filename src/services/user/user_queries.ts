@@ -90,8 +90,8 @@ export function useUsernameAvailability(username: Username, enabled = true) {
 export function useAvatar(identifier?: string, version?: string | null) {
   return useQuery({
     queryKey: userKeys.avatar(identifier, version),
-    queryFn: () => userService.fetchAvatar(identifier, version),
-    enabled: Boolean(identifier),
+    queryFn: () => userService.fetchAvatar(identifier!, version!),
+    enabled: Boolean(identifier) && Boolean(version),
     staleTime: Infinity,
   })
 }
