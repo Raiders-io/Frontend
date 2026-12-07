@@ -179,7 +179,7 @@ function LessonStack({
                   <LessonSubscribeButton
                     lessonId={lesson.lessonId}
                       authorId={lesson.authorId}
-                      variant="small"
+                      variant="default"
                   />
                 }
               />
