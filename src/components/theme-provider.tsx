@@ -1,9 +1,16 @@
 import { createContext, useContext, useEffect, useState } from "react"
 
-export type Theme = "dark" | "light" | "system" | "coffee" | "silk"
+export type Theme =
+  | "dark"
+  | "light"
+  | "system"
+  | "coffee"
+  | "autumn"
+  | "retro"
+  | "luxury"
 
 /** Themes whose palette is dark, so dark-only UI (logos, editors) should adapt. */
-export const DARK_THEMES: Theme[] = ["dark", "coffee"]
+export const DARK_THEMES: Theme[] = ["dark", "coffee", "luxury"]
 
 type ThemeProviderProps = {
   children: React.ReactNode
@@ -36,7 +43,7 @@ export function ThemeProvider({
   useEffect(() => {
     const root = window.document.documentElement
 
-    root.classList.remove("light", "dark", "coffee", "silk")
+    root.classList.remove("light", "dark", "coffee", "autumn", "retro", "luxury")
 
     if (theme === "system") {
       const systemTheme = window.matchMedia("(prefers-color-scheme: dark)")

@@ -8,6 +8,17 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Button } from "@/components/ui/button"
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogMedia,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
+import {
   Edit,
   Trash2,
   Lock,
@@ -34,6 +45,7 @@ export default function LessonActions({
 }: LessonActionsProps) {
   const { author, slug, lessonId } = lesson
   const [manageFilesOpen, setManageFilesOpen] = useState(false)
+  const [deleteOpen, setDeleteOpen] = useState(false)
 
   // The dialog sits outside the dropdown so it survives the menu closing.
   return (
@@ -89,7 +101,10 @@ export default function LessonActions({
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
-            onClick={() => onDelete(lessonId)}
+            onSelect={(e) => {
+              e.stopPropagation();
+              setDeleteOpen(true)
+            }}
             className="gap-2 cursor-pointer text-destructive focus:text-destructive"
           >
             <Trash2 className="h-4 w-4" />
@@ -104,6 +119,31 @@ export default function LessonActions({
         onOpenChange={setManageFilesOpen}
         onFilesChange={onFilesChange}
       />
+
+      <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+        <AlertDialogContent size="sm">
+          <AlertDialogHeader>
+            <AlertDialogMedia className="bg-destructive/10 text-destructive dark:bg-destructive/20 dark:text-destructive">
+              <Trash2 />
+            </AlertDialogMedia>
+            <AlertDialogTitle className="text-wrap wrap-anywhere">
+              Delete lesson?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete "{lesson.title}". This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel variant="outline">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              onClick={() => onDelete(lessonId)}
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   )
 }
