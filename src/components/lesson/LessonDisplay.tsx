@@ -15,6 +15,7 @@ import { Link } from "react-router-dom"
 import { cn } from "@/utils/lib/shadcn"
 import { MarkdownContent } from "@/components/MarkdownContent"
 import { UserAvatar } from "@/components/user/UserAvatar"
+import { LessonSubscribeButton } from "../user/LessonSubscribeButton"
 
 interface LessonDisplayProps {
   lesson: Lesson
@@ -95,9 +96,15 @@ export default function LessonDisplay({
           )}
         </div>
 
-        <h1 className="text-4xl font-bold tracking-tight text-foreground">
-          {lesson.title}
-        </h1>
+        <div className="flex items-start justify-between gap-4">
+          <h1 className="min-w-0 text-4xl font-bold tracking-tight text-foreground">
+            {lesson.title}
+          </h1>
+          <LessonSubscribeButton
+            lessonId={lesson.lessonId}
+            authorId={lesson.authorId}
+          />
+        </div>
 
         <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
           {lesson.author?.username && (
