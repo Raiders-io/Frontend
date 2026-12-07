@@ -90,35 +90,66 @@ export default function ExamAuthoring() {
     event.preventDefault()
     if (!title.trim() || questions.length === 0) return
     try {
-      const createdQuestions = [] as { id: string; position: number; points: number }[]
+      const createdQuestions = [] as {
+        id: string
+        position: number
+        points: number
+      }[]
+      const failures = [] as { pos: number; title: string; reason: string }[]
+
       for (const [index, question] of questions.entries()) {
-        const { data } = await examApi.createQuestion({
-          title: question.title,
-          questionType:
-            question.type === "multiple_choice"
-              ? "MCQ"
-              : question.type === "written_answer"
-                ? "TEXT"
-                : "C_FUNCTION",
-          goodAnswers:
-            question.type === "multiple_choice"
-              ? (question.choices
-                  ?.filter((choice) => choice.isCorrect)
-                  .map((choice) => choice.text) ?? [])
-              : question.type === "written_answer"
-                ? (question.answers ?? [])
+        try {
+          const { data } = await examApi.createQuestion({
+            title: question.title,
+            questionType:
+              question.type === "multiple_choice"
+                ? "MCQ"
+                : question.type === "written_answer"
+                  ? "TEXT"
+                  : "C_FUNCTION",
+            goodAnswers:
+              question.type === "multiple_choice"
+                ? (question.choices
+                    ?.filter((choice) => choice.isCorrect)
+                    .map((choice) => choice.text) ?? [])
+                : question.type === "written_answer"
+                  ? (question.answers ?? [])
+                  : [],
+            badAnswers:
+              question.type === "multiple_choice"
+                ? (question.choices
+                    ?.filter((choice) => !choice.isCorrect)
+                    .map((choice) => choice.text) ?? [])
                 : [],
-          badAnswers:
-            question.type === "multiple_choice"
-              ? (question.choices
-                  ?.filter((choice) => !choice.isCorrect)
-                  .map((choice) => choice.text) ?? [])
-              : [],
-          starterCode: question.starterCode ?? "",
-          referenceCode: question.referenceCode ?? "",
-          description: question.description ?? "",
-        })
-        createdQuestions.push({ id: data.id, position: index + 1, points: question.points })
+            starterCode: question.starterCode ?? "",
+            referenceCode: question.referenceCode ?? "",
+            description: question.description ?? "",
+          })
+          createdQuestions.push({
+            id: data.id,
+            position: index + 1,
+            points: question.points,
+          })
+        } catch (error: any) {
+          const reason =
+            error?.response?.data?.error ||
+            error?.response?.data?.message ||
+            error?.message ||
+            "Unknown error"
+          failures.push({ pos: index + 1, title: question.title, reason: String(reason) })
+        }
+      }
+
+      if (failures.length > 0) {
+        // Avoid orphan questions when exam creation cannot proceed.
+        await Promise.all(
+          createdQuestions.map((q) => examApi.deleteQuestion(q.id).catch(() => undefined)),
+        )
+        const details = failures
+          .map((f) => `Question ${f.pos} (${f.title}): ${f.reason}`)
+          .join("\n")
+        setMessage(`Exam not created. Compilation/validation failed:\n${details}`)
+        return
       }
 
       await examApi.createExam({
@@ -134,8 +165,13 @@ export default function ExamAuthoring() {
       setTags([])
       setTagInput("")
       setQuestions([])
-    } catch {
-      setMessage("Failed to create exam.")
+    } catch (error: any) {
+      const reason =
+        error?.response?.data?.error ||
+        error?.response?.data?.message ||
+        error?.message ||
+        "Unknown error"
+      setMessage(`Failed to create exam: ${reason}`)
     }
   }
 
@@ -251,7 +287,7 @@ export default function ExamAuthoring() {
         {message && (
           <Alert>
             <AlertTitle>Status</AlertTitle>
-            <AlertDescription>{message}</AlertDescription>
+            <AlertDescription className="whitespace-pre-wrap">{message}</AlertDescription>
           </Alert>
         )}
       </main>
