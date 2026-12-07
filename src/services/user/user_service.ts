@@ -1,5 +1,5 @@
 import api from "@/utils/lib/axios"
-import type { PaginationParams, Paginated, Username, UsernameCheckResult } from "@/utils/types/common"
+import type { PaginationParams, Paginated, Username, UsernameCheckResult, SearchParams } from "@/utils/types/common"
 import type {
   CreatedExam,
   Friendship,
@@ -89,12 +89,11 @@ export const userService = {
   },
 
   searchUsers: async (
-    q: string,
-    { page, limit }: PaginationParams = {},
+    params: SearchParams = {},
     signal?: AbortSignal
   ): Promise<Paginated<PublicProfile>> => {
     const { data } = await api.get<Paginated<PublicProfile>>(`${PROFILE}/search`, {
-      params: { q, page, limit },
+      params,
       signal,
     })
     return data
