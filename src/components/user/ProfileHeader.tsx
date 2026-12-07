@@ -4,19 +4,25 @@ import { UserAvatar } from "@/components/user/UserAvatar"
 import { Card, CardContent } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 
-import { ProfileStats } from "./ProfileStats"
+import { ProfileStats, type StatValues } from "./ProfileStats"
 
 interface Props {
   user: PublicProfile
   actions?: React.ReactNode
+  /**
+   * Stats that aren't part of PublicProfile, e.g.
+   * { lessonsCreatedCount: 12, examsCreatedCount: 3 }.
+   * Leave a key out (or undefined while loading) to hide that stat.
+   */
+  extraStats?: StatValues
 }
 
-export function ProfileHeader({ user, actions }: Props) {
+export function ProfileHeader({ user, actions, extraStats }: Props) {
   const fullName = getDisplayName(user)
 
   return (
     <header>
-      <Card className="relative gap-0 py-0">
+      <Card className="relative gap-0 overflow-hidden py-0">
         {actions && (
           <div className="absolute top-3 right-3 z-10 flex flex-wrap items-center justify-end gap-2 sm:top-4 sm:right-4">
             {actions}
@@ -43,7 +49,14 @@ export function ProfileHeader({ user, actions }: Props) {
         </CardContent>
 
         <Separator />
-        <ProfileStats user={user} />
+        <ProfileStats
+          user={{
+            currentStreak: user.currentStreak,
+            longestStreak: user.longestStreak,
+            lessonsCompletedCount: user.lessonsCompletedCount,
+            ...extraStats,
+          }}
+        />
       </Card>
     </header>
   )

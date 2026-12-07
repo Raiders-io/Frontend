@@ -29,6 +29,7 @@ import {
   Settings,
 } from "@/utils/router/lazyRoutes"
 import { PATHS } from "@/utils/router/paths"
+import StatsPreview from "@/pages/test_stats"
 
 export const router = createBrowserRouter([
   {
@@ -47,6 +48,10 @@ export const router = createBrowserRouter([
         element: (
           <HomePage />
         ),
+      },
+      {
+        path: '/dev/stats',
+        element: <StatsPreview />,
       },
       {
         path: PATHS.login,

@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
 import type { PrivateProfile } from "@/utils/types/user"
-import { useProfile } from "@/services/user/user_queries"
+import { getTotalPaginated, useCreatedLessons, useProfile } from "@/services/user/user_queries"
 import { UserBackground } from "@/components/user/UserBackground"
 import { useAuthStore } from "@/utils/stores/auth_store"
 import { ProfileHeader } from "../../components/user/ProfileHeader"
@@ -209,6 +209,15 @@ function ProfileContent({
 }) {
   const { data: user, error, isPending, refetch } = useProfile(userId)
 
+  const profileId = user?.id ?? ""
+  const createdLessons = useCreatedLessons(profileId)
+  //const createdExams = useCreatedExams(profileId)
+
+  const extraStats = {
+    lessonsCreatedCount: getTotalPaginated(createdLessons),
+    //examsCreatedCount: getTotal(createdExams),
+  }
+
   if (axios.isAxiosError(error) && error.response?.status === 404) {
     return (
       <NotFound
@@ -235,6 +244,7 @@ function ProfileContent({
           <div className="space-y-10">
             <ProfileHeader
               user={user}
+              extraStats={extraStats}
               actions={
                 <UserActions
                   user={user}
