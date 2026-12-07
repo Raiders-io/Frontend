@@ -30,6 +30,7 @@ export function useChatSocket() {
 
     // A conversation is only created from "message a friend", so open it right away.
     const onCreated = ({ conversationId }: { conversationId: number }) => {
+      socket.emit('conversation:join', { conversationId })
       queryClient.invalidateQueries({ queryKey: conversationsQueryKey })
       setActiveConversation(conversationId)
       changePageChat()

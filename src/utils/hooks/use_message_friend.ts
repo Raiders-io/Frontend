@@ -17,7 +17,7 @@ export function useMessageFriend() {
   const queryClient = useQueryClient()
   const currentUserId = useAuthStore((s) => s.user?.id)
   const setActiveConversation = useChatStore((s) => s.setActiveConversation)
-  const { createConversation } = useChat()
+  const { createConversation, joinConversation } = useChat()
 
   return useCallback(
     async (friend: PublicProfile) => {
@@ -27,7 +27,7 @@ export function useMessageFriend() {
         const conversations = await queryClient.query({
           queryKey: conversationsQueryKey,
           queryFn: chatService.fetchConversations,
-          staleTime: 'static',
+          staleTime: 30_000,
         })
 
         const existing = conversations.find((c) => {
@@ -36,6 +36,7 @@ export function useMessageFriend() {
         })
 
         if (existing) {
+          joinConversation(existing.id)
           setActiveConversation(existing.id)
           changePageChat()
           return
@@ -46,6 +47,6 @@ export function useMessageFriend() {
         toast.error("Couldn't open the conversation")
       }
     },
-    [currentUserId, queryClient, setActiveConversation, createConversation],
+    [currentUserId, queryClient, setActiveConversation, createConversation, joinConversation],
   )
 }
