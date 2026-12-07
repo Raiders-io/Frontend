@@ -204,7 +204,7 @@ function LogOutItem() {
           onSelect={(e) => e.preventDefault()}
           className="cursor-pointer"
         >
-          <LogOutIcon />
+          <LogOutIcon/>
           Log out
         </DropdownMenuItem>
       </AlertDialogTrigger>
