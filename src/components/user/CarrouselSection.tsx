@@ -20,6 +20,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import type { Paginated } from "@/utils/types/common"
 import { SectionCard } from "./SectionCard"
 import { cn } from "@/utils/lib/shadcn"
+import { isNotFound } from "@/utils/utils/misc"
 
 const PRELOAD_SLIDES = 2
 
@@ -31,10 +32,7 @@ const SLIDE =
   "[&>*]:h-full [&>*]:w-full"
 const SLIDE_SINGLE = "pl-3 basis-full [&>*]:h-full [&>*]:w-full"
 
-export function isNotFound(error: unknown): boolean {
-  const e = error as { status?: number; response?: { status?: number } } | null
-  return e?.status === 404 || e?.response?.status === 404
-}
+
 
 function CarouselSkeleton() {
   return (

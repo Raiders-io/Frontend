@@ -5,7 +5,9 @@ import {
   useMutation,
   useQuery,
   useQueryClient,
+  type InfiniteData,
   type QueryKey,
+  type UseInfiniteQueryResult,
 } from "@tanstack/react-query"
 import { userService } from "./user_service"
 import { lessonService } from "@/services/lesson_service"
@@ -13,6 +15,7 @@ import { useDebouncedValue } from "@/utils/hooks/useDebouncedValue"
 import type { LessonStatus, PublicProfile, RelationshipStatus, UpdateMePayload } from "@/utils/types/user"
 import { useAuthStore } from "@/utils/stores/auth_store"
 import axios from "axios"
+import { isNotFound } from "@/utils/utils/misc"
 
 const USERNAME_CHECK_DEBOUNCE_MS = 400
 const INFINITE_PAGE_SIZE = 10
@@ -204,6 +207,13 @@ export function useInfiniteList<T>(
       meta.currentPage < meta.lastPage ? meta.currentPage + 1 : undefined,
     enabled,
   })
+}
+
+export function getTotalPaginated<T>(
+  query: UseInfiniteQueryResult<InfiniteData<Paginated<T>>, Error>,
+): number | undefined {
+  if (query.isError && isNotFound(query.error)) return 0
+  return query.data?.pages[0]?.meta.total
 }
 
 export function useCreatedLessons(userId: string) {
