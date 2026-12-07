@@ -26,6 +26,7 @@ import { useSearch } from "@/utils/hooks/useSearch"
 import { useAuthStore } from "@/utils/stores/auth_store"
 import { PATHS } from "@/utils/router/paths"
 import type { Lesson, LessonSearchParams } from "@/utils/types/lesson"
+import { LessonSubscribeButton } from "@/components/user/LessonSubscribeButton"
 
 const CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Young+Serif&display=swap');
@@ -171,7 +172,17 @@ function LessonStack({
             style={style}
           >
             {lesson ? (
-              <LessonCard lesson={lesson} className="rounded-3xl shadow-lg" />
+              <LessonCard
+                lesson={lesson}
+                className="rounded-3xl shadow-lg"
+                actions={
+                  <LessonSubscribeButton
+                    lessonId={lesson.lessonId}
+                      authorId={lesson.authorId}
+                      variant="small"
+                  />
+                }
+              />
             ) : (
               <div className="flex h-80 flex-col gap-3 rounded-3xl bg-card p-6 shadow-lg ring-1 ring-foreground/10">
                 <Skeleton className="h-7 w-4/5 rounded-lg" />

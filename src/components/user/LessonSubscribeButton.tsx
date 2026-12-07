@@ -1,7 +1,14 @@
+import { useEffect, useState} from "react"
 import { BookmarkCheck, BookmarkPlus, BookmarkX, GraduationCap } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import {
   useLessonStatus,
   useSubscribeLesson,
@@ -9,11 +16,70 @@ import {
 } from "@/services/user/user_queries"
 import { getErrorMessage } from "../../pages/user/utils"
 import { cn } from "@/utils/lib/shadcn"
+import { useAuthStore } from "@/utils/stores/auth_store"
+import { changePageLogin } from "@/utils/router/changePage"
 
-export function LessonSubscribeButton({ lessonId }: { lessonId: string }) {
-  const { data: status, isPending } = useLessonStatus(lessonId)
+interface LessonSubscribeButtonProps {
+  lessonId: string
+  authorId: string
+  variant?: "default" | "small"
+}
+
+export function LessonSubscribeButton({
+  lessonId,
+  authorId,
+  variant = "default",
+}: LessonSubscribeButtonProps) {
+  const small = variant === "small"
+
+  const currentUserId = useAuthStore((s) => s.user?.id)
+  const isAuthenticated = Boolean(currentUserId)
+  const isOwner = Boolean(authorId && currentUserId && currentUserId === authorId)
+
+  const { data: status, isPending } = useLessonStatus(lessonId, isAuthenticated)
   const subscribe = useSubscribeLesson()
   const unsubscribe = useUnsubscribeLesson()
+  const [tipOpen, setTipOpen] = useState(false)
+  const [burst, setBurst] = useState(false)
+
+  useEffect(() => {
+    if (!burst) return
+    const t = setTimeout(() => setBurst(false), 700)
+    return () => clearTimeout(t)
+  }, [burst])
+
+  if (isOwner) return null
+  if (!isAuthenticated) {
+
+    return (
+      <TooltipProvider delayDuration={150}>
+        <Tooltip open={tipOpen} onOpenChange={setTipOpen}>
+          <TooltipTrigger asChild>
+            <Button
+              size="sm"
+              variant="outline"
+              aria-disabled
+              aria-label="Sign in to subscribe"
+              onClick={() => {
+                setTipOpen(true)
+                changePageLogin()
+              }}
+              className={cn(
+                "text-muted-foreground",
+                small ? "size-8 p-0" : "min-w-36",
+              )}
+            >
+              <BookmarkPlus />
+              {!small && "Subscribe"}
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="top">Sign in to subscribe to this lesson</TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+    )
+  }
+
+  if (isOwner) return null
 
   const busy = subscribe.isPending || unsubscribe.isPending
   const failed = subscribe.isError
@@ -23,22 +89,35 @@ export function LessonSubscribeButton({ lessonId }: { lessonId: string }) {
       : null
 
   if (isPending || !status) {
-    return <Skeleton className="h-8 w-36" />
+    return <Skeleton className={cn("h-8", small ? "w-8" : "w-36")} />
   }
 
   if (status === "completed") {
     return (
       <Badge
         variant="secondary"
-        className="animate-in fade-in zoom-in-95 h-8 gap-1.5 px-3 duration-300"
+        title="Completed"
+        className={cn(
+          "animate-in fade-in zoom-in-95 h-8 gap-1.5 duration-300",
+          small ? "w-8 justify-center px-0" : "px-3",
+        )}
       >
         <GraduationCap />
-        Completed
+        {!small && "Completed"}
       </Badge>
     )
   }
 
   const subscribed = status === "ongoing"
+
+  const handleClick = () => {
+    if (subscribed) {
+      unsubscribe.mutate(lessonId)
+    } else {
+      subscribe.mutate(lessonId)
+      setBurst(true)
+    }
+  }
 
   return (
     <div className="flex flex-col items-start gap-1.5">
@@ -47,20 +126,32 @@ export function LessonSubscribeButton({ lessonId }: { lessonId: string }) {
         variant={subscribed ? "outline" : "default"}
         disabled={busy}
         aria-pressed={subscribed}
-        onClick={() =>
-          subscribed ? unsubscribe.mutate(lessonId) : subscribe.mutate(lessonId)
-        }
+        aria-label={subscribed ? "Unsubscribe" : "Subscribe"}
+        title={subscribed ? "Unsubscribe" : "Subscribe"}
+        onClick={handleClick}
         className={cn(
-          "group min-w-36 transition-all duration-300 active:scale-95",
+          "group relative transition-all duration-300 active:scale-95",
+          small ? "size-8 p-0" : "min-w-36",
           subscribed &&
             "hover:border-destructive/50 hover:bg-destructive/10 hover:text-destructive",
         )}
       >
+        {/* Anneau qui pulse une seule fois à l'abonnement */}
+        {burst && (
+          <span
+            aria-hidden
+            className="bg-primary/40 pointer-events-none absolute inset-0 animate-ping rounded-md [animation-iteration-count:1]"
+          />
+        )}
+
         {subscribed ? (
           <>
             <BookmarkCheck
               key="on"
-              className="animate-in zoom-in-50 spin-in-12 duration-300 group-hover:hidden"
+              className={cn(
+                "animate-in zoom-in-0 spin-in-12 ease-out group-hover:hidden",
+                burst ? "duration-500" : "duration-300",
+              )}
             />
             <BookmarkX
               key="x"
@@ -74,19 +165,21 @@ export function LessonSubscribeButton({ lessonId }: { lessonId: string }) {
           />
         )}
 
-        <span
-          key={status}
-          className="animate-in fade-in slide-in-from-bottom-1 duration-300"
-        >
-          {subscribed ? (
-            <>
-              <span className="group-hover:hidden">Subscribed</span>
-              <span className="hidden group-hover:inline">Unsubscribe</span>
-            </>
-          ) : (
-            "Subscribe"
-          )}
-        </span>
+        {!small && (
+          <span
+            key={status}
+            className="animate-in fade-in slide-in-from-bottom-1 duration-300"
+          >
+            {subscribed ? (
+              <>
+                <span className="group-hover:hidden">Subscribed</span>
+                <span className="hidden group-hover:inline">Unsubscribe</span>
+              </>
+            ) : (
+              "Subscribe"
+            )}
+          </span>
+        )}
       </Button>
 
       {failed && (

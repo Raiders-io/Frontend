@@ -2,6 +2,7 @@
 import LessonCard from "../lesson/LessonCard"
 import { CarouselSection } from "./CarrouselSection"
 import { useCreatedLessons} from "@/services/user/user_queries"
+import { LessonSubscribeButton } from "./LessonSubscribeButton"
 
 export function CreatedContent({ userId }: { userId: string }) {
   const lessons = useCreatedLessons(userId)
@@ -14,8 +15,17 @@ export function CreatedContent({ userId }: { userId: string }) {
         query={lessons}
         emptyText="No lessons created yet."
         errorText="Failed to load lessons."
-        renderItem={(l) => (
-          <LessonCard lesson={l} variant="small" className="h-full" />
+        renderItem={(lesson) => (
+          <LessonCard
+            lesson={lesson}
+            variant={"small"}
+            actions={
+              <LessonSubscribeButton
+                lessonId={lesson.lessonId}
+                authorId={lesson.authorId}
+              />
+            }
+          />
         )}
       />
     </div>
