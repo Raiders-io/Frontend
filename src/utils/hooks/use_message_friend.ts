@@ -24,9 +24,10 @@ export function useMessageFriend() {
       if (!currentUserId) return
 
       try {
-        const conversations = await queryClient.ensureQueryData({
+        const conversations = await queryClient.query({
           queryKey: conversationsQueryKey,
           queryFn: chatService.fetchConversations,
+          staleTime: 'static',
         })
 
         const existing = conversations.find((c) => {
