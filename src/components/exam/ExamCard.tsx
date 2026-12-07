@@ -14,6 +14,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { MarkdownContent } from "@/components/MarkdownContent"
+
 
 type Variant = "preview" | "default"
 
@@ -164,7 +166,11 @@ export default function ExamCard({
       <CardDescription
         className={cn(examStyle.description[variant], !description && "italic opacity-50")}
       >
-        {description || "No description"}
+        {exam.description?.trim() ? (
+  <MarkdownContent content={exam.description} />
+) : (
+  "No description"
+)}
       </CardDescription>
       {lessonNode}
       {startError && <p role="alert" className="text-xs text-destructive">{startError}</p>}

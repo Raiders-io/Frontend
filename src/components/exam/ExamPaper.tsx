@@ -6,6 +6,7 @@ import CodeEditor from "@/components/exam/CodeEditor"
 import { toQuestion } from "@/utils/lib/exam_api/utils"
 import type { ExamPaper as ExamPaperData } from "@/utils/lib/exam_api/types"
 import { LessonRelatedLink } from "@/components/exam/LessonRelatedLink"
+import { MarkdownContent } from "@/components/MarkdownContent"
 
 type ExamPaperProps = {
   paper: ExamPaperData
@@ -39,7 +40,11 @@ export default function ExamPaper({
               <p className="text-sm font-medium text-muted-foreground">Exam paper</p>
               <CardTitle className="text-2xl">{paper.exam?.title ?? "Untitled exam"}</CardTitle>
               <CardDescription className="max-w-3xl text-sm leading-6">
-                {paper.exam?.description?.trim() || "No description provided."}
+                {paper.exam?.description?.trim() ? (
+  <MarkdownContent content={paper.exam.description} />
+) : (
+  "No description provided."
+)}
               </CardDescription>
               {paper.exam?.lessonRelatedId && (
                 <div className="pt-1">
