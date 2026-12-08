@@ -5,14 +5,14 @@ import { useChat } from '@/utils/hooks/use_chat'
 import { useChatStore } from '@/utils/stores/chat_store'
 import { useAuthStore } from '@/utils/stores/auth_store'
 import { chatService } from '@/services/chat_service'
-import { avatarColor, initials } from '@/utils/lib/avatar'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { ConversationList } from './conversation_list'
 import { MessageThread } from './message_thread'
 import { MessageInput } from './message_input'
 import { userService } from '@/services/user/user_service'
-import { useNavigate } from 'react-router-dom'
+import { changePageUser } from '@/utils/router/changePage'
+import { UserAvatar } from '@/components/user/UserAvatar'
 import { UserAvatarButton } from '@/components/user/UserAvatarButton'
+import type { PublicProfile } from '@/utils/types/user'
 
 export default function ChatPage() {
 	const { sendMessage } = useChat()
@@ -21,10 +21,9 @@ export default function ChatPage() {
 	const activeConversationId = useChatStore((s) => s.activeConversationId)
 	const setMessages = useChatStore((s) => s.setMessages)
 	const setActiveConversation = useChatStore((s) => s.setActiveConversation)
-	const [userMap, setUserMap] = useState<Record<string, string>>({})
+	const [userMap, setUserMap] = useState<Record<string, PublicProfile>>({})
 	const prependMessages = useChatStore((s) => s.prependMessages)
 	const [hasMore, setHasMore] = useState(true)
-	const navigate = useNavigate()
 
 	const { data: conversations = [], isError } = useQuery({
 		queryKey: ['conversations'],
@@ -37,7 +36,7 @@ export default function ChatPage() {
 		if (id === currentUserId || id in userMap)
 			continue
 		userService.fetchUserById(id)
-			.then((user) => setUserMap((prev) => ({ ...prev, [id]: user.username })))
+			.then((user) => setUserMap((prev) => ({ ...prev, [id]: user })))
 			.catch(console.error)
 	}
 	}, [conversations])
@@ -54,11 +53,11 @@ export default function ChatPage() {
 	const conversationLabel = (participantIds: string[] = []): string => {
 		const names = participantIds
 			.filter((id) => id !== currentUserId)
-			.map((id) => userMap[id] ?? 'User unknown')
+			.map((id) => userMap[id]?.username ?? 'User unknown')
 		return names.length > 0 ? names.join(', ') : 'Empty conversation'
 	}
 
-	const conversationUsername = (participantIds: string[] = []): string | undefined => {
+	const conversationUser = (participantIds: string[] = []): PublicProfile | undefined => {
 		const otherUserId = participantIds.find((id) => id !== currentUserId)
 		return otherUserId ? userMap[otherUserId] : undefined
 	}
@@ -78,7 +77,7 @@ export default function ChatPage() {
 
 	const activeConversation = conversations.find((c) => c.id === activeConversationId)
 	const activeLabel = conversationLabel(activeConversation?.participantIds ?? [])
-	const otherUsername = conversationUsername(activeConversation?.participantIds ?? [])
+	const otherUser = conversationUser(activeConversation?.participantIds ?? [])
 	const activeMessages = activeConversationId ? messages[activeConversationId] ?? [] : []
 
 	return isError ? (
@@ -93,24 +92,23 @@ export default function ChatPage() {
 					activeId={activeConversationId}
 					onSelect={setActiveConversation}
 					getLabel={conversationLabel}
-					getUsername={conversationUsername}
+					getUser={conversationUser}
 				/>
 				<main className="flex min-w-0 flex-1 flex-col">
 					{activeConversationId ? (
 						<>
 							<header className="flex h-14 shrink-0 items-center gap-3 border-b px-6">
-								<UserAvatarButton
-									label={`View ${activeLabel}'s profile`}
-									onClick={() => navigate(`/users/${otherUsername}/`)}
-									disabled={!otherUsername}
-									className="shrink-0"
-								>
-									<Avatar className="size-8 shrink-0">
-										<AvatarFallback className={`text-[10px] font-medium text-white ${avatarColor(activeLabel)}`}>
-											{initials(activeLabel)}
-										</AvatarFallback>
-									</Avatar>
-								</UserAvatarButton>
+								{otherUser ? (
+									<UserAvatarButton
+										label={`View ${otherUser.username}'s profile`}
+										onClick={() => changePageUser(otherUser.id)}
+										className="shrink-0"
+									>
+										<UserAvatar user={otherUser} className="size-8" fallbackClassName="text-xs" />
+									</UserAvatarButton>
+								) : (
+									<div className="size-8 shrink-0 rounded-full bg-muted" />
+								)}
 								<div className="min-w-0 [&>p]:mt-0">
 									<p className="truncate text-sm font-medium text-foreground">
 										{activeLabel}

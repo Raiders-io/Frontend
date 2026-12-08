@@ -1,7 +1,7 @@
 import type { Conversation } from '@/utils/types/chat'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
-import { avatarColor, initials } from '@/utils/lib/avatar'
-import { useNavigate } from 'react-router-dom'
+import type { PublicProfile } from '@/utils/types/user'
+import { changePageUser } from '@/utils/router/changePage'
+import { UserAvatar } from '@/components/user/UserAvatar'
 import { UserAvatarButton } from '@/components/user/UserAvatarButton'
 
 interface ConversationListProps {
@@ -9,13 +9,11 @@ interface ConversationListProps {
 	activeId: number | null
 	onSelect: (conversationId: number) => void
 	getLabel: (participantIds: string[]) => string
-	getUsername: (participantIds: string[]) => string | undefined
+	getUser: (participantIds: string[]) => PublicProfile | undefined
 	hasError?: boolean
 }
 
-export function ConversationList({ conversations, activeId, onSelect, getLabel, getUsername, hasError }: ConversationListProps) {
-	const navigate = useNavigate()
-
+export function ConversationList({ conversations, activeId, onSelect, getLabel, getUser, hasError }: ConversationListProps) {
 	return (
 		<aside className="flex w-72 shrink-0 flex-col border-r">
 			<div className="flex h-14 shrink-0 items-center justify-between border-b px-5">
@@ -38,7 +36,7 @@ export function ConversationList({ conversations, activeId, onSelect, getLabel, 
 					<ul className="space-y-px">
 						{conversations.map((conversation) => {
 							const label = getLabel(conversation.participantIds ?? [])
-							const username = getUsername(conversation.participantIds ?? [])
+							const user = getUser(conversation.participantIds ?? [])
 							const isActive = activeId === conversation.id
 
 							return (
@@ -55,21 +53,20 @@ export function ConversationList({ conversations, activeId, onSelect, getLabel, 
 											isActive ? 'bg-secondary' : 'hover:bg-muted/50'
 										}`}
 									>
-										<UserAvatarButton
-											label={`View ${label}'s profile`}
-											onClick={(e) => {
-												e.stopPropagation()
-												navigate(`/users/${username}/`)
-											}}
-											disabled={!username}
-											className="shrink-0"
-										>
-											<Avatar className="size-8 shrink-0">
-												<AvatarFallback className={`text-[10px] font-medium text-white ${avatarColor(label)}`}>
-													{initials(label)}
-												</AvatarFallback>
-											</Avatar>
-										</UserAvatarButton>
+										{user ? (
+											<UserAvatarButton
+												label={`View ${user.username}'s profile`}
+												onClick={(e) => {
+													e.stopPropagation()
+													changePageUser(user.id)
+												}}
+												className="shrink-0"
+											>
+												<UserAvatar user={user} className="size-8" fallbackClassName="text-xs" />
+											</UserAvatarButton>
+										) : (
+											<div className="size-8 shrink-0 rounded-full bg-muted" />
+										)}
 										<span
 											className={`truncate text-sm ${
 												isActive ? 'font-medium text-foreground' : 'text-foreground/80'
