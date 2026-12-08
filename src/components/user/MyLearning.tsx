@@ -24,7 +24,7 @@ function LessonCardById({
   if (isLoading) return <Skeleton className="h-full min-h-32 rounded-lg" />
   if (isError || !lesson) return null
 
-  return <LessonCard lesson={lesson} variant="small" actions={renderActions(lesson)} />
+  return <LessonCard lesson={lesson} actions={renderActions(lesson)} />
 }
 
 function OngoingActions({ lesson, startedAt }: { lesson: LessonData; startedAt: string }) {
@@ -34,7 +34,7 @@ function OngoingActions({ lesson, startedAt }: { lesson: LessonData; startedAt: 
         <CalendarClock className="size-3" />
         Started {formatDate(startedAt)}
       </Badge>
-      <Button asChild size="sm" onClick={() => changePageLessonView(lesson.author.username, lesson.slug)} />
+      <Button size="sm" onClick={() => changePageLessonView(lesson.author.username, lesson.slug)} >Continue</Button>
     </div>
   )
 }
@@ -62,7 +62,7 @@ function CompletedActions({
           </Badge>
         )}
       </div>
-      <Button asChild size="sm" variant="outline" onClick={() => changePageLessonView(lesson.author.username, lesson.slug)} />
+      <Button size="sm" variant="outline" onClick={() => changePageLessonView(lesson.author.username, lesson.slug)} >See</Button>
     </div>
   )
 }

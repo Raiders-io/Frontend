@@ -18,7 +18,6 @@ export function CreatedContent({ userId }: { userId: string }) {
         renderItem={(lesson) => (
           <LessonCard
             lesson={lesson}
-            variant={"small"}
             actions={
               <LessonSubscribeButton
                 lessonId={lesson.lessonId}

@@ -79,8 +79,6 @@ export function LessonSubscribeButton({
     )
   }
 
-  if (isOwner) return null
-
   const busy = subscribe.isPending || unsubscribe.isPending
   const failed = subscribe.isError
     ? subscribe.error
