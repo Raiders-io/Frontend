@@ -11,6 +11,8 @@ import { ConversationList } from './conversation_list'
 import { MessageThread } from './message_thread'
 import { MessageInput } from './message_input'
 import { userService } from '@/services/user/user_service'
+import { useNavigate } from 'react-router-dom'
+import { UserAvatarButton } from '@/components/user/UserAvatarButton'
 
 export default function ChatPage() {
 	const { sendMessage } = useChat()
@@ -22,6 +24,7 @@ export default function ChatPage() {
 	const [userMap, setUserMap] = useState<Record<string, string>>({})
 	const prependMessages = useChatStore((s) => s.prependMessages)
 	const [hasMore, setHasMore] = useState(true)
+	const navigate = useNavigate()
 
 	const { data: conversations = [], isError } = useQuery({
 		queryKey: conversationsQueryKey,
@@ -55,6 +58,11 @@ export default function ChatPage() {
 		return names.length > 0 ? names.join(', ') : 'Empty conversation'
 	}
 
+	const conversationUsername = (participantIds: string[] = []): string | undefined => {
+		const otherUserId = participantIds.find((id) => id !== currentUserId)
+		return otherUserId ? userMap[otherUserId] : undefined
+	}
+
 	const loadOlder = async () => {
 		if (activeConversationId === null)
 			return
@@ -70,6 +78,7 @@ export default function ChatPage() {
 
 	const activeConversation = conversations.find((c) => c.id === activeConversationId)
 	const activeLabel = conversationLabel(activeConversation?.participantIds ?? [])
+	const otherUsername = conversationUsername(activeConversation?.participantIds ?? [])
 	const activeMessages = activeConversationId ? messages[activeConversationId] ?? [] : []
 
 	return isError ? (
@@ -77,23 +86,31 @@ export default function ChatPage() {
 			<p className="text-sm text-destructive">Error loading conversations</p>
 		</div>
 	) : (
-		<div className="flex h-full flex-col">
+		<div className="flex h-[calc(100dvh-73px)] flex-col">
 			<div className="flex min-h-0 flex-1">
 				<ConversationList
 					conversations={conversations}
 					activeId={activeConversationId}
 					onSelect={setActiveConversation}
 					getLabel={conversationLabel}
+					getUsername={conversationUsername}
 				/>
 				<main className="flex min-w-0 flex-1 flex-col">
 					{activeConversationId ? (
 						<>
 							<header className="flex h-14 shrink-0 items-center gap-3 border-b px-6">
-								<Avatar className="size-8 shrink-0">
-									<AvatarFallback className={`text-[10px] font-medium text-white ${avatarColor(activeLabel)}`}>
-										{initials(activeLabel)}
-									</AvatarFallback>
-								</Avatar>
+								<UserAvatarButton
+									label={`View ${activeLabel}'s profile`}
+									onClick={() => navigate(`/users/${otherUsername}/`)}
+									disabled={!otherUsername}
+									className="shrink-0"
+								>
+									<Avatar className="size-8 shrink-0">
+										<AvatarFallback className={`text-[10px] font-medium text-white ${avatarColor(activeLabel)}`}>
+											{initials(activeLabel)}
+										</AvatarFallback>
+									</Avatar>
+								</UserAvatarButton>
 								<div className="min-w-0 [&>p]:mt-0">
 									<p className="truncate text-sm font-medium text-foreground">
 										{activeLabel}
