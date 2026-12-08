@@ -5,14 +5,17 @@ import {
   useMutation,
   useQuery,
   useQueryClient,
+  type InfiniteData,
   type QueryKey,
+  type UseInfiniteQueryResult,
 } from "@tanstack/react-query"
 import { userService } from "./user_service"
 import { lessonService } from "@/services/lesson_service"
 import { useDebouncedValue } from "@/utils/hooks/useDebouncedValue"
-import type { PublicProfile, RelationshipStatus, UpdateMePayload } from "@/utils/types/user"
+import type { LessonStatus, PublicProfile, RelationshipStatus, UpdateMePayload } from "@/utils/types/user"
 import { useAuthStore } from "@/utils/stores/auth_store"
 import axios from "axios"
+import { isNotFound } from "@/utils/utils/misc"
 
 const USERNAME_CHECK_DEBOUNCE_MS = 400
 const INFINITE_PAGE_SIZE = 10
@@ -45,6 +48,9 @@ export const userKeys = {
   usernameAvailable: (username: string) => [...userKeys.all, "username-available", username] as const,
 
   search: (query: string) => [...userKeys.all, "search", query] as const,
+
+  lessonStatus: (lessonId: string) =>
+  [...userKeys.all, "lesson-status", lessonId] as const,
 
   list: (name: string, scope: string, params?: PaginationParams) =>
     [...userKeys.all, "list", name, scope, params ?? {}] as const,
@@ -87,8 +93,8 @@ export function useUsernameAvailability(username: Username, enabled = true) {
 export function useAvatar(identifier?: string, version?: string | null) {
   return useQuery({
     queryKey: userKeys.avatar(identifier, version),
-    queryFn: () => userService.fetchAvatar(identifier, version),
-    enabled: Boolean(identifier),
+    queryFn: () => userService.fetchAvatar(identifier!, version!),
+    enabled: Boolean(identifier) && Boolean(version),
     staleTime: Infinity,
   })
 }
@@ -97,7 +103,7 @@ export function useBackground(identifier?: string, version?: string | null) {
   return useQuery({
     queryKey: userKeys.background(identifier, version),
     queryFn: () => userService.fetchBackground(identifier, version),
-    enabled: Boolean(identifier),
+    enabled: Boolean(identifier) && Boolean(version),
     staleTime: Infinity,
   })
 }
@@ -203,6 +209,13 @@ export function useInfiniteList<T>(
   })
 }
 
+export function getTotalPaginated<T>(
+  query: UseInfiniteQueryResult<InfiniteData<Paginated<T>>, Error>,
+): number | undefined {
+  if (query.isError && isNotFound(query.error)) return 0
+  return query.data?.pages[0]?.meta.total
+}
+
 export function useCreatedLessons(userId: string) {
   return useInfiniteList(
     userKeys.infiniteList("created-lessons", userId),
@@ -232,3 +245,39 @@ export function useCompletedLessons() {
     (params) => userService.fetchCompletedLessons(params),
   )
 }
+
+export function useLessonStatus(lessonId: string, enabled = true) {
+  return useQuery({
+    queryKey: userKeys.lessonStatus(lessonId),
+    queryFn: () => userService.fetchLessonStatus(lessonId),
+    enabled,
+  })
+}
+
+function useLessonSubscriptionMutation(
+  action: (lessonId: string) => Promise<unknown>,
+  next: LessonStatus,
+) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: action,
+    onMutate: async (lessonId: string) => {
+      await qc.cancelQueries({ queryKey: userKeys.lessonStatus(lessonId) })
+      const previous = qc.getQueryData<LessonStatus>(userKeys.lessonStatus(lessonId))
+      qc.setQueryData(userKeys.lessonStatus(lessonId), next)
+      return { previous }
+    },
+    onError: (_err, lessonId, ctx) => {
+      if (ctx?.previous) qc.setQueryData(userKeys.lessonStatus(lessonId), ctx.previous)
+    },
+    onSettled: (_data, _err, lessonId) => {
+      qc.invalidateQueries({ queryKey: userKeys.lessonStatus(lessonId) })
+      qc.invalidateQueries({ queryKey: [...userKeys.all, "infinite", "ongoing-lessons"] })
+    },
+  })
+}
+
+export const useSubscribeLesson = () =>
+  useLessonSubscriptionMutation((id) => userService.subscribeLesson(id), "ongoing")
+export const useUnsubscribeLesson = () =>
+  useLessonSubscriptionMutation((id) => userService.unsubscribeLesson(id), "none")

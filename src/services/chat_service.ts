@@ -3,6 +3,7 @@ import type { Conversation, Message } from "@/utils/types/chat"
 
 const PAGE_SIZE = 30
 export type ConversationExport = Conversation & { messages: Message[] }
+export const conversationsQueryKey = ['conversations'] as const
 
 export const chatService = {
   fetchConversations: async (): Promise<Conversation[]> => {

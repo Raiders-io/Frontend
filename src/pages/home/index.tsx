@@ -10,7 +10,6 @@ import {
   PenLine,
   Users,
 } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Empty,
@@ -27,22 +26,7 @@ import { useSearch } from "@/utils/hooks/useSearch"
 import { useAuthStore } from "@/utils/stores/auth_store"
 import { PATHS } from "@/utils/router/paths"
 import type { Lesson, LessonSearchParams } from "@/utils/types/lesson"
-
-/* ------------------------------------------------------------------ */
-/*  Visual system                                                      */
-/*                                                                     */
-/*  Theme tokens only (background, card, muted, primary, ring...), so  */
-/*  light/dark and the rest of the app stay consistent. Shapes follow  */
-/*  the shadcn theme: rounded-lg/xl controls, rounded-3xl surfaces,    */
-/*  rounded-full pills, ring-1 ring-foreground/10 instead of borders.  */
-/*                                                                     */
-/*  One extra: Young Serif for display headings (soft, ball-terminal   */
-/*  forms that match the rounded UI). Remove the @import and           */
-/*  `.rh-display` to fall back to the app font.                        */
-/*                                                                     */
-/*  One motion moment: the headline lines rise, then the lesson stack  */
-/*  drops in. Hovering the stack fans it out.                          */
-/* ------------------------------------------------------------------ */
+import { LessonSubscribeButton } from "@/components/user/LessonSubscribeButton"
 
 const CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Young+Serif&display=swap');
@@ -132,8 +116,8 @@ const SLOTS = [
   { r: 2.5, x: 0.75, lift: -0.5 },
   { r: -3, x: -0.75, lift: -1.5 },
 ]
-const CARD_H = 15 // rem, matches h-60
-const PEEK = 4.5 // rem of each back card left visible
+const CARD_H = 20 // rem, matches LessonCard's h-80
+const PEEK = 5 // rem of each back card left visible
 
 const heroBtn = "h-11 rounded-xl px-5 text-sm"
 
@@ -180,7 +164,6 @@ function LessonStack({
           "--lift": `${s.lift}rem`,
           "--d": `${420 + (n - 1 - k) * 140}ms`,
         } as CSSProperties
-        const description = lesson?.description?.trim()
 
         return (
           <li
@@ -189,31 +172,19 @@ function LessonStack({
             style={style}
           >
             {lesson ? (
-              <Link
-                to={PATHS.lessonView(lesson.author.username, lesson.slug)}
-                className="flex h-60 flex-col rounded-3xl bg-card p-6 text-card-foreground shadow-lg ring-1 ring-foreground/10 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-              >
-                <h3 className="rh-display line-clamp-2 text-2xl leading-tight">
-                  {lesson.title}
-                </h3>
-                <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
-                  {description || "No description provided."}
-                </p>
-                <div className="mt-auto flex items-center justify-between gap-3">
-                  <div className="flex min-w-0 gap-1.5">
-                    {lesson.tags.slice(0, 2).map((tag) => (
-                      <Badge key={tag.id} variant="secondary">
-                        {tag.name}
-                      </Badge>
-                    ))}
-                  </div>
-                  <span className="shrink-0 text-xs text-muted-foreground">
-                    @{lesson.author.username}
-                  </span>
-                </div>
-              </Link>
+              <LessonCard
+                lesson={lesson}
+                className="rounded-3xl shadow-lg"
+                actions={
+                  <LessonSubscribeButton
+                    lessonId={lesson.lessonId}
+                      authorId={lesson.authorId}
+                      variant="default"
+                  />
+                }
+              />
             ) : (
-              <div className="flex h-60 flex-col gap-3 rounded-3xl bg-card p-6 shadow-lg ring-1 ring-foreground/10">
+              <div className="flex h-80 flex-col gap-3 rounded-3xl bg-card p-6 shadow-lg ring-1 ring-foreground/10">
                 <Skeleton className="h-7 w-4/5 rounded-lg" />
                 <Skeleton className="h-3 w-full rounded-full" />
                 <Skeleton className="h-3 w-5/6 rounded-full" />

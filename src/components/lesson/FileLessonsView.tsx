@@ -5,6 +5,7 @@ import LessonCard from "@/components/lesson/LessonCard"
 import { Badge } from "@/components/ui/badge"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { FileText, ChevronDown, ChevronRight, FolderOpen } from "lucide-react"
+import { LessonSubscribeButton } from "../user/LessonSubscribeButton"
 
 interface FileLessonsViewProps {
   lessons: Lesson[]
@@ -104,7 +105,15 @@ export default function FileLessonsView({
                           key={lesson.lessonId}
                           lesson={lesson}
                           variant="preview"
+                          actions={
+                              <LessonSubscribeButton
+                                lessonId={lesson.lessonId}
+                                authorId={lesson.authorId}
+                                variant="small"
+                              />
+                            }
                         />
+                        
                       ))}
                     </div>
                   ) : (
@@ -134,6 +143,13 @@ export default function FileLessonsView({
                 key={lesson.lessonId}
                 lesson={lesson}
                 variant="preview"
+                actions={
+                  <LessonSubscribeButton
+                    lessonId={lesson.lessonId}
+                    authorId={lesson.authorId}
+                    variant="small"
+                  />
+                }
               />
             ))}
           </div>

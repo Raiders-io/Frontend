@@ -5,6 +5,7 @@ import { useChat } from '@/utils/hooks/use_chat'
 import { useChatStore } from '@/utils/stores/chat_store'
 import { useAuthStore } from '@/utils/stores/auth_store'
 import { chatService } from '@/services/chat_service'
+import { chatService, conversationsQueryKey } from '@/services/chat_service'
 import { ConversationList } from './conversation_list'
 import { MessageThread } from './message_thread'
 import { MessageInput } from './message_input'
@@ -26,7 +27,7 @@ export default function ChatPage() {
 	const [hasMore, setHasMore] = useState(true)
 
 	const { data: conversations = [], isError } = useQuery({
-		queryKey: ['conversations'],
+		queryKey: conversationsQueryKey,
 		queryFn: chatService.fetchConversations,
 	})
 

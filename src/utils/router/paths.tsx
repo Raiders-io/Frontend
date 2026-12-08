@@ -25,5 +25,6 @@ export const PATHS = {
   cookies: "/cookies",
   examAuthoring: "/exam/authoring",
   examPaper: "/exam/paper",
+  badges: "/badges",
   examPaperView: (examId: string) => `/exam/paper/${examId}`,
 } as const;

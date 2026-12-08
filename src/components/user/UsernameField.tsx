@@ -27,7 +27,7 @@ import {
 export function randomUsername() {
   const suffix = String(Math.floor(Math.random() * 100))
   const base = uniqueNamesGenerator({
-    dictionaries: [adjectives, animals],
+    dictionaries: [adjectives, animals, ],
     separator: "_",
     length: 2,
   })

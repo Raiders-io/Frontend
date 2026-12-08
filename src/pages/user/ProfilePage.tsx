@@ -1,6 +1,7 @@
 import type { ComponentProps } from "react"
 import { useParams } from "react-router-dom"
 import axios from "axios"
+import { Eye } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Empty,
@@ -10,7 +11,7 @@ import {
 } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
 import type { PrivateProfile } from "@/utils/types/user"
-import { useProfile } from "@/services/user/user_queries"
+import { getTotalPaginated, useCreatedLessons, useProfile } from "@/services/user/user_queries"
 import { UserBackground } from "@/components/user/UserBackground"
 import { useAuthStore } from "@/utils/stores/auth_store"
 import { ProfileHeader } from "../../components/user/ProfileHeader"
@@ -22,6 +23,7 @@ import { Biography } from "../../components/user/Biography"
 import { getErrorMessage } from "./utils"
 import NotFound from "../NotFound"
 import { LoginButton, UserActions } from "@/components/user/UserAction"
+import { changePageUser } from "@/utils/router/changePage"
 
 type ProfileMode = "owner" | "visitor" | "guest"
 
@@ -128,18 +130,20 @@ function ProfileSkeleton({ mode }: { mode: ProfileMode }) {
     >
       <span className="sr-only">Loading profile…</span>
 
-      {/* Header : avatar + nom + action (présente dans les 3 modes) */}
       <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-6">
         <Skeleton className="size-24 shrink-0 rounded-full" />
         <div className="w-full flex-1 space-y-2">
           <Skeleton className="mx-auto h-7 w-48 sm:mx-0" />
           <Skeleton className="mx-auto h-4 w-28 sm:mx-0" />
         </div>
-        <Skeleton
-          className={`h-9 shrink-0 rounded-md ${
-            mode === "guest" ? "w-40" : "w-24"
-          }`}
-        />
+        <div className="flex shrink-0 flex-col items-end gap-2">
+          <Skeleton
+            className={`h-11 shrink-0 rounded-md ${
+              mode === "guest" ? "w-50" : "w-30"
+            }`}
+          />
+          {isOwner && <Skeleton className="h-4 w-32 shrink-0 rounded-md" />}
+        </div>
       </div>
 
       {/* Corps : même structure que le rendu final */}
@@ -205,6 +209,15 @@ function ProfileContent({
 }) {
   const { data: user, error, isPending, refetch } = useProfile(userId)
 
+  const profileId = user?.id ?? ""
+  const createdLessons = useCreatedLessons(profileId)
+  //const createdExams = useCreatedExams(profileId)
+
+  const extraStats = {
+    lessonsCreatedCount: getTotalPaginated(createdLessons),
+    //examsCreatedCount: getTotal(createdExams),
+  }
+
   if (axios.isAxiosError(error) && error.response?.status === 404) {
     return (
       <NotFound
@@ -219,8 +232,6 @@ function ProfileContent({
     : null
 
   return (
-    // `isolate` crée un stacking context : le -z-10 du fond reste
-    // derrière le contenu sans passer derrière le body/layout parent.
     <div className="relative isolate min-h-dvh w-full">
       <ProfileBackground user={user} isLoading={isPending && !error} />
 
@@ -233,12 +244,26 @@ function ProfileContent({
           <div className="space-y-10">
             <ProfileHeader
               user={user}
+              extraStats={extraStats}
               actions={
                 <UserActions
                   user={user}
                   mode={mode}
                   guestLabel="Log in to add friend"
-                  ownerActions={<EditProfileDialog me={user as PrivateProfile} />}
+                  ownerActions={
+                    <>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-muted-foreground hover:text-foreground h-auto px-1 py-0.5 text-xs font-normal"
+                        onClick={() => changePageUser(user.username)}
+                      >
+                        <Eye className="size-3.5" />
+                        View public profile
+                      </Button>
+                      <EditProfileDialog me={user as PrivateProfile} />
+                    </>
+                  }
                 />
               }
             />

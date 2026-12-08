@@ -20,6 +20,7 @@ export const changePageContact = createNavigator(PATHS.contact);
 export const changePageTerms = createNavigator(PATHS.terms);
 export const changePagePrivacy = createNavigator(PATHS.privacy);
 export const changePageCookies = createNavigator(PATHS.cookies);
+export const changePageBadges = createNavigator(PATHS.badges);
 
 export const changePageUser = (userId: string) => {
   router.navigate(PATHS.user(userId));

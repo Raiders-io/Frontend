@@ -3,6 +3,8 @@ import { userService } from "@/services/user/user_service"
 import type { PublicProfile } from "@/utils/types/user"
 import { useSearch } from "@/utils/hooks/useSearch"
 import { useSearchQueryParams } from "@/utils/hooks/searchParams"
+import type { SearchSortValue } from "../types/component"
+import type { SearchParams } from "../types/common"
 
 interface UseSearchUserOptions {
   query?: string
@@ -10,45 +12,29 @@ interface UseSearchUserOptions {
   enabled?: boolean
 }
 
-interface SearchUserParams {
-  q: string
-  page: number
-  limit?: number
-}
-
-/**
- * Searches users by username / name. Reads `q`, `page` and `limit` from the
- * URL unless overridden (previews pass their own query and limit).
- */
 export function useSearchUser({
   query: queryOverride,
   limit: limitOverride,
   enabled = true,
 }: UseSearchUserOptions = {}) {
-  const { query: urlQuery, page, limit } = useSearchQueryParams()
+  const { query: urlQuery, tags, sort, order, page, limit } = useSearchQueryParams()
 
   const isPreview = queryOverride !== undefined
   const query = queryOverride ?? urlQuery
 
-  const params = useMemo<SearchUserParams>(
-    () => ({
-      q: query,
-      page: isPreview ? 1 : page,
-      limit: limitOverride === null ? undefined : (limitOverride ?? limit),
-    }),
-    [query, page, limit, limitOverride, isPreview],
-  )
+  const params = useMemo<SearchParams>(() => ({
+    query: query,
+    tags,
+    sortBy: sort as SearchSortValue,
+    direction: order as "asc" | "desc",
+    page: isPreview ? 1 : page,
+    limit: limitOverride === null ? undefined : (limitOverride ?? limit),
+  }), [query, tags, sort, order, page, limit, limitOverride, isPreview])
 
   const fetcher = useCallback(
-    async (p: SearchUserParams, signal?: AbortSignal) => {
-      const res = await userService.searchUsers(p.q, { page: p.page, limit: p.limit }, signal)
-      return {
-        data: Array.isArray(res?.data) ? res.data : [],
-        meta: { total: res?.meta?.total ?? 0 },
-      }
-    },
+    (p: SearchParams, signal?: AbortSignal) => userService.searchUsers(p, signal),
     [],
   )
 
-  return useSearch<SearchUserParams, PublicProfile>(params, fetcher, enabled)
+  return useSearch<SearchParams, PublicProfile>(params, fetcher, enabled)
 }

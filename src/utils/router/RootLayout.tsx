@@ -3,10 +3,12 @@ import TopNavBar from "@/components/TopNavBar"
 import { Outlet, useLocation } from "react-router-dom"
 import { Toaster } from "sonner"
 import { PATHS } from "@/utils/router/paths"
+import { useChatSocket } from "@/utils/hooks/use_chat"
 
 export default function RootLayout() {
   const { pathname } = useLocation()
   const hideFooter = pathname === PATHS.chat
+  useChatSocket()
 
   return (
     <div >

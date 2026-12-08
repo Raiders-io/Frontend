@@ -16,15 +16,14 @@ import {
   Item,
   ItemActions,
   ItemContent,
-  ItemDescription,
   ItemGroup,
   ItemMedia,
-  ItemTitle,
 } from "@/components/ui/item"
 import { Skeleton } from "@/components/ui/skeleton"
 
 import { UserAvatar } from "@/components/user/UserAvatar"
 import { UserAvatarButton } from "@/components/user/UserAvatarButton"
+import { UserBackground } from "@/components/user/UserBackground"
 
 import type { PublicProfile } from "@/utils/types/user"
 import {
@@ -40,42 +39,89 @@ import { SectionCard } from "./SectionCard"
 import { UnfriendDialog } from "@/pages/user/UnfriendDialog"
 import { getErrorMessage } from "@/pages/user/utils"
 import { changePageUser } from "@/utils/router/changePage"
+import { useMessageFriend } from "@/utils/hooks/use_message_friend"
+import { cn } from "@/utils/lib/shadcn"
+import { getDisplayName } from "@/utils/lib/user"
 
-interface FriendsPanelProps {
-  onMessage?: (friend: PublicProfile) => void
-}
+const TEXT_SHADOW = "[text-shadow:0_1px_2px_rgba(0,0,0,0.65)]"
 
 function PersonItem({
   user,
+  actionsBelow = false,
   children,
 }: {
   user: PublicProfile
+  actionsBelow?: boolean
   children?: ReactNode
 }) {
+  const displayName = getDisplayName(user)
+  const title = displayName || user.username
+
   return (
-    <Item size="sm">
+    <Item
+      size="sm"
+      className={cn(
+        "group/card relative isolate overflow-hidden rounded-lg border transition-[box-shadow,border-color] duration-200 hover:border-primary/50 hover:shadow-md",
+        actionsBelow ? "flex-wrap" : "flex-nowrap",
+      )}
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10"
+      >
+        <UserBackground
+          user={user}
+          className="absolute inset-0 size-full object-cover"
+        />
+      </div>
+
       <ItemMedia>
         <UserAvatarButton
           label={`View ${user.username}'s profile`}
           className="size-10"
-          onClick={() => changePageUser(user.id)}
+          onClick={() => changePageUser(user.username)}
         >
-          <UserAvatar user={user} className="size-10" />
+          <UserAvatar user={user} className="size-10 ring-2 ring-background" />
         </UserAvatarButton>
       </ItemMedia>
 
-      <ItemContent>
-        <ItemTitle>{user.username}</ItemTitle>
-        <ItemDescription className="mt-0!">@{user.username}</ItemDescription>
+      <ItemContent className="min-w-0 gap-0">
+        <button
+          type="button"
+          onClick={() => changePageUser(user.username)}
+          className={cn(
+            "group/name relative z-20 flex w-fit min-w-0 max-w-full cursor-pointer flex-col self-start py-0.5 text-left leading-snug text-white",
+            TEXT_SHADOW,
+          )}
+        >
+          <span className="truncate font-bold underline-offset-4 group-hover/name:underline">
+            {title}
+          </span>
+          {displayName && (
+            <span className="truncate text-sm font-medium text-white/90 underline-offset-4 group-hover/name:underline">
+              @{user.username}
+            </span>
+          )}
+        </button>
       </ItemContent>
 
-      {children && <ItemActions>{children}</ItemActions>}
+      {children && (
+        <ItemActions
+          className={cn(
+            "relative z-20 items-center gap-2 rounded-md bg-background/90 p-1.5 backdrop-blur-sm",
+            actionsBelow ? "w-full basis-full justify-end" : "shrink-0",
+          )}
+        >
+          {children}
+        </ItemActions>
+      )}
     </Item>
   )
 }
 
-export function FriendsPanel({ onMessage }: FriendsPanelProps) {
+export function FriendsPanel() {
   const { data, error: loadError, refetch } = useFriendships()
+  const messageFriend = useMessageFriend()
 
   const accept = useAcceptFriendRequest()
   const decline = useDeclineFriendRequest()
@@ -133,9 +179,9 @@ export function FriendsPanel({ onMessage }: FriendsPanelProps) {
 
       {data.received.length > 0 && (
         <SectionCard title="Received requests" count={data.received.length}>
-          <ItemGroup className="divide-y">
+          <ItemGroup className="gap-2">
             {data.received.map((req) => (
-              <PersonItem key={req.id} user={req.user}>
+              <PersonItem key={req.id} user={req.user} actionsBelow>
                 <Button
                   size="sm"
                   disabled={isBusy(req.user.id)}
@@ -174,15 +220,14 @@ export function FriendsPanel({ onMessage }: FriendsPanelProps) {
             </EmptyHeader>
           </Empty>
         ) : (
-          <ItemGroup className="divide-y">
+          <ItemGroup className="gap-2">
             {data.friends.map((friend) => (
               <PersonItem key={friend.id} user={friend}>
                 <IconAction
                   icon={MessageCircle}
                   label={`Message ${friend.username}`}
-                  tooltip={onMessage ? "Send message" : "Messaging coming soon"}
-                  disabled={!onMessage}
-                  onClick={() => onMessage?.(friend)}
+                  tooltip={"Send message"}
+                  onClick={() => messageFriend(friend)}
                 />
 
                 <UnfriendDialog
@@ -198,10 +243,13 @@ export function FriendsPanel({ onMessage }: FriendsPanelProps) {
 
       {data.sent.length > 0 && (
         <SectionCard title="Sent requests" count={data.sent.length}>
-          <ItemGroup className="divide-y">
+          <ItemGroup className="gap-2">
             {data.sent.map((req) => (
-              <PersonItem key={req.id} user={req.friend}>
-                <Badge variant="secondary">
+              <PersonItem key={req.id} user={req.friend} actionsBelow>
+                <Badge
+                  variant="secondary"
+                  className="h-5 shrink-0 gap-1 px-1.5 text-[11px] whitespace-nowrap [&>svg]:size-3"
+                >
                   <Clock />
                   Pending
                 </Badge>
