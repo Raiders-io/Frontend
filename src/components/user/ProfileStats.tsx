@@ -357,6 +357,34 @@ export const STAT_THRESHOLDS = Object.fromEntries(
   STATS.map((stat) => [stat.key, stat.thresholds]),
 ) as Record<StatKey, readonly number[]>
 
+/** Label, icon, units and tier names per stat, so other pages match the profile. */
+export const STAT_INFO = Object.fromEntries(
+  STATS.map(({ key, label, icon, unit, names }) => [key, { label, icon, unit, names }]),
+) as Record<StatKey, Pick<StatConfig, "label" | "icon" | "unit" | "names">>
+
+/** The badge of one stat at a given tier, with a full ring. Decorative. */
+export function StatBadge({ statKey, tier }: { statKey: StatKey; tier: number }) {
+  const index = ALL_KEYS.indexOf(statKey)
+  const holo = tier === 9
+
+  return (
+    <div
+      className="shrink-0"
+      onPointerMove={holo ? trackHolo : undefined}
+      onPointerLeave={holo ? resetHolo : undefined}
+    >
+      <Medal
+        stat={STATS[index]}
+        tier={tier}
+        progress={tier > 0 ? 1 : 0}
+        index={index}
+        sizeClass={SIZES.md.medal}
+        glyphClass={SIZES.md.glyph}
+      />
+    </div>
+  )
+}
+
 /**
  * Any object with some of the stat fields. A stat whose value is
  * undefined is hidden, so a PublicProfile without the creator counts

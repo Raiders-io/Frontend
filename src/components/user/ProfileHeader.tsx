@@ -1,10 +1,13 @@
 import type { PublicProfile } from "@/utils/types/user"
 import { getDisplayName } from "@/utils/lib/user"
 import { UserAvatar } from "@/components/user/UserAvatar"
+import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
+import { Award } from "lucide-react"
 
 import { ProfileStats, type StatValues } from "./ProfileStats"
+import { changePageBadges } from "@/utils/router/changePage"
 
 interface Props {
   user: PublicProfile
@@ -20,6 +23,7 @@ interface Props {
 export function ProfileHeader({ user, actions, extraStats }: Props) {
   const fullName = getDisplayName(user)
 
+
   return (
     <header>
       <Card className="relative gap-0 overflow-hidden py-0">
@@ -29,7 +33,7 @@ export function ProfileHeader({ user, actions, extraStats }: Props) {
           </div>
         )}
 
-        <CardContent className="p-5 sm:p-8">
+        <CardContent className="relative p-5 sm:p-8">
           <div className="flex min-w-0 items-center gap-4 sm:gap-5">
             <UserAvatar
               user={user}
@@ -46,6 +50,17 @@ export function ProfileHeader({ user, actions, extraStats }: Props) {
               </p>
             </div>
           </div>
+
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={changePageBadges}
+            className="text-muted-foreground hover:text-foreground absolute right-3 bottom-3 h-7 gap-1.5 px-2 text-xs sm:right-4 sm:bottom-4"
+          >
+            <Award className="size-3.5" aria-hidden="true" />
+            Badges
+          </Button>
         </CardContent>
 
         <Separator />

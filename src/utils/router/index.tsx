@@ -27,9 +27,9 @@ import {
   ProfilePage,
   PublicProfilePage,
   Settings,
+  BadgesPage
 } from "@/utils/router/lazyRoutes"
 import { PATHS } from "@/utils/router/paths"
-import StatsPreview from "@/pages/test_stats"
 
 export const router = createBrowserRouter([
   {
@@ -50,8 +50,8 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: '/dev/stats',
-        element: <StatsPreview />,
+        path: PATHS.badges,
+        element: <BadgesPage />,
       },
       {
         path: PATHS.login,
