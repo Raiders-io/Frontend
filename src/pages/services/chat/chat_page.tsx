@@ -5,6 +5,9 @@ import { useChat } from '@/utils/hooks/use_chat'
 import { useChatStore } from '@/utils/stores/chat_store'
 import { useAuthStore } from '@/utils/stores/auth_store'
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 2325a76 (fixed double import)
 import { chatService, conversationsQueryKey } from '@/services/chat_service'
 import { avatarColor, initials } from '@/utils/lib/avatar'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
