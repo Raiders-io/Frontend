@@ -19,31 +19,33 @@ export function renderSearchItem(
   variant: SearchCardVariant = "default",
   className?: string,
 ) {
-  // Dispatch on `kind` first: user records share no shape with the others.
-  if (item.kind === "user") {
-    return <UserCard user={item.data as PublicProfile} variant={variant} className={className} />
-  }
-  if ("lessonId" in item.data) {
-    const lesson = item.data as Lesson
-    return (
-    <LessonCard
-      lesson={lesson}
-      variant={variant}
-      className={className}
-      actions={
-        <LessonSubscribeButton
-          lessonId={lesson.lessonId}
-          authorId={lesson.authorId}
-          variant={variant === "preview" ? "small" : "default"}
+  switch (item.kind) {
+    case "lesson": {
+      const lesson = item.data as Lesson
+      return (
+        <LessonCard
+          lesson={lesson}
+          variant={variant}
+          className={className}
+          actions={
+            <LessonSubscribeButton
+              lessonId={lesson.lessonId}
+              authorId={lesson.authorId}
+              variant={variant === "preview" ? "small" : "default"}
+            />
+          }
         />
-      }
-    />
-  )
+      )
+    }
+    case "exam":
+      return <ExamCard exam={item.data as ExamSummary} variant={variant} className={className} />
+    case "file":
+      return <FileCard file={item.data as FileObject} variant={variant} className={className} />
+    case "user":
+      return <UserCard user={item.data as PublicProfile} variant={variant} className={className} />
+    default:
+      return null
   }
-  if ("name" in item.data) {
-    return <FileCard file={item.data as FileObject} variant={variant} className={className} />
-  }
-  return <ExamCard exam={item.data as ExamSummary} variant={variant} className={className} />
 }
 
 /** Stable React key for a search result, based on its `kind`. */
