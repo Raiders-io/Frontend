@@ -25,10 +25,10 @@ import { isNotFound } from "@/utils/utils/misc"
 const PRELOAD_SLIDES = 2
 
 const SLIDE =
-  "pl-3 basis-[85%] " +
-  "@[36rem]:basis-1/2 " + // ≥ 576px  → 2
-  "@[54rem]:basis-1/3 " + // ≥ 864px  → 3
-  "@[72rem]:basis-1/4 " + // ≥ 1152px → 4
+  "pl-3 basis-[86%] " +
+  "@[48rem]:basis-1/2 " +
+  "@[72rem]:basis-1/3 " +
+  "@[96rem]:basis-1/4 " +
   "[&>*]:h-full [&>*]:w-full"
 const SLIDE_SINGLE = "pl-3 basis-full [&>*]:h-full [&>*]:w-full"
 
@@ -44,9 +44,9 @@ function CarouselSkeleton() {
             className={cn(
               "min-w-0 shrink-0 grow-0",
               SLIDE,
-              i === 1 && "hidden @[36rem]:block",
-              i === 2 && "hidden @[54rem]:block",
-              i === 3 && "hidden @[72rem]:block",
+              i === 1 && "hidden @[48rem]:block",
+              i === 2 && "hidden @[72rem]:block",
+              i === 3 && "hidden @[96rem]:block",
             )}
           >
             <Skeleton className="h-28 w-full rounded-xl" />

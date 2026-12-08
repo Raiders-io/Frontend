@@ -43,7 +43,6 @@ import {
 } from "@/utils/router/changePage"
 import { useMe } from "@/services/user/user_queries"
 import { authService } from "@/services/auth_service"
-import { router } from "@/utils/router"
 import { useAuthStore } from "@/utils/stores/auth_store"
 import { UserAvatar } from "./UserAvatar"
 import type { PrivateProfile } from "@/utils/types/user"
@@ -191,8 +190,8 @@ function LogOutItem() {
       console.error("Error during logout:", error)
     }
     logout()
-    qc.clear() // évite de garder les données de l'utilisateur en cache
-    router.navigate("/login")
+    qc.clear()
+    changePageLogin()
   }
 
   return (
