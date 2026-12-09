@@ -10,16 +10,8 @@ import {
 } from "lucide-react"
 import { Link } from "react-router-dom"
 import { useQueryClient } from "@tanstack/react-query"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
 import { EditProfileDialog } from "@/pages/user/EditProfileDialog"
 import {
@@ -131,26 +123,6 @@ function AppearanceSection() {
       <div className="pb-4">
         <ThemeSelector />
       </div>
-
-      {/* TODO: wire to an i18n solution (e.g. react-i18next) and persist the choice. */}
-      <SettingRow
-        title="Language"
-        description="Language of the interface."
-        htmlFor="setting-language"
-      >
-        <div className="flex items-center gap-2">
-          <Badge variant="secondary">Coming soon</Badge>
-          <Select value="en" disabled>
-            <SelectTrigger id="setting-language" className="w-36">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="en">English</SelectItem>
-              <SelectItem value="fr">Français</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </SettingRow>
     </SettingsSection>
   )
 }
