@@ -1,9 +1,11 @@
 import {
   Coffee,
+  Gem,
+  Leaf,
   Monitor,
   Moon,
-  Sparkles,
   Sun,
+  Tv,
   type LucideIcon,
 } from "lucide-react"
 import type { Theme } from "@/components/theme-provider"
@@ -30,5 +32,7 @@ export const THEME_OPTIONS: ThemeOption[] = [
     previewSchemes: ["light", "dark"],
   },
   { value: "coffee", label: "Coffee", icon: Coffee, previewSchemes: ["coffee"] },
-  { value: "silk", label: "Silk", icon: Sparkles, previewSchemes: ["silk"] },
+  { value: "autumn", label: "Autumn", icon: Leaf, previewSchemes: ["autumn"] },
+  { value: "retro", label: "Retro", icon: Tv, previewSchemes: ["retro"] },
+  { value: "luxury", label: "Luxury", icon: Gem, previewSchemes: ["luxury"] },
 ]

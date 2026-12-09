@@ -37,6 +37,7 @@ import {
   changePageEditProfile,
   changePageFileList,
   changePageLessons,
+  changePageMyExams,
   changePageLogin,
   changePageProfile,
   changePageSignup,
@@ -58,6 +59,7 @@ const AUTHENTICATED_GROUPS: MenuEntry[][] = [
   [
     { label: "My Files", icon: FileIcon, onSelect: changePageFileList },
     { label: "My Lessons", icon: BookIcon, onSelect: changePageLessons },
+    { label: "My Exams", icon: BookIcon, onSelect: changePageMyExams },
   ],
   [
     { label: "Profile", icon: UserIcon, onSelect: changePageProfile },
@@ -202,7 +204,7 @@ function LogOutItem() {
           onSelect={(e) => e.preventDefault()}
           className="cursor-pointer"
         >
-          <LogOutIcon />
+          <LogOutIcon/>
           Log out
         </DropdownMenuItem>
       </AlertDialogTrigger>

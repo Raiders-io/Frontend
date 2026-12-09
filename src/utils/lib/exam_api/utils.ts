@@ -26,6 +26,8 @@ export function toQuestion(
       type === "c_function" ? (question.starterCode ?? undefined) : undefined,
     referenceCode:
       type === "c_function" ? (question.referenceCode ?? undefined) : undefined,
+    description:
+      type === "c_function" ? (question.description ?? undefined) : undefined,
     answers: type === "written_answer" ? goodAnswers : undefined,
     choices:
       type === "multiple_choice"

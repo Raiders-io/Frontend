@@ -11,6 +11,7 @@ export const changePageSignup = createNavigator(PATHS.signup);
 export const changePageProfile = createNavigator(PATHS.profile);
 export const changePageFileList = createNavigator(PATHS.fileList);
 export const changePageLessons = createNavigator(PATHS.myLesson);
+export const changePageMyExams = createNavigator(PATHS.myExams);
 export const changePageChooseUsername = createNavigator(PATHS.chooseUsername, { replace: true });
 export const changePageLessonCreate = createNavigator(PATHS.lessonCreate);
 export const changePageEditProfile = createNavigator(PATHS.settings);
@@ -42,4 +43,9 @@ export const changePageBack = () => {
 
 export const changePageSearch = (params: string) => {
   router.navigate(PATHS.searchWithParams(params));
+};
+
+
+export const changePageExamPaper = (paperId: string) => {
+  router.navigate(PATHS.examPaperView(paperId));
 };

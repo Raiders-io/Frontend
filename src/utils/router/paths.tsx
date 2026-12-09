@@ -9,6 +9,7 @@ export const PATHS = {
   search: "/search",
   searchWithParams: (params: string) => `/search?${params}`,
   myLesson: "/myLesson",
+  myExams: "/myExams",
   lessonCreate: "/create/lesson",
   lessonEdit: (author: string, slug: string) => `/lesson/${author}/${slug}/edit`,
   lessonView: (author: string, slug: string) => `/lesson/${author}/${slug}`,
@@ -24,7 +25,9 @@ export const PATHS = {
   privacy: "/privacy",
   cookies: "/cookies",
   examAuthoring: "/exam/authoring",
+  examAuthoringForLesson: (lessonUuid: string) =>
+    `/exam/authoring?lesson_related_id=${encodeURIComponent(lessonUuid)}`,
   examPaper: "/exam/paper",
   badges: "/badges",
-  examPaperView: (examId: string) => `/exam/paper/${examId}`,
+  examPaperView: (paperId: string) => `/exam/paper/${paperId}`,
 } as const;

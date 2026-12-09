@@ -36,13 +36,14 @@ export const examApi = {
       ...response,
       data: rejectBackendError(response.data),
     })),
-  listExams: () =>
+  listExams: (params?: { page?: number; limit?: number; q?: string; author_id?: string }) =>
     api
-      .get<BackendExamListResponse>("/api/v1/exam-authorings")
+      .get<BackendExamListResponse>("/api/v1/exam-authorings", { params })
       .then((response) => ({
         ...response,
         data: rejectBackendError(response.data),
       })),
+  deleteExam: (examId: string) => api.delete(`/api/v1/exam-authorings/${examId}`),
 
   // Exam attempts (a paper is one user's attempt at an exam)
   startPaper: (examId: string) =>
