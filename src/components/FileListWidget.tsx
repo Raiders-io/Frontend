@@ -160,14 +160,12 @@ export default function FileListWidget({
     if (hasPreviousPage) {
       setPage(currentPage - 1)
     }
-    toast.info("Going to the previous page.")
   }
 
   const goNextPage = () => {
     if (hasNextPage) {
       setPage(currentPage + 1)
     }
-    toast.info("Going to the next page.")
   }
 
   const uploadFiles = async (
