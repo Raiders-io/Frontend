@@ -31,6 +31,7 @@ import {
   SettingsIcon,
   UserIcon,
   UserPlusIcon,
+  GraduationCap
 } from "lucide-react"
 import {
   changePageChat,
@@ -59,7 +60,7 @@ const AUTHENTICATED_GROUPS: MenuEntry[][] = [
   [
     { label: "My Files", icon: FileIcon, onSelect: changePageFileList },
     { label: "My Lessons", icon: BookIcon, onSelect: changePageLessons },
-    { label: "My Exams", icon: BookIcon, onSelect: changePageMyExams },
+    { label: "My Exams", icon: GraduationCap, onSelect: changePageMyExams },
   ],
   [
     { label: "Profile", icon: UserIcon, onSelect: changePageProfile },

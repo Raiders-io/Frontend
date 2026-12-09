@@ -1,4 +1,4 @@
-import { BookOpen } from "lucide-react"
+import { GraduationCap } from "lucide-react"
 import { useState } from "react"
 import { cn } from "@/utils/lib/shadcn"
 import type { ExamSummary } from "@/utils/types/exam"
@@ -206,7 +206,7 @@ export default function ExamCard({
     >
       {isPreview ? (
         <>
-          <BookOpen aria-hidden="true" className="size-7 shrink-0 text-muted-foreground" />
+          <GraduationCap aria-hidden="true" className="size-7 shrink-0 text-muted-foreground" />
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             {titleNode}
             {descriptionNode}
