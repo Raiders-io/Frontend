@@ -76,7 +76,6 @@ export default interface Resources {
     "backToLessons": "← Back to lessons",
     "backup_retention_residual_copies": "Backup retention: Residual copies may remain in encrypted backups\n            for a limited period consistent with Our backup retention schedule\n            and are not restored except where necessary for security, disaster\n            recovery, or legal compliance.",
     "badges": "Badges",
-    "bearerToken": "Bearer {{token}}",
     "betweenValAndVal2": "between {{val}} and {{val2}}",
     "bio": "Bio",
     "brieflyDescribeWhatThisExamCovers": "Briefly describe what this exam covers...",

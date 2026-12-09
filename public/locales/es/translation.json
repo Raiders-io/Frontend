@@ -76,7 +76,6 @@
   "backToLessons": "← Volver a las lecciones",
   "backup_retention_residual_copies": "Retención de copias de seguridad: Es posible que queden copias residuales en las copias de seguridad cifradas\n durante un periodo limitado, de acuerdo con nuestro calendario de retención de copias de seguridad,\n y no se restauran salvo que sea necesario por motivos de seguridad,\n recuperación ante desastres o cumplimiento normativo.",
   "badges": "Insignias",
-  "bearerToken": "Al portador {{token}}",
   "betweenValAndVal2": "entre {{val}} y {{val2}}",
   "bio": "Biografía",
   "brieflyDescribeWhatThisExamCovers": "Describe brevemente qué temas abarca este examen...",

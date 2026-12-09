@@ -74,7 +74,6 @@
   "backToLessons": "← Zurück zu den Lektionen",
   "backup_retention_residual_copies": "Aufbewahrung von Backups: Restkopien können in verschlüsselten Backups verbleiben\nfür einen begrenzten Zeitraum gemäß unserem Backup-Aufbewahrungsplan\nund werden nur wiederhergestellt, wenn dies aus Sicherheitsgründen, zur Notfallwiederherstellung\noder zur Einhaltung gesetzlicher Bestimmungen erforderlich ist.",
   "badges": "Abzeichen",
-  "bearerToken": "Bearer {{token}}",
   "betweenValAndVal2": "zwischen {{val}} und {{val2}}",
   "bio": "Bio",
   "brieflyDescribeWhatThisExamCovers": "Beschreiben Sie kurz, was diese Prüfung umfasst...",

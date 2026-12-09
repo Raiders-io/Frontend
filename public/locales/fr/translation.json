@@ -76,7 +76,6 @@
   "backToLessons": "← Retour aux leçons",
   "backup_retention_residual_copies": "Conservation des sauvegardes : des copies résiduelles peuvent subsister dans les sauvegardes chiffrées\npendant une durée limitée, conformément à notre calendrier de conservation des sauvegardes,\net ne sont pas restaurées, sauf si cela s'avère nécessaire pour des raisons de sécurité, de\nreprise après sinistre ou de conformité légale.",
   "badges": "Insignes",
-  "bearerToken": "Au porteur {{token}}",
   "betweenValAndVal2": "entre {{val}} et {{val2}}",
   "bio": "Biographie",
   "brieflyDescribeWhatThisExamCovers": "Décrivez brièvement le contenu de cet examen...",

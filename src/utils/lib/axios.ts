@@ -13,7 +13,7 @@ const api = axios.create({
 /* i18next-disable */
 api.interceptors.request.use((config) => {
 	const token = useAuthStore.getState().token
-	if (token) config.headers.Authorization = i18next.t('bearerToken', 'Bearer {{token}}', { token })
+	if (token) config.headers.Authorization = `Bearer ${token}`
 	return config
 })
 
