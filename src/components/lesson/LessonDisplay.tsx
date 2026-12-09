@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import type { file as FileItem } from "@/utils/types/lesson"
 import type { Lesson } from "@/utils/types/lesson"
 import { Badge } from "@/components/ui/badge"
@@ -167,7 +168,7 @@ export default function LessonDisplay({
               {t('tags', 'Tags')}
             </h2>
             <span className="text-xs text-muted-foreground/70">
-              {lesson.tags.length} {lesson.tags.length === 1 ? "tag" : "tags"}
+              {lesson.tags.length} {t('tagCount', { count: lesson.tags.length, defaultValue_one: 'tag', defaultValue_other: 'tags' })}
             </span>
           </div>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -194,7 +195,7 @@ export default function LessonDisplay({
             </h2>
           </div>
           <span className="text-xs text-muted-foreground/70">
-            {mergedFiles.length} {mergedFiles.length === 1 ? "file" : "files"}
+            {mergedFiles.length} {t('fileCount', { count: mergedFiles.length, defaultValue_one: 'file', defaultValue_other: 'files' })}
           </span>
         </div>
 
@@ -246,7 +247,7 @@ function FileCard({
         <div className="min-w-0 flex-1">
           <p className="truncate font-medium text-foreground">{file.filename}</p>
           <p className="text-xs text-muted-foreground">
-            {onPreview ? "Click to preview" : "Attached file"}
+            {onPreview ? t('clickToPreview', 'Click to preview') : t('attachedFile', 'Attached file')}
           </p>
         </div>
       </button>
@@ -256,8 +257,8 @@ function FileCard({
             variant="ghost"
             size="icon-sm"
             onClick={() => onPreview(file)}
-            aria-label={`Preview ${file.filename}`}
-            title="Preview"
+            aria-label={t('previewFilename', 'Preview {{filename}}', { filename: file.filename })}
+            title={t('preview', 'Preview')}
             className="text-muted-foreground hover:text-foreground"
           >
             <Eye className="h-4 w-4" />
@@ -268,8 +269,8 @@ function FileCard({
           size="icon-sm"
           onClick={() => onDownload?.(file)}
           disabled={!onDownload}
-          aria-label={`Download ${file.filename}`}
-          title="Download"
+          aria-label={t('downloadFilename', 'Download {{filename}}', { filename: file.filename })}
+          title={t('download', 'Download')}
           className="text-muted-foreground hover:text-foreground"
         >
           <Download className="h-4 w-4" />

@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { FileText } from "lucide-react";
 import { changePageLessons, changePageLessonView } from "@/utils/router/changePage";
 import { slugify } from "@/utils/lib/slugify";
+import { useTranslation } from 'react-i18next'
 
 export default function EditLessonPage() {
   const { t } = useTranslation()
@@ -53,10 +54,10 @@ export default function EditLessonPage() {
       await lessonService.updateLessonById(lesson.lessonId, values)
     } catch (error) {
       console.error("Error updating lesson:", error)
-      toast.error("Could not save the lesson. The title may already be used by one of your lessons.")
+      toast.error(t('couldNotSaveLesson', 'Could not save the lesson. The title may already be used by one of your lessons.'))
       return
     }
-    toast.success("Lesson updated successfully!")
+    toast.success(t('lessonUpdatedSuccessfully', 'Lesson updated successfully!'))
 
     // The slug comes from the title, so a title change changes the page address.
     changePageLessonView(lesson.author.username, slugify(values.title ?? lesson.title))
@@ -66,11 +67,11 @@ export default function EditLessonPage() {
     if (!lesson) return
     try {
       await lessonService.deleteLessonById(lesson.lessonId)
-      toast.success("Lesson deleted.")
+      toast.success(t('lessonDeleted', 'Lesson deleted.'))
       changePageLessons()
     } catch (error) {
       console.error("Error deleting lesson:", error)
-      toast.error("Impossible to delete this lesson.")
+      toast.error(t('impossibleToDeleteLesson', 'Impossible to delete this lesson.'))
     }
   }
 
@@ -78,7 +79,7 @@ export default function EditLessonPage() {
     <>
       {loading
         ? <div className="flex">
-          <h2 className="text-lg font-bold">Loading...</h2>
+          <h2 className="text-lg font-bold">{t('loading', 'Loading...')}</h2>
           <Spinner className="gap-2" />
         </div>
         : lesson ?
@@ -99,15 +100,15 @@ export default function EditLessonPage() {
                         onClick={() => setManageFilesOpen(true)}
                       >
                         <FileText className="h-4 w-4" />
-                        Manage files
+                        {t('manageFiles', 'Manage files')}
                       </Button>
                       <DeleteButton
-                        title="Delete lesson?"
-                        description="This lesson will be permanently deleted. This action cannot be undone."
+                        title={t('deleteLesson', 'Delete lesson?')}
+                        description={t('thisLessonWillBePermanentlyDeletedThisActionCannotBeUndone', 'This lesson will be permanently deleted. This action cannot be undone.')}
                         action={handleDelete}
                       >
                         <Button type="button" variant="destructive">
-                          Delete lesson
+                          {t('deleteLesson2', 'Delete lesson')}
                         </Button>
                       </DeleteButton>
                     </div>
@@ -121,7 +122,7 @@ export default function EditLessonPage() {
               </div>
             </div>
           )
-          : <h2 className="text-lg font-bold" >Failed to load lesson</h2>
+          : <h2 className="text-lg font-bold" >{t('failedToLoadLesson', 'Failed to load lesson')}</h2>
       }
     </>
   )

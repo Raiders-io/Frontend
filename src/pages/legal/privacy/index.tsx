@@ -1,9 +1,10 @@
+import { Trans, useTranslation } from 'react-i18next'
 import LegalPage from "@/components/LegalPage"
 
 export default function PrivacyPolicy() {
   const { t } = useTranslation()
   return (
-    <LegalPage title="Privacy Policy" lastUpdated="September 29, 2026">
+    <LegalPage title={t('privacyPolicy', 'Privacy Policy')} lastUpdated="September 29, 2026">
       <div>
         <p>
           {t('this_privacy_policy_describes', 'This Privacy Policy describes Our policies and procedures on the\n          collection, use and disclosure of Your information when You use the\n          Service and tells You about Your privacy rights and how the law\n          protects You.')}

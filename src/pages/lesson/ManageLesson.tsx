@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useEffect, useState } from "react"
 import { lessonService } from "@/services/lesson_service"
 import type { Lesson } from "@/utils/types/lesson"
@@ -22,6 +23,7 @@ import { useSearchQueryParams } from "@/utils/hooks/searchParams"
 type ViewMode = "all" | "public" | "private"
 
 export default function MyLessonsPage() {
+  const { t } = useTranslation()
   const { page, limit, setPage } = useSearchQueryParams()
   const [lessons, setLessons] = useState<Lesson[]>([])
   const [total, setTotal] = useState(0)
@@ -119,23 +121,17 @@ export default function MyLessonsPage() {
       case "all":
         return (
           <>
-            <LayoutGrid className="h-3.5 w-3.5" />
-            All ({counts.all})
-          </>
+            <LayoutGrid className="h-3.5 w-3.5" />{t('allAll', 'All ({{all}})', { all: counts.all })}</>
         )
       case "public":
         return (
           <>
-            <Globe className="h-3.5 w-3.5" />
-            Public ({counts.public})
-          </>
+            <Globe className="h-3.5 w-3.5" />{t('publicPublic', 'Public ({{public}})', { public: counts.public })}</>
         )
       case "private":
         return (
           <>
-            <Lock className="h-3.5 w-3.5" />
-            Private ({counts.private})
-          </>
+            <Lock className="h-3.5 w-3.5" />{t('privatePrivate', 'Private ({{private}})', { private: counts.private })}</>
         )
     }
   }
@@ -184,8 +180,8 @@ export default function MyLessonsPage() {
 
   return (
     <BackgroundPanel
-      title="My Lessons"
-      subtitle={`${counts.all} ${counts.all === 1 ? "lesson" : "lessons"}`}
+      title={t('myLessons', 'My Lessons')}
+      subtitle={t('allVal', '{{all}} {{val}}', { all: counts.all, val: counts.all === 1 ? "lesson" : "lessons" })}
       controls={
         <div className="flex flex-wrap items-center - gap-2">
           <SelectPanel

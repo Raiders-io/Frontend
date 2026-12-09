@@ -1,3 +1,4 @@
+import i18next from 'i18next'
 import { Button } from "@/components/ui/button"
 import { changePageHome } from "@/utils/router/changePage"
 import CustomSearchBar from "./search/CustomSearchBar"
@@ -6,23 +7,25 @@ import type {
   SearchSortValue,
 } from "@/utils/types/component"
 import { UserMenu } from "./user/UserMenu"
-import { useEffect, useRef } from "react"
-
-const resources: SearchResourceOption[] = [
-  { label: "Lessons", value: "lesson" },
-  { label: "Users", value: "user" },
-  { label: "Exam", value: "exam" },
-  { label: "Files", value: "file" },
-]
-
-const sortOptions: { label: string; value: SearchSortValue }[] = [
-  { label: "Title", value: "title" },
-  { label: "Creation Date", value: "created_at" },
-  { label: "Updated Date", value: "updated_at" },
-]
+import { useEffect, useMemo, useRef } from "react"
+import { useTranslation } from "react-i18next"
 
 const TopNavBar = () => {
+  const { t } = useTranslation()
   const searchInputRef = useRef<HTMLInputElement>(null)
+
+  const resources = useMemo<SearchResourceOption[]>(() => [
+    { label: t('topNavLessons', 'Lessons'), value: "lesson" },
+    { label: t('topNavUsers', 'Users'), value: "user" },
+    { label: t('exam', 'Exam'), value: "exam" },
+    { label: t('files', 'Files'), value: "file" },
+  ], [t])
+
+  const sortOptions = useMemo<{ label: string; value: SearchSortValue }[]>(() => [
+    { label: t('sortTitle', 'Title'), value: "title" },
+    { label: t('sortCreationDate', 'Creation Date'), value: "created_at" },
+    { label: t('sortUpdatedDate', 'Updated Date'), value: "updated_at" },
+  ], [t])
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {

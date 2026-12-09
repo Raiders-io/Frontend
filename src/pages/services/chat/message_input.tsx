@@ -1,3 +1,4 @@
+import i18next from 'i18next'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -6,6 +7,7 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
 import { socket } from '@/utils/lib/socket'
+import { useTranslation } from 'react-i18next'
 
 const MAX_LENGTH = 2000
 
@@ -57,13 +59,11 @@ export function MessageInput({ onSend, placeholder = i18next.t('write-Message', 
 					className="size-11 shrink-0 rounded-full transition-opacity disabled:opacity-30"
 				>
 					<ArrowUp className="size-4" strokeWidth={2.5} />
-					<span className="sr-only">Send</span>
+					<span className="sr-only">{t('send', 'Send')}</span>
 				</Button>
 			</div>
 			{content.length > MAX_LENGTH - 200 && (
-				<p className="mt-1 pr-14 text-right font-mono text-[10px] text-muted-foreground">
-					{content.length} / {MAX_LENGTH}
-				</p>
+				<p className="mt-1 pr-14 text-right font-mono text-[10px] text-muted-foreground">{t('lengthMax_length', '{{length}} / {{MAX_LENGTH}}', { length: content.length, MAX_LENGTH })}</p>
 			)}
 		</form>
 	)

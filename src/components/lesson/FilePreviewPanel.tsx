@@ -6,6 +6,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { MarkdownContent } from "@/components/MarkdownContent"
 import { objectService } from "@/services/object_service"
 import type { file as FileItem } from "@/utils/types/lesson"
+import { useTranslation } from 'react-i18next'
 
 type PreviewKind =
   | "image"
@@ -119,11 +120,12 @@ function PreviewBody({
   filename: string
   onDownload: () => void
 }) {
+  const { t } = useTranslation()
   if (state.status === "loading") {
     return (
       <div className="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground">
         <Spinner />
-        Loading preview...
+        {t('loadingPreview', 'Loading preview...')}
       </div>
     )
   }
@@ -131,7 +133,7 @@ function PreviewBody({
   if (state.status === "error") {
     return (
       <p className="py-16 text-center text-sm text-destructive">
-        Impossible to load this file.
+        {t('impossibleToLoadThisFile', 'Impossible to load this file.')}
       </p>
     )
   }
@@ -140,7 +142,7 @@ function PreviewBody({
     return (
       <div className="flex flex-col items-center justify-center gap-2 py-16 text-center text-sm text-muted-foreground">
         <Lock className="h-8 w-8" />
-        <p>This file is private. Only its owner can open it.</p>
+        <p>{t('thisFileIsPrivateOnlyItsOwnerCanOpenIt', 'This file is private. Only its owner can open it.')}</p>
       </div>
     )
   }
@@ -182,10 +184,10 @@ function PreviewBody({
       return (
         <div className="flex flex-col items-center justify-center gap-3 py-16 text-center text-sm text-muted-foreground">
           <FileQuestion className="h-8 w-8" />
-          <p>No preview is available for this file type.</p>
+          <p>{t('noPreviewIsAvailableForThisFileType', 'No preview is available for this file type.')}</p>
           <Button variant="outline" size="sm" onClick={onDownload} className="gap-1.5">
             <Download className="h-4 w-4" />
-            Download instead
+            {t('downloadInstead', 'Download instead')}
           </Button>
         </div>
       )

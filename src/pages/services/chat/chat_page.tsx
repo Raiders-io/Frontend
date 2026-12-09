@@ -13,6 +13,7 @@ import { changePageUser } from '@/utils/router/changePage'
 import { UserAvatar } from '@/components/user/UserAvatar'
 import { UserAvatarButton } from '@/components/user/UserAvatarButton'
 import type { PublicProfile } from '@/utils/types/user'
+import { useTranslation } from 'react-i18next'
 
 export default function ChatPage() {
 	const { t } = useTranslation()
@@ -83,7 +84,7 @@ export default function ChatPage() {
 
 	return isError ? (
 		<div className="flex h-full items-center justify-center">
-			<p className="text-sm text-destructive">Error loading conversations</p>
+			<p className="text-sm text-destructive">{t('errorLoadingConversations', 'Error loading conversations')}</p>
 		</div>
 	) : (
 		<div className="flex h-[calc(100dvh-73px)] flex-col">
@@ -101,7 +102,7 @@ export default function ChatPage() {
 							<header className="flex h-14 shrink-0 items-center gap-3 border-b px-6">
 								{otherUser ? (
 									<UserAvatarButton
-										label={`View ${otherUser.username}'s profile`}
+										label={t('viewUsernamesProfile', 'View {{username}}\'s profile', { username: otherUser.username })}
 										onClick={() => changePageUser(otherUser.id)}
 										className="shrink-0"
 									>
@@ -124,7 +125,7 @@ export default function ChatPage() {
 								onLoadOlder={loadOlder}
 							/>
 							<MessageInput
-								placeholder={`Write to ${activeLabel}…`}
+								placeholder={t('writeToActivelabel', 'Write to {{activeLabel}}…', { activeLabel })}
 								onSend={(content) => sendMessage(activeConversationId, content)}
 							/>
 						</>
@@ -135,10 +136,10 @@ export default function ChatPage() {
 								strokeWidth={1.25}
 							/>
 							<p className="text-sm font-medium text-foreground">
-								No conversation opened
+								{t('noConversationOpened', 'No conversation opened')}
 							</p>
 							<p className="max-w-xs text-center text-sm text-muted-foreground">
-								Select a conversation to the left, or start one from your friends list
+								{t('selectAConversationToTheLeftOrStartOneFromYourFriendsList', 'Select a conversation to the left, or start one from your friends list')}
 							</p>
 						</div>
 					)}

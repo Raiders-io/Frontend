@@ -45,20 +45,6 @@ export interface LessonFormProps {
   footerActions?: ReactNode
 }
 
-const COPY = {
-  create: {
-    heading: "Create New Lesson",
-    description:
-      "Fill in the details below to create a new lesson. You can attach files and assign tags.",
-    submit: "Create Lesson",
-  },
-  edit: {
-    heading: "Edit Lesson",
-    description: "Update the details of this lesson.",
-    submit: "Save Changes",
-  },
-} as const
-
 export default function LessonForm({
   mode = "create",
   initialValues,
@@ -74,6 +60,21 @@ export default function LessonForm({
   footerActions,
 }: LessonFormProps) {
   const { t } = useTranslation()
+  const COPY = {
+    create: {
+      heading: t("createNewLesson", "Create New Lesson"),
+      description: t(
+        "fillInTheDetailsBelowToCreateANewLesson",
+        "Fill in the details below to create a new lesson. You can attach files and assign tags."
+      ),
+      submit: t("createLesson", "Create Lesson"),
+    },
+    edit: {
+      heading: t("editLessonHeading", "Edit Lesson"),
+      description: t("updateTheDetailsOfThisLesson", "Update the details of this lesson."),
+      submit: t("saveChanges", "Save Changes"),
+    },
+  } as const
   const copy = COPY[mode]
 
   const values = useMemo<CreateLessonPayload>(
@@ -124,7 +125,7 @@ export default function LessonForm({
                 render={({ field }) => (
                   <Input
                     id="title"
-                    placeholder="e.g., Mathematics for Beginners"
+                    placeholder={t('egMathematicsForBeginners', 'e.g., Mathematics for Beginners')}
                     maxLength={TITLE_MAX_LENGTH}
                     aria-invalid={!!errors.title}
                     {...field}
@@ -132,9 +133,7 @@ export default function LessonForm({
                 )}
               />
             </FieldContent>
-            <span className="ml-auto block text-right text-xs tabular-nums text-muted-foreground">
-              {titleValue.length}/{TITLE_MAX_LENGTH}
-            </span>
+            <span className="ml-auto block text-right text-xs tabular-nums text-muted-foreground">{t('lengthtitle_max_length', '{{length}}/{{TITLE_MAX_LENGTH}}', { length: titleValue.length, TITLE_MAX_LENGTH })}</span>
             {errors.title && <FieldError>{errors.title.message}</FieldError>}
           </Field>
 
@@ -160,9 +159,7 @@ export default function LessonForm({
                 )}
               />
             </FieldContent>
-            <span className="ml-auto block text-right text-xs tabular-nums text-muted-foreground">
-              {descriptionValue.length}/{DESCRIPTION_MAX_LENGTH}
-            </span>
+            <span className="ml-auto block text-right text-xs tabular-nums text-muted-foreground">{t('lengthdescription_max_length', '{{length}}/{{DESCRIPTION_MAX_LENGTH}}', { length: descriptionValue.length, DESCRIPTION_MAX_LENGTH })}</span>
             {errors.description && (
               <FieldError>{errors.description.message}</FieldError>
             )}

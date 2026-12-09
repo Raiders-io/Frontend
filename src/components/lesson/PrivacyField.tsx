@@ -3,6 +3,7 @@
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field"
 import { cn } from "@/utils/lib/shadcn"
 import { Globe, GlobeOff } from "lucide-react"
+import { useTranslation } from "react-i18next"
 
 interface PrivacyFieldProps {
   value: boolean
@@ -17,27 +18,27 @@ interface PrivacyFieldProps {
   }
 }
 
-const DEFAULT_LABELS: NonNullable<PrivacyFieldProps["labels"]> = {
-  private: {
-    title: "Private Lesson",
-    description: "Only you can view this lesson.",
-    icon: <GlobeOff />,
-  },
-  public: {
-    title: "Public Lesson",
-    description: "Everyone can see this lesson and create exams.",
-    icon: <Globe />,
-  },
-}
-
 export default function PrivacyField({
   value,
   onChange,
   disabled,
   className,
-  labels = DEFAULT_LABELS,
+  labels,
 }: PrivacyFieldProps) {
-  const copy = value ? labels.private : labels.public
+  const { t } = useTranslation()
+  const defaultLabels: NonNullable<PrivacyFieldProps["labels"]> = {
+    private: {
+      title: t("privateLesson", "Private Lesson"),
+      description: t("onlyYouCanViewThisLesson", "Only you can view this lesson."),
+      icon: <GlobeOff />,
+    },
+    public: {
+      title: t("publicLesson", "Public Lesson"),
+      description: t("everyoneCanSeeThisLessonAndCreateExams", "Everyone can see this lesson and create exams."),
+      icon: <Globe />,
+    },
+  }
+  const copy = value ? (labels ?? defaultLabels).private : (labels ?? defaultLabels).public
 
   return (
     <Field

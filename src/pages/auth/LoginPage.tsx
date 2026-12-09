@@ -29,9 +29,9 @@ const loginSchema = z.object({
     .string()
     .trim()
     .toLowerCase()
-    .min(1, "Enter your email address.")
-    .email("This email address looks invalid (e.g. name@example.com)."),
-  password: z.string().min(1, "Enter your password."),
+    .min(1, { error: () => i18next.t('enterYourEmailAddress', 'Enter your email address.') })
+    .email({ error: () => i18next.t('invalidEmailAddressExample', 'This email address looks invalid (e.g. name@example.com).') }),
+  password: z.string().min(1, { error: () => i18next.t('enterYourPassword', 'Enter your password.') }),
 })
 
 type LoginForm = z.infer<typeof loginSchema>
@@ -58,7 +58,7 @@ const failure = (message: string, isCredentials = false): LoginFailure => ({
  */
 function parseLoginError(error: unknown): LoginFailure {
   if (!isAxiosError(error)) {
-    return failure("Something unexpected happened. Please try again in a moment.")
+    return failure(i18next.t('somethingUnexpectedHappened', 'Something unexpected happened. Please try again in a moment.'))
   }
 
   const { response } = error
@@ -66,8 +66,8 @@ function parseLoginError(error: unknown): LoginFailure {
   // No response: network down, server offline or timeout.
   if (!response) {
     return error.code === "ECONNABORTED" || error.code === "ETIMEDOUT"
-      ? failure("The server is taking too long to respond. Please try again in a moment.")
-      : failure("Can't reach the server. Check your internet connection and try again.")
+      ? failure(i18next.t('serverTakingTooLong', 'The server is taking too long to respond. Please try again in a moment.'))
+      : failure(i18next.t('cantReachServer', "Can't reach the server. Check your internet connection and try again."))
   }
 
   const { status } = response
@@ -76,12 +76,12 @@ function parseLoginError(error: unknown): LoginFailure {
     return failure(i18next.t('incorrectEmailOrPassword', 'Incorrect email or password.'), true)
   }
   if (status === 429) {
-    return failure("Too many attempts. Please wait a moment before trying again.")
+    return failure(i18next.t('tooManyAttempts', 'Too many attempts. Please wait a moment before trying again.'))
   }
   if (status >= 500) {
-    return failure("Something went wrong on our side. Please try again in a moment.")
+    return failure(i18next.t('somethingWentWrongOnOurSidePleaseTryAgainInAMoment', 'Something went wrong on our side. Please try again in a moment.'))
   }
-  return failure("Sign in failed. Please try again in a moment.")
+  return failure(i18next.t('signInFailedTryAgain', 'Sign in failed. Please try again in a moment.'))
 }
 
 /* -------------------------------------------------------------------------- */
@@ -136,7 +136,7 @@ export default function LoginPage() {
   return (
     <AuthLayout
       title={t('signIn', 'Sign in')}
-      subtitle="Enter your credentials to access your account."
+      subtitle={t('enterYourCredentialsToAccess', 'Enter your credentials to access your account.')}
       footer={
         <>
           {t('dontHaveAnAccount', 'Don\'t have an account?')}{" "}
@@ -161,7 +161,7 @@ export default function LoginPage() {
             id="email"
             type="email"
             inputMode="email"
-            placeholder="exemple@gmail.com"
+            placeholder={t('emailPlaceholder', 'exemple@gmail.com')}
             autoComplete="email"
             autoCapitalize="none"
             spellCheck={false}

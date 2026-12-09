@@ -36,22 +36,22 @@ const signupSchema = z
   .object({
     email: emailSchema,
     password: newPasswordSchema,
-    passwordConfirmation: z.string().min(1, "Confirm your password."),
+    passwordConfirmation: z.string().min(1, { error: () => i18next.t('confirmYourPassword', 'Confirm your password.') }),
     ageConfirmed: z
       .boolean()
-      .refine((v) => v, "You must be at least 18 years old to create an account."),
+      .refine((v) => v, { error: () => i18next.t('mustBeAtLeast18ToCreateAccount', 'You must be at least 18 years old to create an account.') }),
     termsAccepted: z
       .boolean()
-      .refine((v) => v, "Accept the terms of service to continue."),
+      .refine((v) => v, { error: () => i18next.t('acceptTermsOfServiceToContinue', 'Accept the terms of service to continue.') }),
     prohibitedActivitiesAccepted: z
       .boolean()
       .refine(
         (v) => v,
-        "You must agree not to use the service for prohibited activities.",
+        { error: () => i18next.t('mustAgreeNoProhibitedActivities', 'You must agree not to use the service for prohibited activities.') },
       ),
   })
   .refine((data) => data.password === data.passwordConfirmation, {
-    message: "Passwords don't match.",
+    error: () => i18next.t('passwordsDontMatch', "Passwords don't match."),
     path: ["passwordConfirmation"],
   })
 
@@ -80,7 +80,8 @@ type SignupFailure =
     }
   | { kind: "banner"; message: string }
 
-const EMAIL_TAKEN_MESSAGE = "An account already exists with this email address."
+const emailTakenMessage = () =>
+  i18next.t('accountAlreadyExistsWithEmail', 'An account already exists with this email address.')
 
 const banner = (message: string): SignupFailure => ({ kind: "banner", message })
 
@@ -90,7 +91,7 @@ const banner = (message: string): SignupFailure => ({ kind: "banner", message })
  */
 function parseSignupError(error: unknown): SignupFailure {
   if (!isAxiosError<ApiErrorBody>(error)) {
-    return banner("Something unexpected happened. Please try again in a moment.")
+    return banner(i18next.t('somethingUnexpectedHappened', 'Something unexpected happened. Please try again in a moment.'))
   }
 
   const { response } = error
@@ -98,7 +99,7 @@ function parseSignupError(error: unknown): SignupFailure {
   // No response: network down, server offline or timeout.
   if (!response) {
     return error.code === "ECONNABORTED" || error.code === "ETIMEDOUT"
-      ? banner("The server is taking too long to respond. Please try again in a moment.")
+      ? banner(i18next.t('serverTakingTooLong', 'The server is taking too long to respond. Please try again in a moment.'))
       : banner(
           i18next.t('cantReachServer', 'Can\'t reach the server. Check your internet connection and try again.'),
         )
@@ -109,7 +110,7 @@ function parseSignupError(error: unknown): SignupFailure {
   if (status === 409) {
     return {
       kind: "fields",
-      email: { type: "taken", message: EMAIL_TAKEN_MESSAGE },
+      email: { type: "taken", message: emailTakenMessage() },
     }
   }
 
@@ -122,7 +123,7 @@ function parseSignupError(error: unknown): SignupFailure {
           `${apiError.rule ?? ""} ${apiError.message ?? ""}`,
         )
         failure.email = isTaken
-          ? { type: "taken", message: EMAIL_TAKEN_MESSAGE }
+          ? { type: "taken", message: emailTakenMessage() }
           : { type: "invalid", message: i18next.t('thisEmailAddressIsntAccepted', 'This email address isn\'t accepted.') }
       }
       if (apiError.field === "password" && !failure.password) {
@@ -133,11 +134,11 @@ function parseSignupError(error: unknown): SignupFailure {
 
     return failure.email || failure.password
       ? failure
-      : banner("Some information is invalid. Please check the form.")
+      : banner(i18next.t('someInformationIsInvalid', 'Some information is invalid. Please check the form.'))
   }
 
   if (status === 429) {
-    return banner("Too many attempts. Please wait a moment before trying again.")
+    return banner(i18next.t('tooManyAttempts', 'Too many attempts. Please wait a moment before trying again.'))
   }
 
   if (status >= 500) {
@@ -146,7 +147,7 @@ function parseSignupError(error: unknown): SignupFailure {
     )
   }
 
-  return banner("Account creation failed. Please try again in a moment.")
+  return banner(i18next.t('accountCreationFailedTryAgain', 'Account creation failed. Please try again in a moment.'))
 }
 
 /* -------------------------------------------------------------------------- */
@@ -276,7 +277,7 @@ export default function SignupPage() {
   return (
     <AuthLayout
       title={t('createAnAccount', 'Create an account')}
-      subtitle="A few details and you're ready to go."
+      subtitle={t('fewDetailsReadyToGo', "A few details and you're ready to go.")}
       footer={
         <>
           {t('alreadyHaveAnAccount', 'Already have an account?')}{" "}
@@ -298,7 +299,7 @@ export default function SignupPage() {
             id="email"
             type="email"
             inputMode="email"
-            placeholder="exemple@gmail.com"
+            placeholder={t('emailPlaceholder', 'exemple@gmail.com')}
             autoComplete="email"
             autoCapitalize="none"
             spellCheck={false}

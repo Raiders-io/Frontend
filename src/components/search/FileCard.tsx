@@ -16,6 +16,7 @@ import {
 import { objectService } from "@/services/object_service"
 import { PATHS } from "@/utils/router/paths"
 import { formatFileSize, formatDate, getFileIcon } from "@/utils/utils/object"
+import { useTranslation } from 'react-i18next'
 
 interface FileCardProps {
   file: FileObject
@@ -98,6 +99,7 @@ export default function FileCard({
   variant = "default",
   className,
 }: FileCardProps) {
+  const { t } = useTranslation()
   const [downloading, setDownloading] = useState(false)
 
   const handleDownload = async () => {
@@ -132,7 +134,7 @@ export default function FileCard({
       className="relative z-20 shrink-0"
       onClick={handleDownload}
       disabled={downloading}
-      aria-label={`Download ${file.name}`}
+      aria-label={t('downloadName', 'Download {{name}}', { name: file.name })}
     >
       <Download className="size-4" />
     </Button>
@@ -144,7 +146,7 @@ export default function FileCard({
     <Link
       to={PATHS.fileView(encodeURIComponent(file.name))}
       className="absolute inset-0 z-10 rounded-[inherit] focus-visible:outline-none"
-      aria-label={`View ${file.name}`}
+      aria-label={t('viewName', 'View {{name}}', { name: file.name })}
     />
   )
 

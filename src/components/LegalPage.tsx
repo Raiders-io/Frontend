@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 type LegalPageProps = {
   title: string
   lastUpdated?: string
@@ -14,6 +15,7 @@ export default function LegalPage({
   lastUpdated,
   children,
 }: LegalPageProps) {
+  const { t } = useTranslation()
   return (
     <main className="mx-auto w-full max-w-3xl px-6 py-12 md:py-16">
       <header className="mb-10 space-y-2">
@@ -21,9 +23,7 @@ export default function LegalPage({
           {title}
         </h1>
         {lastUpdated && (
-          <div className="text-sm text-muted-foreground">
-            Last updated: {lastUpdated}
-          </div>
+          <div className="text-sm text-muted-foreground">{t('lastUpdatedLastupdated', 'Last updated: {{lastUpdated}}', { lastUpdated })}</div>
         )}
       </header>
       <div className="legal-content">{children}</div>

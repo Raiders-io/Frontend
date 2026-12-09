@@ -44,7 +44,7 @@ export function FriendButton({
         {relation === "none" && (
           <Button size="sm" disabled={busy} onClick={() => send.mutate(userId)}>
             <UserPlus />
-            Add friend
+            {t('addFriend', 'Add friend')}
           </Button>
         )}
 
@@ -52,7 +52,7 @@ export function FriendButton({
           <>
             <Badge variant="secondary">
               <Clock />
-              Request sent
+              {t('requestSent', 'Request sent')}
             </Badge>
             <Button
               variant="outline"
@@ -60,7 +60,7 @@ export function FriendButton({
               disabled={busy}
               onClick={() => cancel.mutate(userId)}
             >
-              Cancel request
+              {t('cancelRequest', 'Cancel request')}
             </Button>
           </>
         )}
@@ -73,7 +73,7 @@ export function FriendButton({
               onClick={() => accept.mutate(userId)}
             >
               <Check />
-              Accept
+              {t('accept', 'Accept')}
             </Button>
             <Button
               variant="outline"
@@ -81,7 +81,7 @@ export function FriendButton({
               disabled={busy}
               onClick={() => decline.mutate(userId)}
             >
-              Decline request
+              {t('declineRequest', 'Decline request')}
             </Button>
           </>
         )}

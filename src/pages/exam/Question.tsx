@@ -127,7 +127,7 @@ export function CreateQuestion({ onAdd }: CreateQuestionProps) {
       setFileError(
         error instanceof Error
           ? error.message
-          : "Unable to read the selected files",
+          : t('unableToReadTheSelectedFiles', 'Unable to read the selected files'),
       )
     }
   }

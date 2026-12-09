@@ -18,6 +18,7 @@ import { getErrorMessage } from "../../pages/user/utils"
 import { cn } from "@/utils/lib/shadcn"
 import { useAuthStore } from "@/utils/stores/auth_store"
 import { changePageLogin } from "@/utils/router/changePage"
+import { useTranslation } from 'react-i18next'
 
 interface LessonSubscribeButtonProps {
   lessonId: string
@@ -30,6 +31,7 @@ export function LessonSubscribeButton({
   authorId,
   variant = "default",
 }: LessonSubscribeButtonProps) {
+  const { t } = useTranslation()
   const small = variant === "small"
 
   const currentUserId = useAuthStore((s) => s.user?.id)
@@ -59,7 +61,7 @@ export function LessonSubscribeButton({
               size="sm"
               variant="outline"
               aria-disabled
-              aria-label="Sign in to subscribe"
+              aria-label={t('signInToSubscribe', 'Sign in to subscribe')}
               onClick={() => {
                 setTipOpen(true)
                 changePageLogin()
@@ -73,7 +75,7 @@ export function LessonSubscribeButton({
               {!small && "Subscribe"}
             </Button>
           </TooltipTrigger>
-          <TooltipContent side="top">Sign in to subscribe to this lesson</TooltipContent>
+          <TooltipContent side="top">{t('signInToSubscribeToThisLesson', 'Sign in to subscribe to this lesson')}</TooltipContent>
         </Tooltip>
       </TooltipProvider>
     )
@@ -170,8 +172,8 @@ export function LessonSubscribeButton({
           >
             {subscribed ? (
               <>
-                <span className="group-hover:hidden">Subscribed</span>
-                <span className="hidden group-hover:inline">Unsubscribe</span>
+                <span className="group-hover:hidden">{t('subscribed', 'Subscribed')}</span>
+                <span className="hidden group-hover:inline">{t('unsubscribe', 'Unsubscribe')}</span>
               </>
             ) : (
               "Subscribe"

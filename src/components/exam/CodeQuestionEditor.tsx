@@ -7,7 +7,7 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible"
 import { Input } from "@/components/ui/input"
-import { useTranslation } from 'react-i18next'
+import { useTranslation, Trans } from 'react-i18next'
 
 type CodeQuestionEditorProps = {
   mainFile: File | null
@@ -30,21 +30,20 @@ export function CodeQuestionEditor({
   onReferenceFileChange,
   onDescriptionFileChange,
 }: CodeQuestionEditorProps) {
+  const { t } = useTranslation()
   return (
     <div className="flex flex-col gap-3">
       <Alert>
         <Info />
-        <AlertTitle>Information</AlertTitle>
+        <AlertTitle>{t('information', 'Information')}</AlertTitle>
         <AlertDescription className="space-y-2">
           <p>
-            This feature evaluates function output only. Please include a{" "}
-            <code>description.txt</code> file containing the exercise statement and
+            {t('thisFeatureEvaluatesFunctionOutputOnlyPleaseIncludeA', 'This feature evaluates function output only. Please include a')}{" "}<Trans i18nKey="codedescriptiontxtcodeFileContainingTheExerciseStatementAndExamplesAndProvideACodemainccodeExampleThatCompilesWithYourReferenceFunction"><code>description.txt</code> file containing the exercise statement and
             examples, and provide a <code>main.c</code> example that compiles with
-            your reference function.
-          </p>
+            your reference function.</Trans></p>
           <Collapsible>
             <CollapsibleTrigger className="inline-flex items-center gap-1 font-medium text-foreground underline-offset-3 hover:underline">
-              Allowed functions
+              {t('allowedFunctions', 'Allowed functions')}
               <ChevronDown className="size-4" />
             </CollapsibleTrigger>
             <CollapsibleContent className="mt-2">
@@ -55,25 +54,23 @@ export function CodeQuestionEditor({
                   </li>
                 ))}
               </ul>
-              <p className="mt-2 text-sm">
-                Only <code>write()</code> is allowed for output. Other standard library
-                functions and system calls are not permitted.
-              </p>
+              <p className="mt-2 text-sm"><Trans i18nKey="onlyCodewritecodeIsAllowedForOutputOtherStandardLibraryFunctionsAndSystemCallsAreNotPermitted">Only <code>write()</code> is allowed for output. Other standard library
+                functions and system calls are not permitted.</Trans></p>
             </CollapsibleContent>
           </Collapsible>
         </AlertDescription>
       </Alert>
 
-      <label htmlFor="c-main-file">Expected main.c</label>
+      <label htmlFor="c-main-file">{t('expectedMainc', 'Expected main.c')}</label>
       <Input
         id="c-main-file"
         type="file"
         accept=".c"
         onChange={(event) => onMainFileChange(event.target.files?.[0] ?? null)}
-        aria-label="Upload C main"
+        aria-label={t('uploadCMain', 'Upload C main')}
       />
 
-      <label htmlFor="c-reference-file">Expected function.c</label>
+      <label htmlFor="c-reference-file">{t('expectedFunctionc', 'Expected function.c')}</label>
       <Input
         id="c-reference-file"
         type="file"
@@ -81,20 +78,20 @@ export function CodeQuestionEditor({
         onChange={(event) =>
           onReferenceFileChange(event.target.files?.[0] ?? null)
         }
-        aria-label="Upload C reference function"
+        aria-label={t('uploadCReferenceFunction', 'Upload C reference function')}
       />
 
-      <label htmlFor="c-description-file">Subject description.txt</label>
+      <label htmlFor="c-description-file">{t('subjectDescriptiontxt', 'Subject description.txt')}</label>
       <Input
         id="c-description-file"
         type="file"
         accept=".txt,text/plain"
         onChange={(event) => onDescriptionFileChange(event.target.files?.[0] ?? null)}
-        aria-label="Upload description file"
+        aria-label={t('uploadDescriptionFile', 'Upload description file')}
       />
 
       <Button type="submit" disabled={!mainFile || !referenceFile || !descriptionFile}>
-        Submit
+        {t('submit', 'Submit')}
       </Button>
     </div>
   )

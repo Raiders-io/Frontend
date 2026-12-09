@@ -54,7 +54,7 @@ export const FileConflictDialog = ({
       onComplete()
     } catch (error) {
       console.error("Update error:", error)
-      setUpdateError("Failed to update some files. Please try again.")
+      setUpdateError(i18next.t('updateSomeFilesFailed', 'Failed to update some files. Please try again.'))
     } finally {
       setIsUpdating(false)
     }
@@ -102,7 +102,7 @@ export const FileConflictDialog = ({
             disabled={isUpdating}
             aria-label={i18next.t('replaceFiles', 'Replace Files')}
           >
-            {isUpdating ? "Replacing..." : "Replace"}
+            {isUpdating ? i18next.t('replacingEllipsis', 'Replacing...') : i18next.t('replace', 'Replace')}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

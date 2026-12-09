@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import {
   useEffect,
   useMemo,
@@ -94,7 +95,7 @@ export default function FileListWidget({
     setLoading(true)
     setError(null)
 
-    const toastId = toast.info("Loading files...")
+    const toastId = toast.info(t('loadingFiles', 'Loading files...'))
     withTimeout(objectService.index(page, limit), 10000)
       .then((res) => {
         setFiles(res.objects.data)
@@ -113,7 +114,7 @@ export default function FileListWidget({
       .then(() => toast.success(t('filesLoadedSuccessfully', 'Files loaded successfully.'), { id: toastId }))
       .catch((e) => {
         console.error("File list error:", e)
-        setError("Impossible to load the file list.")
+        setError(t('impossibleToLoadTheFileList', 'Impossible to load the file list.'))
         toast.error(t('impossibleToLoadTheFileList', 'Impossible to load the file list.'), { id: toastId })
         setFiles([])
         setMeta(null)
@@ -175,7 +176,7 @@ export default function FileListWidget({
     const filesToUpload = selectedFiles ? Array.from(selectedFiles) : []
 
     if (filesToUpload.length === 0) {
-      setUploadError("Add at least one file.")
+      setUploadError(t('addAtLeastOneFile', 'Add at least one file.'))
       return
     }
 
@@ -184,11 +185,11 @@ export default function FileListWidget({
     )
     if (unsupportedFiles.length > 0) {
       setUploadError(
-        `Unsupported file type(s): ${unsupportedFiles
+        t('unsupportedFileTypesValSupportedFormatsVal2', 'Unsupported file type(s): {{val}}. Supported formats: {{val2}}.', { val: unsupportedFiles
           .map((file) => file.name)
-          .join(", ")}. Supported formats: ${SUPPORTED_FILE_EXTENSIONS.join(
+          .join(", "), val2: SUPPORTED_FILE_EXTENSIONS.join(
           ", ",
-        )}.`,
+        ) }),
       )
       return
     }
@@ -223,7 +224,7 @@ export default function FileListWidget({
         (item): item is ObjectSuccess => !("error" in item),
       ).length
       if (successfulUploads > 0) {
-        setUploadSuccess(`${successfulUploads} file(s) uploaded successfully.`)
+        setUploadSuccess(t('filesUploadedSuccessfully', { count: successfulUploads, defaultValue_one: '{{count}} file uploaded successfully.', defaultValue_other: '{{count}} files uploaded successfully.' }))
       }
       await refreshFiles()
     } catch (requestError) {
@@ -250,7 +251,7 @@ export default function FileListWidget({
         }
       }
 
-      setUploadError("The upload failed.")
+      setUploadError(t('uploadFailed', 'The upload failed.'))
     } finally {
       setUploading(false)
     }
@@ -467,7 +468,7 @@ export default function FileListWidget({
                 disabled={uploading}
                 aria-label={t('uploadFiles', 'Upload Files')}
               >
-                {uploading ? "Upload..." : "Upload"}
+                {uploading ? t('uploadingEllipsis', 'Upload...') : t('upload', 'Upload')}
               </Button>
             </div>
           </CardHeader>

@@ -27,7 +27,7 @@ export function QuotaTable({ mode = "full" }) {
     setLoading(true)
     setError(false)
 
-    const toastId = toast.info("Loading quota...")
+    const toastId = toast.info(t('loadingQuota', 'Loading quota...'))
     withTimeout(objectService.quotaRetrieve(), 10000)
       .then(setQuota)
       .then(() => toast.success(t('quotaLoadedSuccessfully', 'Quota loaded successfully.'), { id: toastId }))
@@ -45,7 +45,7 @@ export function QuotaTable({ mode = "full" }) {
   }, [])
 
   const containerClassName =
-    mode === "compact" ? "w-full p-4" : t('style-padding-files', 'mx-auto w-full max-w-6xl p-6')
+    mode === "compact" ? "w-full p-4" : "mx-auto w-full max-w-6xl p-6"
 
   const quotaStorageLimits = () => {
     const storageUsed = quota?.storageBytes || 0
@@ -80,8 +80,8 @@ export function QuotaTable({ mode = "full" }) {
                   {formatFileSize(quota?.storageBytesLimit)}
                 </TableCell>
                 <TableCell>{storageRatio()}%</TableCell>
-                <TableCell>{quota?.objectCount} files</TableCell>
-                <TableCell>{quota?.objectCountLimit} files</TableCell>
+                <TableCell>{t('quotaObjectCount', { count: quota?.objectCount ?? 0, defaultValue_one: '{{count}} file', defaultValue_other: '{{count}} files' })}</TableCell>
+                <TableCell>{t('quotaObjectCountLimit', { count: quota?.objectCountLimit ?? 0, defaultValue_one: '{{count}} file', defaultValue_other: '{{count}} files' })}</TableCell>
               </TableRow>
             </TableBody>
           </Table>

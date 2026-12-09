@@ -1,16 +1,16 @@
 import { ArrowUpRight } from "lucide-react"
-import { useTranslation } from 'react-i18next'
 import { GithubLogo } from "@/components/GithubLogo"
+import { useTranslation } from 'react-i18next'
 
 export default function ContactPage() {
+  const { t } = useTranslation()
   return (
     <div className="mx-auto max-w-2xl px-6 py-16">
       <h1 className="text-3xl font-semibold tracking-tight text-foreground">
-        Envie de nous contacter ?
+        {t('envieDeNousContacter', 'Envie de nous contacter ?')}
       </h1>
       <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-        Raiders.io est un projet open-source. Le code et les échanges se font
-        sur notre GitHub.
+        {t('raidersioEstUnProjetOpensourceLeCodeEtLesChangesSeFontSurNotreGithub', 'Raiders.io est un projet open-source. Le code et les échanges se font\n        sur notre GitHub.')}
       </p>
 
       <div className="mt-10 space-y-3">
@@ -25,7 +25,7 @@ export default function ContactPage() {
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-medium text-foreground">
-              Raiders.io sur GitHub
+              {t('raidersioSurGithub', 'Raiders.io sur GitHub')}
             </span>
             <span className="block truncate font-mono text-xs text-muted-foreground">
               github.com/Raiders-io
@@ -45,7 +45,7 @@ export default function ContactPage() {
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-medium text-foreground">
-              Tuto création d'une issue
+              {t('tutoCrationDuneIssue', 'Tuto création d\'une issue')}
             </span>
             <span className="block truncate font-mono text-xs text-muted-foreground">
               docs.github.com

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import type { Conversation } from '@/utils/types/chat'
 import type { PublicProfile } from '@/utils/types/user'
 import { changePageUser } from '@/utils/router/changePage'
@@ -14,6 +15,7 @@ interface ConversationListProps {
 }
 
 export function ConversationList({ conversations, activeId, onSelect, getLabel, getUser, hasError }: ConversationListProps) {
+  const { t } = useTranslation()
 	return (
 		<aside className="flex w-72 shrink-0 flex-col border-r">
 			<div className="flex h-14 shrink-0 items-center justify-between border-b px-5">
@@ -26,11 +28,11 @@ export function ConversationList({ conversations, activeId, onSelect, getLabel, 
 			<div className="flex-1 overflow-y-auto p-2">
 				{hasError ? (
 					<p className="px-3 py-8 text-center text-sm text-destructive">
-						Impossible to load the conversations
+						{t('impossibleToLoadTheConversations', 'Impossible to load the conversations')}
 					</p>
 				) : conversations.length === 0 ? (
 					<p className="px-3 py-8 text-center text-sm text-muted-foreground">
-						No conversations
+						{t('noConversations', 'No conversations')}
 					</p>
 				) : (
 					<ul className="space-y-px">
@@ -55,7 +57,7 @@ export function ConversationList({ conversations, activeId, onSelect, getLabel, 
 									>
 										{user ? (
 											<UserAvatarButton
-												label={`View ${user.username}'s profile`}
+												label={t('viewUsernamesProfile', 'View {{username}}\'s profile', { username: user.username })}
 												onClick={(e) => {
 													e.stopPropagation()
 													changePageUser(user.id)

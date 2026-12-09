@@ -38,14 +38,13 @@ const CSS = `
 }
 `
 
-const NOTES = [
-    { icon: BookOpen, label: 'Read', text: 'Follow community lessons', r: -2, x: 0 },
-    { icon: PenLine, label: 'Publish', text: 'Share your own lessons', r: 2, x: 1 },
-    { icon: ListChecks, label: 'Test', text: 'Check what you learned', r: -1.5, x: -0.75 },
-]
-
 export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProps) {
     const { t } = useTranslation()
+    const NOTES = [
+        { icon: BookOpen, label: t('noteRead', 'Read'), text: t('noteReadText', 'Follow community lessons'), r: -2, x: 0 },
+        { icon: PenLine, label: t('notePublish', 'Publish'), text: t('notePublishText', 'Share your own lessons'), r: 2, x: 1 },
+        { icon: ListChecks, label: t('noteTest', 'Test'), text: t('noteTestText', 'Check what you learned'), r: -1.5, x: -0.75 },
+    ]
     return (
         <div className="grid w-full flex-1 min-h-[calc(100svh-8rem)] bg-background text-foreground lg:grid-cols-2">
             <style>{CSS}</style>
@@ -64,7 +63,7 @@ export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProp
                 <div className="my-auto">
                     <h2 className="rh-display text-[clamp(3.5rem,6.5vw,7rem)] leading-[0.95] tracking-[-0.02em]">
                         <span className="rh-line" style={{ '--i': 0 } as CSSProperties}>
-                            <span>Learn.</span>
+                            <span>{t('apprends', 'Learn.')}</span>
                         </span>
                         <span
                             className="rh-line text-muted-foreground"
@@ -111,7 +110,7 @@ export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProp
                 <div className="w-full max-w-sm">
                     {/* Brand line, only when the left half is hidden */}
                     <p className="rh-display mb-6 text-2xl leading-none lg:hidden">
-                        Learn.{' '}
+                        {t('apprends', 'Learn.')}{' '}
                         <span className="text-muted-foreground">{t('thenShare', 'Then share.')}</span>
                     </p>
 

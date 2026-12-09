@@ -13,49 +13,51 @@ import {
   changePagePrivacy,
 } from "@/utils/router/changePage"
 import { GithubLogo } from "@/components/GithubLogo"
-import { useTranslation } from 'react-i18next'
 import { Button } from "@/components/ui/button"
 import { ThemeMenu } from "@/components/ThemeMenu"
-
-const NAV_COLUMNS: {
-  heading: string
-  links: { label: string; onClick: () => void }[]
-}[] = [
-  {
-    heading: "Plateform",
-    links: [
-      { label: "Home", onClick: changePageHome },
-      { label: "Lessons", onClick: changePageLessons },
-      { label: "Exams", onClick: changePageMyExams },
-      { label: "Files", onClick: changePageFileList },
-    ],
-  },
-  {
-    heading: "Account",
-    links: [
-      { label: "Profile", onClick: changePageProfile },
-      { label: "Messages", onClick: changePageChat },
-    ],
-  },
-  {
-    heading: "About",
-    links: [
-      { label: "Settings", onClick: changePageEditProfile },
-      { label: "About", onClick: changePageAbout },
-      { label: "Contact", onClick: changePageContact },
-    ],
-  },
-  {
-    heading: "Legal",
-    links: [
-      { label: "Cookies Policy", onClick: changePageCookies },
-      { label: "Terms Of Service", onClick: changePageTerms },
-      { label: "Privacy Policy", onClick: changePagePrivacy },
-    ],
-  },
-]
+import i18next from 'i18next'
+import { useTranslation } from 'react-i18next'
 
 export const FooterComponent = () => {
+  const { t } = useTranslation()
+  const NAV_COLUMNS: {
+    heading: string
+    links: { label: string; onClick: () => void }[]
+  }[] = [
+    {
+      heading: t('footerPlatform', 'Platform'),
+      links: [
+        { label: t('footerHome', 'Home'), onClick: changePageHome },
+        { label: t('footerLessons', 'Lessons'), onClick: changePageLessons },
+        { label: t('exams', 'Exams'), onClick: changePageMyExams },
+        { label: t('files', 'Files'), onClick: changePageFileList },
+      ],
+    },
+    {
+      heading: t('account', 'Account'),
+      links: [
+        { label: t('footerProfile', 'Profile'), onClick: changePageProfile },
+        { label: t('footerMessages', 'Messages'), onClick: changePageChat },
+      ],
+    },
+    {
+      heading: t('about', 'About'),
+      links: [
+        { label: t('settings', 'Settings'), onClick: changePageEditProfile },
+        { label: t('about', 'About'), onClick: changePageAbout },
+        { label: t('footerContact', 'Contact'), onClick: changePageContact },
+      ],
+    },
+    {
+      heading: t('footerLegal', 'Legal'),
+      links: [
+        { label: t('footerCookiesPolicy', 'Cookies Policy'), onClick: changePageCookies },
+        { label: t('footerTermsOfService', 'Terms Of Service'), onClick: changePageTerms },
+        { label: t('privacyPolicy', 'Privacy Policy'), onClick: changePagePrivacy },
+      ],
+    },
+  ]
+
   return (
     <footer className="w-full border-t bg-background">
       <div className="mx-auto max-w-6xl px-6 py-12">
@@ -65,7 +67,7 @@ export const FooterComponent = () => {
               onClick={changePageHome}
               className="flex items-center gap-2.5"
               variant="link"
-              aria-label="Go to Home Page"
+              aria-label={i18next.t('goToHomePage', 'Go to Home Page')}
             >
               <img
                 src="/favicon.png"
@@ -77,7 +79,7 @@ export const FooterComponent = () => {
               </span>
             </Button>
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
-              Learn, publish your courses, and test your knowledge.
+              {i18next.t('learnPublishYourCoursesAndTestYourKnowledge', 'Learn, publish your courses, and test your knowledge.')}
             </p>
           </div>
           {NAV_COLUMNS.map((column) => (
@@ -104,7 +106,7 @@ export const FooterComponent = () => {
         </div>
         <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t pt-6 sm:flex-row">
           <p className="text-xs text-muted-foreground">
-            © {new Date().getFullYear()} Raiders.io - Project Transcendence
+            © {new Date().getFullYear()} {i18next.t('raidersioProjectTranscendence', 'Raiders.io - Project Transcendence')}
           </p>
           <div className="flex items-center gap-4">
             <ThemeMenu />
@@ -112,12 +114,12 @@ export const FooterComponent = () => {
               onClick={() =>
                 window.open("https://github.com/Raiders-io", "_blank")
               }
-              aria-label="View Project on GitHub"
+              aria-label={i18next.t('viewProjectOnGithub', 'View Project on GitHub')}
               className="flex items-center gap-2 text-xs text-muted-foreground transition-colors hover:text-foreground"
               variant="link"
             >
               <GithubLogo />
-              GitHub
+              {i18next.t('github', 'GitHub')}
             </Button>
           </div>
         </div>

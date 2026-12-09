@@ -7,6 +7,7 @@ import { useDebouncedValue } from "@/utils/hooks/useDebouncedValue"
 import { getSearchItemKey, renderSearchItem } from "@/utils/utils/searchItem"
 import { PATHS } from "@/utils/router/paths"
 import { useSearchBar } from "@/components/homemade/searchbar_addons/searchbar_context"
+import i18next from 'i18next'
 
 const PREVIEW_DELAY = 300
 const MIN_QUERY_LENGTH = 1
@@ -46,7 +47,7 @@ export const SearchBarPreview = ({ isFocus }: SearchBarPreviewProps) => {
         {loading ? (
           <LoaderCircle className="size-4 animate-spin" />
         ) : (
-          `${total} ${total === 1 ? "Search Result" : "Search Results"}`
+          i18next.t('totalVal', '{{total}} {{val}}', { total, val: total === 1 ? "Search Result" : "Search Results" })
         )}
       </p>
       <div className="flex max-h-[60vh] flex-col gap-2 overflow-y-auto">
@@ -56,11 +57,11 @@ export const SearchBarPreview = ({ isFocus }: SearchBarPreviewProps) => {
           ))
         ) : error ? (
           <p className="px-2 py-1 text-sm text-muted-foreground">
-            Could not load results
+            {i18next.t('couldNotLoadResults', 'Could not load results')}
           </p>
         ) : items.length === 0 ? (
           <p className="px-2 py-1 text-sm text-muted-foreground">
-            No results found
+            {i18next.t('noResultsFound', 'No results found')}
           </p>
         ) : (
           items.map((item) => (

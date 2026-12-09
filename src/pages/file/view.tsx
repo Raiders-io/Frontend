@@ -14,6 +14,7 @@ import {
 } from "@/utils/utils/object"
 import { getFileExtension } from "@/utils/utils/fileTypes"
 import { MarkdownContent } from "@/components/MarkdownContent"
+import { useTranslation } from 'react-i18next'
 
 type PreviewState =
   | { status: "loading" }
@@ -29,6 +30,7 @@ type PreviewState =
 const TEXT_MIME_PREFIXES = ["text/", "application/json", "application/x-tex"]
 
 export default function FileViewPage() {
+  const { t } = useTranslation()
   const { name } = useParams<{ name: string }>()
   const navigate = useNavigate()
   const [preview, setPreview] = useState<PreviewState>({ status: "loading" })
@@ -52,7 +54,7 @@ export default function FileViewPage() {
 
         if (cancelled) return
         if (file.status === "rejected") {
-          setPreview({ status: "error", message: "Impossible to load the file." })
+          setPreview({ status: "error", message: t('impossibleToLoadTheFile', 'Impossible to load the file.') })
           return
         }
 
@@ -81,7 +83,7 @@ export default function FileViewPage() {
       } catch (error) {
         if (!cancelled) {
           console.error("File preview error:", error)
-          setPreview({ status: "error", message: "Impossible to load the file." })
+          setPreview({ status: "error", message: t('impossibleToLoadTheFile', 'Impossible to load the file.') })
         }
       }
     }
@@ -142,7 +144,7 @@ export default function FileViewPage() {
             variant="ghost"
             size="icon"
             onClick={() => navigate(-1)}
-            aria-label="Go back to search"
+            aria-label={t('goBackToSearch', 'Go back to search')}
           >
             <ArrowLeft className="size-4" />
           </Button>
@@ -150,7 +152,7 @@ export default function FileViewPage() {
       }
     >
       {preview.status === "loading" && (
-        <p className="text-sm text-muted-foreground">Loading file...</p>
+        <p className="text-sm text-muted-foreground">{t('loadingFile', 'Loading file...')}</p>
       )}
 
       {preview.status === "error" && (
@@ -192,14 +194,14 @@ export default function FileViewPage() {
             preview.textContent === null && (
               <div className="flex flex-col items-center gap-3 py-10">
                 <p className="text-sm text-muted-foreground">
-                  No preview available for this file type.
+                  {t('noPreviewAvailableForThisFileType', 'No preview available for this file type.')}
                 </p>
               </div>
             )}
 
           <Button onClick={handleDownload} disabled={downloading}>
             <Download className="size-4" />
-            Download
+            {t('download', 'Download')}
           </Button>
         </Card>
       )}

@@ -61,11 +61,10 @@ export default function GdprPage() {
       </section>
       <section className="space-y-3">
         <h2 className="text-xl font-semibold tracking-tight">
-          Exercising Your Rights
+          {t('exercisingYourRights', 'Exercising Your Rights')}
         </h2>
         <p className="text-sm leading-7 text-muted-foreground">
-          You may contact the data controller to exercise your rights under
-          applicable data protection laws.
+          {t('youMayContactTheDataControllerToExerciseYourRightsUnderApplicableDataProtectionLaws', 'You may contact the data controller to exercise your rights under\n          applicable data protection laws.')}
         </p>
       </section>
     </main>

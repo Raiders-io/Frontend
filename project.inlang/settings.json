@@ -3,10 +3,12 @@
   "baseLocale": "en",
   "locales": [
     "en",
-    "fr"
+    "fr",
+    "de",
+    "es"
   ],
   "modules": [
-    "https://cdn.jsdelivr.net/npm/@inlang/plugin-i18next@6.2.1/dist/index.js"
+    "https://cdn.jsdelivr.net/npm/@inlang/plugin-i18next@latest/dist/index.js"
   ],
   "plugin.inlang.i18next": {
     "pathPattern": {

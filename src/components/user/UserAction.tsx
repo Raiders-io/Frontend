@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button"
 import { changePageLogin } from "@/utils/router/changePage"
 import { useAuthStore } from "@/utils/stores/auth_store"
 import { FriendButton } from "./FriendButton"
+import i18next from 'i18next'
 
 export type ProfileMode = "owner" | "visitor" | "guest"
 
@@ -12,7 +13,7 @@ export function useProfileMode(targetId: string): ProfileMode {
   return meId === targetId ? "owner" : "visitor"
 }
 
-export function LoginButton({ label = "Log in" }: { label?: string }) {
+export function LoginButton({ label = i18next.t('logIn', 'Log in') }: { label?: string }) {
   return (
     <Button size="sm" onClick={() => changePageLogin()}>
       {label}

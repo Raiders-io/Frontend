@@ -9,6 +9,7 @@ import { Skeleton } from "../ui/skeleton"
 import { Badge } from "../ui/badge"
 import { Button } from "../ui/button"
 import { changePageLessonView } from "@/utils/router/changePage"
+import { useTranslation } from 'react-i18next'
 
 type LessonData = NonNullable<ReturnType<typeof useLesson>["data"]>
 
@@ -28,13 +29,14 @@ function LessonCardById({
 }
 
 function OngoingActions({ lesson, startedAt }: { lesson: LessonData; startedAt: string }) {
+  const { t } = useTranslation()
   return (
     <div className="flex w-full items-center justify-between gap-2">
       <Badge variant="secondary" className="gap-1 font-normal">
         <CalendarClock className="size-3" />
-        Started {formatDate(startedAt)}
+        {t('started', 'Started')} {formatDate(startedAt)}
       </Badge>
-      <Button size="sm" onClick={() => changePageLessonView(lesson.author.username, lesson.slug)} >Continue</Button>
+      <Button size="sm" onClick={() => changePageLessonView(lesson.author.username, lesson.slug)} >{t('continue', 'Continue')}</Button>
     </div>
   )
 }
@@ -48,33 +50,33 @@ function CompletedActions({
   completedAt: string
   score?: number | null
 }) {
+  const { t } = useTranslation()
   return (
     <div className="flex w-full items-center justify-between gap-2">
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant="secondary" className="gap-1 font-normal">
           <CalendarCheck className="size-3" />
-          Finished {formatDate(completedAt)}
+          {t('finished', 'Finished')} {formatDate(completedAt)}
         </Badge>
         {score != null && (
           <Badge className="gap-1">
-            <Trophy className="size-3" />
-            {score}%
-          </Badge>
+            <Trophy className="size-3" />{t('score', '{{score}}%', { score })}</Badge>
         )}
       </div>
-      <Button size="sm" variant="outline" onClick={() => changePageLessonView(lesson.author.username, lesson.slug)} >See</Button>
+      <Button size="sm" variant="outline" onClick={() => changePageLessonView(lesson.author.username, lesson.slug)} >{t('see', 'See')}</Button>
     </div>
   )
 }
 
 export function MyLearning() {
+  const { t } = useTranslation()
   const ongoing = useOngoingLessons()
   const completed = useCompletedLessons()
 
   return (
     <div className="space-y-10">
       <CarouselSection
-        title="Ongoing lessons"
+        title={t('ongoingLessons', 'Ongoing lessons')}
         query={ongoing}
         getKey={(l) => l.id}
         emptyText="No ongoing lessons at the moment."
@@ -89,7 +91,7 @@ export function MyLearning() {
         )}
       />
       <CarouselSection
-        title="Completed lessons"
+        title={t('completedLessons', 'Completed lessons')}
         query={completed}
         getKey={(l) => l.id}
         emptyText="No completed lessons at the moment."

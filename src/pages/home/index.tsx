@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import type { CSSProperties } from "react"
 import { Link } from "react-router-dom"
 import {
@@ -65,40 +66,6 @@ const CSS = `
 /* ------------------------------------------------------------------ */
 /*  Content                                                            */
 /* ------------------------------------------------------------------ */
-
-const STEPS = [
-  {
-    icon: BookOpen,
-    title: "Read",
-    description:
-      "Browse lessons written by the community. Filter by tag, sort by date or title.",
-    to: `${PATHS.search}?resource=lesson`,
-    cta: "Explore lessons",
-  },
-  {
-    icon: PenLine,
-    title: "Publish",
-    description:
-      "Write your own lessons, attach files, keep them public or private.",
-    to: PATHS.lessonCreate,
-    cta: "Create a lesson",
-  },
-  {
-    icon: ListChecks,
-    title: "Test",
-    description:
-      "Multiple choice, written answers, even C functions. Get your score instantly.",
-    to: `${PATHS.search}?resource=exam`,
-    cta: "Browse exams",
-  },
-]
-
-const ALSO = [
-  { icon: Users, title: "Community", text: "Add friends, follow what they publish" },
-  { icon: MessageCircle, title: "Messaging", text: "Real-time chat between friends" },
-  { icon: FileText, title: "Files", text: "Store and share pdf, md, txt, tex" },
-  { icon: Flame, title: "Streaks", text: "Track your pace, keep your streak" },
-]
 
 /* Stable reference: keeps `useSearch` from refetching on every render. */
 const LATEST_LESSONS_PARAMS: LessonSearchParams = {
@@ -204,6 +171,37 @@ function LessonStack({
 
 export default function HomePage() {
   const { t } = useTranslation()
+
+  const STEPS = [
+    {
+      icon: BookOpen,
+      title: t('noteRead', 'Read'),
+      description: t('stepReadDescription', 'Browse lessons written by the community. Filter by tag, sort by date or title.'),
+      to: `${PATHS.search}?resource=lesson`,
+      cta: t('exploreLessons', 'Explore lessons'),
+    },
+    {
+      icon: PenLine,
+      title: t('notePublish', 'Publish'),
+      description: t('stepPublishDescription', 'Write your own lessons, attach files, keep them public or private.'),
+      to: PATHS.lessonCreate,
+      cta: t('createALesson', 'Create a lesson'),
+    },
+    {
+      icon: ListChecks,
+      title: t('noteTest', 'Test'),
+      description: t('stepTestDescription', 'Multiple choice, written answers, even C functions. Get your score instantly.'),
+      to: `${PATHS.search}?resource=exam`,
+      cta: t('browseExams', 'Browse exams'),
+    },
+  ]
+
+  const ALSO = [
+    { icon: Users, title: t('alsoCommunityTitle', 'Community'), text: t('alsoCommunityText', 'Add friends, follow what they publish') },
+    { icon: MessageCircle, title: t('alsoMessagingTitle', 'Messaging'), text: t('alsoMessagingText', 'Real-time chat between friends') },
+    { icon: FileText, title: t('files', 'Files'), text: t('alsoFilesText', 'Store and share pdf, md, txt, tex') },
+    { icon: Flame, title: t('alsoStreaksTitle', 'Streaks'), text: t('alsoStreaksText', 'Track your pace, keep your streak') },
+  ]
   const isAuthenticated = useAuthStore((s) => !!s.user)
 
   // Same hook + service the search page already relies on
@@ -238,7 +236,7 @@ export default function HomePage() {
 
             <h1 className="rh-display text-[clamp(3.4rem,8.5vw,7.5rem)] leading-[0.95] tracking-[-0.02em]">
               <span className="rh-line" style={delay(0)}>
-                <span>Learn.</span>
+                <span>{t('apprends', 'Learn.')}</span>
               </span>
               <span className="rh-line text-muted-foreground" style={delay(1)}>
                 <span>{t('thenShare', 'Then share.')}</span>

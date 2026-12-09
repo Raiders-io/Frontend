@@ -70,7 +70,7 @@ function ChooseUsernameForm({ me }: { me: PrivateProfile }) {
       done()
     } catch (e) {
       setError("root", {
-        message: getErrorMessage(e, "Failed to update username"),
+        message: getErrorMessage(e, t('failedToUpdateUsername', 'Failed to update username')),
       })
     }
   }
@@ -105,9 +105,9 @@ function ChooseUsernameForm({ me }: { me: PrivateProfile }) {
             >
               {isSubmitting && <Loader2 />}
               {isSubmitting
-                ? "Saving..."
+                ? t('saving', 'Saving...')
                 : unchanged
-                  ? "Continue"
+                  ? t('continue', 'Continue')
                   : t('saveAndContinue', 'Save and continue')}
             </Button>
             {!unchanged && (

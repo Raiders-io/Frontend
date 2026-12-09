@@ -7,6 +7,7 @@ import { toQuestion } from "@/utils/lib/exam_api/utils"
 import type { ExamPaper as ExamPaperData } from "@/utils/lib/exam_api/types"
 import { LessonRelatedLink } from "@/components/exam/LessonRelatedLink"
 import { MarkdownContent } from "@/components/MarkdownContent"
+import { useTranslation } from 'react-i18next'
 
 type ExamPaperProps = {
   paper: ExamPaperData
@@ -38,13 +39,13 @@ export default function ExamPaper({
         <CardHeader className="bg-muted/30">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="space-y-1">
-              <p className="text-sm font-medium text-muted-foreground">Exam paper</p>
-              <CardTitle className="text-2xl">{paper.exam?.title ?? "Untitled exam"}</CardTitle>
+              <p className="text-sm font-medium text-muted-foreground">{t('examPaper', 'Exam paper')}</p>
+              <CardTitle className="text-2xl">{paper.exam?.title ?? t('untitledExam', 'Untitled exam')}</CardTitle>
               <CardDescription className="max-w-3xl text-sm leading-6">
                 {paper.exam?.description?.trim() ? (
   <MarkdownContent content={paper.exam.description} />
 ) : (
-  "No description provided."
+  t('noDescriptionProvided', 'No description provided.')
 )}
               </CardDescription>
               {paper.exam?.lessonRelatedId && (
@@ -53,7 +54,7 @@ export default function ExamPaper({
                 </div>
               )}
             </div>
-            <Badge variant="secondary">{paper.answers.length} questions</Badge>
+            <Badge variant="secondary">{t('lengthQuestions', '{{length}} questions', { length: paper.answers.length })}</Badge>
           </div>
         </CardHeader>
       </Card>
@@ -73,22 +74,22 @@ export default function ExamPaper({
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="space-y-1">
                     <p className="text-sm text-muted-foreground">
-                      Question {index + 1} · {question.points} point{question.points > 1 ? "s" : ""}
+                      {t('question', 'Question')} {index + 1}{t('pointsPoint', '· {{points}} point', { points: question.points })}{question.points > 1 ? "s" : ""}
                     </p>
                     <CardTitle className="text-lg leading-7">{question.title}</CardTitle>
                   </div>
                   <Badge variant="outline">
                     {question.type === "multiple_choice"
-                      ? "Multiple choice"
+                      ? t('multipleChoice', 'Multiple choice')
                       : question.type === "written_answer"
-                        ? "Written answer"
-                        : "C function"}
+                        ? t('writtenAnswer', 'Written answer')
+                        : t('cFunction', 'C function')}
                   </Badge>
                 </div>
               </CardHeader>
               <CardContent>
                 <fieldset className="flex flex-col gap-4">
-                  <legend className="sr-only">Answer for question {index + 1}</legend>
+                  <legend className="sr-only">{t('answerForQuestion', 'Answer for question')} {index + 1}</legend>
 
                   {question.type === "multiple_choice" && (
                     <div className="grid gap-2">
@@ -125,7 +126,7 @@ export default function ExamPaper({
                       type="text"
                       value={currentAnswer}
                       onChange={(event) => onAnswerChange(answer.id, event.target.value)}
-                      placeholder="Type your answer..."
+                      placeholder={t('typeYourAnswer', 'Type your answer...')}
                     />
                   )}
 
@@ -133,7 +134,7 @@ export default function ExamPaper({
                     <div className="space-y-3">
                       {question.description && (
                         <div className="space-y-1">
-                          <p className="text-sm font-medium">Subject / examples</p>
+                          <p className="text-sm font-medium">{t('subjectExamples', 'Subject / examples')}</p>
                           <pre className="max-h-56 overflow-auto whitespace-pre-wrap rounded-md border bg-muted/40 p-3 text-sm">
                             {question.description}
                           </pre>
@@ -157,7 +158,7 @@ export default function ExamPaper({
 
       <div className="flex justify-end">
         <Button type="submit" size="lg">
-          Submit answers
+          {t('submitAnswers', 'Submit answers')}
         </Button>
       </div>
     </form>

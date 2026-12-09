@@ -21,6 +21,8 @@ import type { Paginated } from "@/utils/types/common"
 import { SectionCard } from "./SectionCard"
 import { cn } from "@/utils/lib/shadcn"
 import { isNotFound } from "@/utils/utils/misc"
+import { useTranslation } from 'react-i18next'
+import i18next from 'i18next'
 
 const PRELOAD_SLIDES = 2
 
@@ -71,9 +73,10 @@ export function CarouselSection<T>({
   query,
   emptyText,
   getKey,
-  errorText = "Failed to load this section.",
+  errorText = i18next.t('failedToLoadThisSection', 'Failed to load this section.'),
   renderItem,
 }: Props<T>) {
+  const { t } = useTranslation()
   const [api, setApi] = useState<CarouselApi>()
   const [canScroll, setCanScroll] = useState(false)
   const {
@@ -137,7 +140,7 @@ export function CarouselSection<T>({
     body = (
       <Empty className="border" role="alert">
         <EmptyHeader>
-          <EmptyTitle>Loading failed</EmptyTitle>
+          <EmptyTitle>{t('loadingFailed', 'Loading failed')}</EmptyTitle>
           <EmptyDescription>{errorText}</EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
@@ -193,9 +196,9 @@ export function CarouselSection<T>({
             role="alert"
             className="flex items-center justify-center gap-2 pb-2 text-sm text-muted-foreground"
           >
-            <span>Couldn't load more.</span>
+            <span>{t('couldntLoadMore', 'Couldn\'t load more.')}</span>
             <Button variant="link" size="sm" onClick={() => void fetchNextPage()}>
-              Retry
+              {t('retry', 'Retry')}
             </Button>
           </div>
         )}

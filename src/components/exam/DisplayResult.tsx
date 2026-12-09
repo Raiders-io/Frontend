@@ -43,7 +43,7 @@ export function DisplayResult({
                     : "bg-red-100 text-red-900"
                 }`}
               >
-                {isQuestionCorrect ? t('okD', 'OK :D') : "KO :("}
+                {isQuestionCorrect ? t('okD', 'OK :D') : t('koSad', 'KO :(')}
               </p>
             </div>
           )

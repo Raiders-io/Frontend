@@ -46,7 +46,7 @@ export const getFileIcon = (
   fileName?: string,
   className = "h-4 w-4",
 ) => {
-  const label = `${mimeType ?? ""} ${fileName?.match(/\.[^.]+$/)?.[0] ?? ""}`.toLowerCase() ?? ""
+  const label = i18next.t('valVal2', '{{val}} {{val2}}', { val: mimeType ?? "", val2: fileName?.match(/\.[^.]+$/)?.[0] ?? "" }).toLowerCase() ?? ""
 
   if (label.includes("image"))
     return <FileImageIcon className={className} />

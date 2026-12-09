@@ -208,7 +208,7 @@ function LogOutItem() {
           className="cursor-pointer"
         >
           <LogOutIcon/>
-          Log out
+          {t('logOut', 'Log out')}
         </DropdownMenuItem>
       </AlertDialogTrigger>
       <AlertDialogContent size="sm">

@@ -31,7 +31,7 @@ function ApplyButton() {
     <ImageCropApply asChild>
       <Button type="button">
         {isApplying && <Loader2 className="animate-spin" />}
-        {isApplying ? "Applying..." : t('apply', 'Apply')}
+        {isApplying ? t('applyingEllipsis', 'Applying...') : t('apply', 'Apply')}
       </Button>
     </ImageCropApply>
   )

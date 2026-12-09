@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { CustomResizablePanelGroup } from "@/components/CustomResizablePanel"
 import LessonDisplay from "@/components/lesson/LessonDisplay"
 import FilePreviewPanel from "@/components/lesson/FilePreviewPanel"
@@ -34,6 +35,7 @@ const DEFAULT_OPEN_SIZE: Record<PanelId, number> = { file: 35, lesson: 40, exam:
 const round3 = (n: number) => Math.round(n * 1000) / 1000
 
 export default function LessonPage({ className }: LessonPageProps) {
+  const { t } = useTranslation()
   const { author, slug } = useParams<{ author: string; slug: string }>()
   const [lesson, setLesson] = useState<Lesson | null>(null)
   const [files, setFiles] = useState<FileItem[]>([])
@@ -106,7 +108,7 @@ export default function LessonPage({ className }: LessonPageProps) {
       URL.revokeObjectURL(url)
     } catch (error) {
       console.error("Download error:", error)
-      toast.error(`Impossible to download ${file.filename}.`)
+      toast.error(t('impossibleToDownloadFilename', 'Impossible to download {{filename}}.', { filename: file.filename }))
     }
   }
 
@@ -221,11 +223,11 @@ export default function LessonPage({ className }: LessonPageProps) {
           className="gap-1.5 text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft className="h-4 w-4" />
-          <span>Back</span>
+          <span>{t('back', 'Back')}</span>
         </Button>
         <div className="h-5 w-px bg-border" />
         <h1 className="min-w-0 truncate text-sm font-semibold text-foreground">
-          {loading ? "Loading…" : lesson?.title ?? "Untitled lesson"}
+          {loading ? t('loadingEllipsis', 'Loading…') : lesson?.title ?? t('untitledLesson', 'Untitled lesson')}
         </h1>
       </header>
 
@@ -245,8 +247,8 @@ export default function LessonPage({ className }: LessonPageProps) {
                       variant="ghost"
                       size="icon-sm"
                       onClick={() => handleFileDownload(previewFile)}
-                      aria-label={`Download ${previewFile.filename}`}
-                      title="Download"
+                      aria-label={t('downloadFilename', 'Download {{filename}}', { filename: previewFile.filename })}
+                      title={t('download', 'Download')}
                       className="text-muted-foreground hover:text-foreground"
                     >
                       <Download className="h-4 w-4" />
@@ -255,8 +257,8 @@ export default function LessonPage({ className }: LessonPageProps) {
                       variant="ghost"
                       size="icon-sm"
                       onClick={() => setPreviewFile(null)}
-                      aria-label="Close file"
-                      title="Close file"
+                      aria-label={t('closeFile', 'Close file')}
+                      title={t('closeFile', 'Close file')}
                       className="text-muted-foreground hover:text-foreground"
                     >
                       <X className="h-4 w-4" />
@@ -276,7 +278,7 @@ export default function LessonPage({ className }: LessonPageProps) {
 
           <SnapPanel
             id="lesson"
-            title="Lesson"
+            title={t('lesson', 'Lesson')}
             defaultSize={previewFile ? "40%" : "75%"}
             {...panelProps("lesson")}
             actions={
@@ -288,7 +290,7 @@ export default function LessonPage({ className }: LessonPageProps) {
                   className="gap-1.5"
                 >
                   <Edit className="h-4 w-4" />
-                  Edit
+                  {t('edit', 'Edit')}
                 </Button>
               ) : null
             }
@@ -303,7 +305,7 @@ export default function LessonPage({ className }: LessonPageProps) {
                 onFileDownload={handleFileDownload}
               />
             ) : (
-              <EmptyState message="No lesson available." />
+              <EmptyState message={t('noLessonAvailable', 'No lesson available.')} />
             )}
           </SnapPanel>
 
@@ -311,7 +313,7 @@ export default function LessonPage({ className }: LessonPageProps) {
 
           <SnapPanel
             id="exam"
-            title="Exam"
+            title={t('exam', 'Exam')}
             defaultSize="25%"
             {...panelProps("exam")}
           >
@@ -322,7 +324,7 @@ export default function LessonPage({ className }: LessonPageProps) {
                 <div className="rounded-xl border border-dashed border-border bg-muted/30 p-6">
                   <h2 className="text-lg font-semibold tracking-tight">{t('exam', 'Exam')}</h2>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    Load a lesson to see related exams.
+                    {t('loadALessonToSeeRelatedExams', 'Load a lesson to see related exams.')}
                   </p>
                 </div>
               )}

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import type { ComponentProps } from "react"
 import { useParams } from "react-router-dom"
 import axios from "axios"
@@ -232,7 +233,7 @@ function ProfileContent({
   }
 
   const errorMessage = error
-    ? getErrorMessage(error, "Failed to load profile")
+    ? getErrorMessage(error, t('failedToLoadProfile', 'Failed to load profile'))
     : null
 
   return (
@@ -253,7 +254,7 @@ function ProfileContent({
                 <UserActions
                   user={user}
                   mode={mode}
-                  guestLabel="Log in to add friend"
+                  guestLabel={t('logInToAddFriend', 'Log in to add friend')}
                   ownerActions={
                     <>
                       <Button
@@ -263,7 +264,7 @@ function ProfileContent({
                         onClick={() => changePageUser(user.username)}
                       >
                         <Eye className="size-3.5" />
-                        View public profile
+                        {t('viewPublicProfile', 'View public profile')}
                       </Button>
                       <EditProfileDialog me={user as PrivateProfile} />
                     </>
@@ -279,7 +280,7 @@ function ProfileContent({
                   <MyLearning />
                   <CreatedContent userId={user.id} />
                 </div>
-                <aside aria-label="Friends">
+                <aside aria-label={t('friends', 'Friends')}>
                   <FriendsPanel />
                 </aside>
               </div>

@@ -3,6 +3,7 @@ import { lessonService } from "@/services/lesson_service"
 import { changePageLessons, changePageLessonView } from "@/utils/router/changePage"
 import type { CreateLessonPayload } from "@/utils/schema/lessonSchema"
 import { toast } from "sonner"
+import { useTranslation } from 'react-i18next'
 // import FileListWidget from "@/components/FileListWidget"
 
 /**
@@ -10,15 +11,17 @@ import { toast } from "sonner"
  * layout + what happens on submit.
  */
 export default function LessonCreationPage() {
+  const { t } = useTranslation()
+
   const handleSubmit = async (values: CreateLessonPayload) => {
     console.log("Submitting Lesson:", values)
     const created = await lessonService.createLesson(values).catch((error) => {
       console.error("Error creating lesson:", error)
-      toast.error("Could not create the lesson. The title may already be used by one of your lessons.")
+      toast.error(t('couldNotCreateLesson', 'Could not create the lesson. The title may already be used by one of your lessons.'))
       return null
     })
     if (!created) return
-    toast.success("Lesson created successfully!")
+    toast.success(t('lessonCreatedSuccessfully', 'Lesson created successfully!'))
 
     // The create response only carries the id; the view route needs author + slug.
     try {

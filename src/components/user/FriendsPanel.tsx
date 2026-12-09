@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import type { ReactNode } from "react"
 import { Check, Clock, MessageCircle, Users, X } from "lucide-react"
 
@@ -54,6 +55,7 @@ function PersonItem({
   actionsBelow?: boolean
   children?: ReactNode
 }) {
+  const { t } = useTranslation()
   const displayName = getDisplayName(user)
   const title = displayName || user.username
 
@@ -98,9 +100,7 @@ function PersonItem({
             {title}
           </span>
           {displayName && (
-            <span className="truncate text-sm font-medium text-white/90 underline-offset-4 group-hover/name:underline">
-              @{user.username}
-            </span>
+            <span className="truncate text-sm font-medium text-white/90 underline-offset-4 group-hover/name:underline">{t('username', '@{{username}}', { username: user.username })}</span>
           )}
         </button>
       </ItemContent>
@@ -120,6 +120,7 @@ function PersonItem({
 }
 
 export function FriendsPanel() {
+  const { t } = useTranslation()
   const { data, error: loadError, refetch } = useFriendships()
   const messageFriend = useMessageFriend()
 
@@ -178,7 +179,7 @@ export function FriendsPanel() {
       )}
 
       {data.received.length > 0 && (
-        <SectionCard title="Received requests" count={data.received.length}>
+        <SectionCard title={t('receivedRequests', 'Received requests')} count={data.received.length}>
           <ItemGroup className="gap-2">
             {data.received.map((req) => (
               <PersonItem key={req.id} user={req.user} actionsBelow>
@@ -225,8 +226,8 @@ export function FriendsPanel() {
               <PersonItem key={friend.id} user={friend}>
                 <IconAction
                   icon={MessageCircle}
-                  label={`Message ${friend.username}`}
-                  tooltip={"Send message"}
+                  label={t('messageUsername', 'Message {{username}}', { username: friend.username })}
+                  tooltip={t('sendMessage', 'Send message')}
                   onClick={() => messageFriend(friend)}
                 />
 
@@ -242,7 +243,7 @@ export function FriendsPanel() {
       </SectionCard>
 
       {data.sent.length > 0 && (
-        <SectionCard title="Sent requests" count={data.sent.length}>
+        <SectionCard title={t('sentRequests', 'Sent requests')} count={data.sent.length}>
           <ItemGroup className="gap-2">
             {data.sent.map((req) => (
               <PersonItem key={req.id} user={req.friend} actionsBelow>

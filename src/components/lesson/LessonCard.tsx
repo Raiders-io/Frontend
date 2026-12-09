@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import type { ReactNode } from "react"
 import { useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
@@ -265,7 +266,7 @@ export default function LessonCard({
   const authorNode = author && (
     <div className="flex min-w-0 items-center gap-2">
       <UserAvatarButton
-        label={`View ${author.username}'s profile`}
+        label={t('viewUsernamesProfile', 'View {{username}}\'s profile', { username: author.username })}
         onClick={() => navigate(`/users/${author.username}/`)}
         className="relative z-20 h-8 w-8 shrink-0"
       >
@@ -304,7 +305,7 @@ export default function LessonCard({
     if (!last) return null
     return (
       <p className={lessonStyle.Dates[variant]}>
-        {updatedLabel ? "Updated" : "Created"} {last}
+        {updatedLabel ? t("updatedWord", "Updated") : t("createdWord", "Created")} {last}
       </p>
     )
   })()
@@ -317,7 +318,7 @@ export default function LessonCard({
         size="sm"
         className="relative z-20 h-auto w-fit gap-1 p-0 text-xs text-muted-foreground/70 hover:text-foreground"
       >
-        {open ? "Show less" : "Show more"}
+        {open ? t("showLess", "Show less") : t("showMore", "Show more")}
         <ChevronDown
           className={cn("size-3 transition-transform", open && "rotate-180")}
         />
@@ -419,7 +420,7 @@ export default function LessonCard({
       <Link
         to={PATHS.lessonView(author.username, slug)}
         className="absolute inset-0 z-10 rounded-[inherit] focus-visible:outline-none"
-        aria-label={`View lesson ${title}`}
+        aria-label={t('viewLessonTitle', 'View lesson {{title}}', { title })}
       />
       {headerCardVariant()}
       {footerCardVariant()}

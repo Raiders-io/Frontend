@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import type { FileObject } from "@/utils/types/object"
 import type { FileListTableColumn } from "@/components/file-list/file-list-table-head-row"
 import { TableCell, TableRow } from "@/components/ui/table"
@@ -79,7 +80,7 @@ export default function FileListTableBodyRow({
         <TableCell className="px-4 py-3 font-medium">
           <div className="flex items-center gap-2">
             <span className="truncate">{file.name}</span>
-            {isAttached && <Badge variant="secondary">Attached</Badge>}
+            {isAttached && <Badge variant="secondary">{t('attached', 'Attached')}</Badge>}
           </div>
         </TableCell>
       )}

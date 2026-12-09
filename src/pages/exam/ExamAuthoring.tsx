@@ -12,8 +12,10 @@ import { lessonService } from "@/services/lesson_service"
 import { examApi } from "@/utils/lib/exam_api/requests"
 import type { Question } from "@/utils/types/exam"
 import { toast } from "sonner"
+import { useTranslation } from 'react-i18next'
 
 export default function ExamAuthoring() {
+  const { t } = useTranslation()
   const [searchParams] = useSearchParams()
   const lessonRelatedId = searchParams.get("lesson_related_id")
   const [lessonTitle, setLessonTitle] = useState<string | null>(null)
@@ -51,7 +53,7 @@ export default function ExamAuthoring() {
   async function handleAddQuestion(question: Question): Promise<boolean> {
     const draftQuestion: Question = {
       ...question,
-      id: `draft-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+      id: t('draftvalval2', 'draft-{{val}}-{{val2}}', { val: Date.now(), val2: Math.random().toString(16).slice(2) }),
       pos: questions.length + 1,
     }
     setQuestions((previousQuestions) => [...previousQuestions, draftQuestion])
@@ -210,19 +212,19 @@ export default function ExamAuthoring() {
     <div className="min-h-screen w-full bg-background p-6 md:p-10">
       <main className="mx-auto flex w-full max-w-5xl flex-col gap-6">
         <div className="space-y-2">
-          <p className="text-sm font-medium text-muted-foreground">Exam authoring</p>
-          <h1 className="text-3xl font-bold tracking-tight">Create an exam</h1>
+          <p className="text-sm font-medium text-muted-foreground">{t('examAuthoring', 'Exam authoring')}</p>
+          <h1 className="text-3xl font-bold tracking-tight">{t('createAnExam', 'Create an exam')}</h1>
           <p className="text-muted-foreground">
-            Define the exam details, add questions, and organize them before publishing.
+            {t('defineTheExamDetailsAddQuestionsAndOrganizeThemBeforePublishing', 'Define the exam details, add questions, and organize them before publishing.')}
           </p>
         </div>
 
         {lessonRelatedId && (
           <Alert>
             <ListChecks />
-            <AlertTitle>Linked lesson</AlertTitle>
+            <AlertTitle>{t('linkedLesson', 'Linked lesson')}</AlertTitle>
             <AlertDescription>
-              {lessonTitle ?? `Lesson UUID: ${lessonRelatedId}`}
+              {lessonTitle ?? t('lessonUuidLessonrelatedid', 'Lesson UUID: {{lessonRelatedId}}', { lessonRelatedId })}
             </AlertDescription>
           </Alert>
         )}
@@ -250,18 +252,18 @@ export default function ExamAuthoring() {
           <CardHeader>
             <div className="flex items-center justify-between gap-3">
               <div>
-                <CardTitle>Questions</CardTitle>
+                <CardTitle>{t('questions', 'Questions')}</CardTitle>
                 <CardDescription>
-                  Drag questions to reorder them. Changes affect the final exam order.
+                  {t('dragQuestionsToReorderThemChangesAffectTheFinalExamOrder', 'Drag questions to reorder them. Changes affect the final exam order.')}
                 </CardDescription>
               </div>
-              <Badge variant="secondary">{questions.length} added</Badge>
+              <Badge variant="secondary">{t('lengthAdded', '{{length}} added', { length: questions.length })}</Badge>
             </div>
           </CardHeader>
           <CardContent className="space-y-3">
             {questions.length === 0 ? (
               <div className="rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
-                No questions added yet. Create one below to start building your exam.
+                {t('noQuestionsAddedYetCreateOneBelowToStartBuildingYourExam', 'No questions added yet. Create one below to start building your exam.')}
               </div>
             ) : (
               questions.map((question, index) => (
@@ -282,9 +284,7 @@ export default function ExamAuthoring() {
                   <div className="min-w-0 flex-1 space-y-3">
                     <div className="flex items-start justify-between gap-3">
                       <div className="space-y-1">
-                        <p className="text-sm text-muted-foreground">
-                          Question {question.pos} · {question.points} point
-                          {question.points > 1 ? "s" : ""}
+                        <p className="text-sm text-muted-foreground">{t('questionPosPointsPoint', 'Question {{pos}} · {{points}} point', { pos: question.pos, points: question.points })}{question.points > 1 ? "s" : ""}
                         </p>
                         <p className="font-medium">{question.title}</p>
                       </div>
@@ -305,9 +305,9 @@ export default function ExamAuthoring() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Add a question</CardTitle>
+            <CardTitle>{t('addAQuestion', 'Add a question')}</CardTitle>
             <CardDescription>
-              Create a multiple choice, written answer, or C function question.
+              {t('createAMultipleChoiceWrittenAnswerOrCFunctionQuestion', 'Create a multiple choice, written answer, or C function question.')}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -317,7 +317,7 @@ export default function ExamAuthoring() {
 
         {message && (
           <Alert>
-            <AlertTitle>Status</AlertTitle>
+            <AlertTitle>{t('status', 'Status')}</AlertTitle>
             <AlertDescription className="whitespace-pre-wrap">{message}</AlertDescription>
           </Alert>
         )}

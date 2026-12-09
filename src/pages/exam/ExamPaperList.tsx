@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useEffect, useState } from "react"
 import { examApi } from "@/utils/lib/exam_api/requests"
 import { changePageExamPaper } from "@/utils/router/changePage"
@@ -9,6 +10,7 @@ type ExamOption = {
 }
 
 export default function ExamPaperList() {
+  const { t } = useTranslation()
   const [exams, setExams] = useState<ExamOption[]>([])
   const [message, setMessage] = useState("")
 

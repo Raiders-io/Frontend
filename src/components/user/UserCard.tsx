@@ -10,6 +10,7 @@ import { ProfileStats } from "@/components/user/ProfileStats"
 import { Card, CardContent } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import type { PublicProfile } from "@/utils/types/user"
+import { useTranslation } from 'react-i18next'
 
 interface UserCardProps {
   user: PublicProfile
@@ -66,6 +67,7 @@ export default function UserCard({
   actions,
   className,
 }: UserCardProps) {
+  const { t } = useTranslation()
   const v = VARIANTS[variant]
   const isRow = variant === "preview"
   const displayName = getDisplayName(user)
@@ -75,7 +77,7 @@ export default function UserCard({
     <Card className={cn(INTERACTIVE, v.layout, v.card, className)}>
       <Link
         to={PATHS.user(user.username)}
-        aria-label={`View profile of ${title}`}
+        aria-label={t('viewProfileOfTitle', 'View profile of {{title}}', { title })}
         className="absolute inset-0 z-10 rounded-[inherit] focus-visible:outline-none"
       />
 
@@ -116,9 +118,7 @@ export default function UserCard({
                 TEXT_SHADOW,
                 v.handle,
               )}
-            >
-              @{user.username}
-            </span>
+            >{t('username', '@{{username}}', { username: user.username })}</span>
           )}
         </div>
 

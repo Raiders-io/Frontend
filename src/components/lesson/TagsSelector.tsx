@@ -16,6 +16,7 @@ import CheckBoxTab from "../homemade/checkbox_tab"
 import { cn } from "@/utils/lib/shadcn"
 import { mockTag } from "@/utils/mock"
 import { ArrowDownAZ, ArrowUpAZ } from "lucide-react"
+import { useTranslation } from 'react-i18next'
 
 
 interface TagsTableProps {
@@ -48,7 +49,7 @@ export default function TagsSelector({
       <Popover>
         <PopoverTrigger asChild>
           <Button variant="outline" className={className}>
-            <h1 className="font-bold">Select tag</h1>
+            <h1 className="font-bold">{t('selectTag', 'Select tag')}</h1>
           </Button>
         </PopoverTrigger>
         <PopoverContent>
@@ -62,7 +63,7 @@ export default function TagsSelector({
               <SearchBarAddons align="inline-end">
                 <Button
                   variant="ghost"
-                  aria-label={ascending ? "Sort Z to A" : "Sort A to Z"}
+                  aria-label={ascending ? t('sortZToA', 'Sort Z to A') : t('sortAToZ', 'Sort A to Z')}
                   onClick={(e) => {
                     e.preventDefault()
                     setAscending((prev) => !prev)

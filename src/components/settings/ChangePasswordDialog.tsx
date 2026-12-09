@@ -12,26 +12,30 @@ import {
   newPasswordSchema,
 } from "@/utils/schema/authSchema"
 import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
+import { useMemo } from "react"
 
-const schema = z
-  .object({
-    currentPassword: z.string().min(1, "Enter your current password."),
-    password: newPasswordSchema,
-    passwordConfirmation: z.string().min(1, "Confirm your new password."),
-  })
-  .refine((d) => d.password === d.passwordConfirmation, {
-    message: "Passwords don't match.",
-    path: ["passwordConfirmation"],
-  })
-  .refine((d) => d.password !== d.currentPassword, {
-    message: "The new password must be different from the current one.",
-    path: ["password"],
-  })
+const makeSchema = (t: TFunction) =>
+  z
+    .object({
+      currentPassword: z.string().min(1, t("enterYourCurrentPassword", "Enter your current password.")),
+      password: newPasswordSchema,
+      passwordConfirmation: z.string().min(1, t("confirmYourNewPassword", "Confirm your new password.")),
+    })
+    .refine((d) => d.password === d.passwordConfirmation, {
+      message: t("passwordsDontMatch", "Passwords don't match."),
+      path: ["passwordConfirmation"],
+    })
+    .refine((d) => d.password !== d.currentPassword, {
+      message: t("theNewPasswordMustBeDifferentFromTheCurrentOne", "The new password must be different from the current one."),
+      path: ["password"],
+    })
 
-type PasswordForm = z.infer<typeof schema>
+type PasswordForm = z.infer<ReturnType<typeof makeSchema>>
 
 export function ChangePasswordDialog() {
   const { t } = useTranslation()
+  const schema = useMemo(() => makeSchema(t), [t])
   const form = useForm<PasswordForm>({
     resolver: zodResolver(schema),
     mode: "onTouched",
@@ -53,10 +57,10 @@ export function ChangePasswordDialog() {
       }
       title={t('changePassword', 'Change password')}
       description={t('enterYourCurrentPasswordThenChooseANewOne', 'Enter your current password, then choose a new one.')}
-      submitLabel="Update password"
-      pendingLabel="Updating…"
-      successMessage="Password updated."
-      errorMessage="Password update failed. Please try again."
+      submitLabel={t('updatePassword', 'Update password')}
+      pendingLabel={t('updating', 'Updating…')}
+      successMessage={t('passwordUpdated', 'Password updated.')}
+      errorMessage={t('passwordUpdateFailed', 'Password update failed. Please try again.')}
       onSubmit={(values) => authService.changePassword(values)}
       onError={(_, message) => {
         form.resetField("currentPassword")

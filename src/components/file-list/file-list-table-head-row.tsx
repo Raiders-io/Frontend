@@ -28,7 +28,7 @@ export default function FileListTableHeadRow({
         <TableHead className="px-4 py-3 font-medium">{t('icon', 'Icon')}</TableHead>
       )}
       {columns.includes("Name") && (
-        <TableHead className="px-4 py-3 font-medium">Name</TableHead>
+        <TableHead className="px-4 py-3 font-medium">{t('columnName', 'Name')}</TableHead>
       )}
       {columns.includes("Size") && (
         <TableHead className="px-4 py-3 font-medium">{t('size', 'Size')}</TableHead>

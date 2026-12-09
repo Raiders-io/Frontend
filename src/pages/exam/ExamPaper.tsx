@@ -71,7 +71,7 @@ export default function ExamPaper() {
       <main className="mx-auto flex w-full max-w-4xl flex-col gap-6">
         {!paper && !message && (
           <div className="rounded-xl border bg-card p-8 text-sm text-muted-foreground">
-            Loading exam paper...
+            {t('loadingExamPaper', 'Loading exam paper...')}
           </div>
         )}
 
@@ -88,7 +88,7 @@ export default function ExamPaper() {
 
         {paper && goodAnswersId && (
           <div className="rounded-xl border bg-card p-6">
-            <h2 className="mb-4 text-lg font-semibold">Results</h2>
+            <h2 className="mb-4 text-lg font-semibold">{t('results', 'Results')}</h2>
             <DisplayResult examPaper={paper} goodAnswersIds={goodAnswersId} />
           </div>
         )}

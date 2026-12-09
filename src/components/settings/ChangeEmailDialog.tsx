@@ -13,16 +13,16 @@ import { useAuthStore } from "@/utils/stores/auth_store"
 import { emailSchema } from "@/utils/schema/authSchema"
 import { getErrorStatus } from "@/utils/utils/misc"
 import { useTranslation } from 'react-i18next'
-import i18next from 'i18next'
+import type { TFunction } from 'i18next'
 
-const makeSchema = (currentEmail: string) =>
+const makeSchema = (currentEmail: string, t: TFunction) =>
   z
     .object({
       email: emailSchema,
-      password: z.string().min(1, "Enter your password to confirm."),
+      password: z.string().min(1, t('enterYourPasswordToConfirm', 'Enter your password to confirm.')),
     })
     .refine((d) => d.email !== currentEmail.trim().toLowerCase(), {
-      message: i18next.t('thisIsAlreadyYourEmailAddress', 'This is already your email address.'),
+      message: t('thisIsAlreadyYourEmailAddress', 'This is already your email address.'),
       path: ["email"],
     })
 
@@ -35,7 +35,7 @@ export function ChangeEmailDialog() {
   const setAuth = useAuthStore((s) => s.setAuth)
 
   const currentEmail = user?.email ?? ""
-  const schema = useMemo(() => makeSchema(currentEmail), [currentEmail])
+  const schema = useMemo(() => makeSchema(currentEmail, t), [currentEmail, t])
 
   const form = useForm<EmailForm>({
     resolver: zodResolver(schema),
@@ -58,10 +58,10 @@ export function ChangeEmailDialog() {
           {t('yourCurrentAddressIs', 'Your current address is')} <strong>{currentEmail}</strong>{t('confirmPasswordChange', '. Confirm with\n          your password to change it.')}
         </>
       }
-      submitLabel="Update email"
-      pendingLabel="Updating…"
-      successMessage="Email updated."
-      errorMessage="Email update failed. Please try again."
+      submitLabel={t('updateEmail', 'Update email')}
+      pendingLabel={t('updating', 'Updating…')}
+      successMessage={t('emailUpdated', 'Email updated.')}
+      errorMessage={t('emailUpdateFailed', 'Email update failed. Please try again.')}
       onSubmit={async (values) => {
         await authService.changeEmail(values)
         if (user) setAuth({ ...user, email: values.email }, token)
@@ -86,7 +86,7 @@ export function ChangeEmailDialog() {
         )}
       </FormField>
 
-      <FormField<EmailForm> name="password" label="Password">
+      <FormField<EmailForm> name="password" label={t('password', 'Password')}>
         {(control) => (
           <PasswordInput {...control} autoComplete="current-password" />
         )}

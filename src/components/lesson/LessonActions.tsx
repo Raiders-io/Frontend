@@ -29,6 +29,7 @@ import {
 import type { Lesson, file as LessonFile } from "@/utils/types/lesson"
 import { changePageLessonEdit } from "@/utils/router/changePage"
 import ManageFile from "@/components/lesson/ManageFile"
+import { useTranslation } from 'react-i18next'
 
 interface LessonActionsProps {
   lesson: Lesson
@@ -57,7 +58,7 @@ export default function LessonActions({
             variant="ghost"
             size="icon"
             className="relative z-10 h-8 w-8"
-            aria-label="Lesson actions"
+            aria-label={t('lessonActions', 'Lesson actions')}
           >
             <MoreHorizontal className="h-4 w-4" />
           </Button>
@@ -70,7 +71,7 @@ export default function LessonActions({
             }}
           >
             <Edit className="h-4 w-4" />
-            Edit lesson
+            {t('editLesson', 'Edit lesson')}
           </DropdownMenuItem>
           <DropdownMenuItem
             onSelect={(e) => {
@@ -82,12 +83,12 @@ export default function LessonActions({
             {lesson.isPrivate ? (
               <>
                 <Globe className="h-4 w-4" />
-                Make public
+                {t('makePublic', 'Make public')}
               </>
             ) : (
               <>
                 <Lock className="h-4 w-4" />
-                Make private
+                {t('makePrivate', 'Make private')}
               </>
             )}
           </DropdownMenuItem>
@@ -98,7 +99,7 @@ export default function LessonActions({
             }}
           >
             <FileText className="h-4 w-4" />
-            Manage files
+            {t('manageFiles', 'Manage files')}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
@@ -109,7 +110,7 @@ export default function LessonActions({
             className="gap-2 cursor-pointer text-destructive focus:text-destructive"
           >
             <Trash2 className="h-4 w-4" />
-            Delete lesson
+            {t('deleteLesson2', 'Delete lesson')}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -128,19 +129,17 @@ export default function LessonActions({
               <Trash2 />
             </AlertDialogMedia>
             <AlertDialogTitle className="text-wrap wrap-anywhere">
-              Delete lesson?
+              {t('deleteLesson', 'Delete lesson?')}
             </AlertDialogTitle>
-            <AlertDialogDescription>
-              This will permanently delete "{lesson.title}". This action cannot be undone.
-            </AlertDialogDescription>
+            <AlertDialogDescription>{t('thisWillPermanentlyDeleteTitleThisActionCannotBeUndone', 'This will permanently delete "{{title}}". This action cannot be undone.', { title: lesson.title })}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel variant="outline">Cancel</AlertDialogCancel>
+            <AlertDialogCancel variant="outline">{t('cancel', 'Cancel')}</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
               onClick={() => onDelete(lessonId)}
             >
-              Delete
+              {t('delete', 'Delete')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

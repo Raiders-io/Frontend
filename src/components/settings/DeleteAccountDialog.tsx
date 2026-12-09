@@ -60,7 +60,7 @@ export function DeleteAccountDialog() {
   }
 
   const handleDelete = async () => {
-    const toastId = toast.loading("Deleting your account...")
+    const toastId = toast.loading(t('deletingYourAccount', 'Deleting your account...'))
     try {
       await authService.deleteAccount()
       toast.success(t('accountDeletedSuccessfully', 'Account deleted successfully.'), { id: toastId })

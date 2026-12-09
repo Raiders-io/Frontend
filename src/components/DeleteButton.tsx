@@ -14,7 +14,7 @@ import { TrashIcon } from "lucide-react"
 import i18next from 'i18next'
 
 export const DeleteButton = ({
-  title = "Delete",
+  title = i18next.t('delete', 'Delete'),
   description = i18next.t('delete-cant-be-undone', 'Are you sure you want to delete this ? This action cannot be undone.'),
   action,
   children,

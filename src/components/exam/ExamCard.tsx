@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { BookOpen } from "lucide-react"
 import { useState } from "react"
 import { cn } from "@/utils/lib/shadcn"
@@ -78,7 +79,7 @@ export default function ExamCard({
   const isPreview = variant === "preview"
   const [starting, setStarting] = useState(false)
   const [startError, setStartError] = useState("")
-  const title = exam.title?.trim() || "Untitled exam"
+  const title = exam.title?.trim() || t('untitledExam', 'Untitled exam')
   const description = exam.description?.trim()
   const createdDate = formatDate(exam.createdAt)
   const updatedDate = formatDate(exam.updatedAt)
@@ -97,7 +98,7 @@ export default function ExamCard({
       const { data } = await examApi.startPaper(exam.id)
       changePageExamPaper(data.id)
     } catch {
-      setStartError("Unable to start the exam.")
+      setStartError(t('unableToStartTheExam', 'Unable to start the exam.'))
     } finally {
       setStarting(false)
     }
@@ -139,7 +140,7 @@ export default function ExamCard({
 
     return (
       <p className={examStyle.dates.preview}>
-        {updatedDate ? "Updated" : "Created"} {latestDate}
+        {updatedDate ? t('updatedWord', 'Updated') : t('createdWord', 'Created')} {latestDate}
       </p>
     )
   })()
@@ -147,7 +148,7 @@ export default function ExamCard({
   const titleNode = (
     <CardTitle className={examStyle.title[variant]}>
       <span className="underline-offset-4 group-hover/card:underline">
-        {starting ? "Starting exam…" : title}
+        {starting ? t('startingExam', 'Starting exam…') : title}
       </span>
     </CardTitle>
   )
@@ -168,7 +169,7 @@ export default function ExamCard({
         {exam.description?.trim() ? (
   <MarkdownContent content={exam.description} />
 ) : (
-  "No description"
+  t('noDescription', 'No description')
 )}
       </CardDescription>
       {lessonNode}
@@ -187,7 +188,7 @@ export default function ExamCard({
       )}
       role="link"
       tabIndex={0}
-      aria-label={`Start exam: ${title}`}
+      aria-label={t('startExamTitle', 'Start exam: {{title}}', { title })}
       aria-disabled={starting}
       onClick={(event) => {
         const target = event.target as HTMLElement | null

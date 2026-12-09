@@ -49,8 +49,8 @@ const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"]
 const ACCEPT = Object.fromEntries(
   IMAGE_TYPES.map((type) => [type, [] as string[]]),
 )
-const IMAGE_FORMAT_ERROR = "Accepted formats: JPG, PNG, WebP"
-const IMAGE_SIZE_ERROR = "Maximum 15 MB"
+const imageFormatError = () => i18next.t('acceptedFormatsJpgPngWebp', 'Accepted formats: JPG, PNG, WebP')
+const imageSizeError = () => i18next.t('maximum15Mb', 'Maximum 15 MB')
 
 const AVATAR_ASPECT = 1
 const AVATAR_MIN_SIZE = { width: 200, height: 200 }
@@ -219,8 +219,8 @@ function useImagePicker(min?: MinSize) {
 
   async function pick(next?: File) {
     if (!next) return
-    if (!IMAGE_TYPES.includes(next.type)) return setError(IMAGE_FORMAT_ERROR)
-    if (next.size > IMAGE_RAW_MAX_BYTES) return setError(IMAGE_SIZE_ERROR)
+    if (!IMAGE_TYPES.includes(next.type)) return setError(imageFormatError())
+    if (next.size > IMAGE_RAW_MAX_BYTES) return setError(imageSizeError())
     const sizeIssue = await checkSize(next, min)
     if (sizeIssue) return setError(`Image too small: ${sizeIssue}`)
     setError(null)
@@ -249,9 +249,9 @@ function useImagePicker(min?: MinSize) {
     onDropAccepted: (files) => pick(files[0]),
     onDropRejected: (rejections) => {
       const codes = rejections[0]?.errors.map((e) => e.code) ?? []
-      if (codes.includes("file-too-large")) setError(IMAGE_SIZE_ERROR)
+      if (codes.includes("file-too-large")) setError(imageSizeError())
       else if (codes.includes("too-many-files")) setError("Drop a single image")
-      else setError(IMAGE_FORMAT_ERROR)
+      else setError(imageFormatError())
     },
   })
 

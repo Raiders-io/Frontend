@@ -12,9 +12,11 @@ import { useAuthStore } from "@/utils/stores/auth_store"
 import type { ExamSummary } from "@/utils/types/exam"
 import { PATHS } from "@/utils/router/paths"
 import { router } from "@/utils/router"
+import { useTranslation } from 'react-i18next'
 
 
 export default function MyExamsPage() {
+  const { t } = useTranslation()
   const user = useAuthStore((s) => s.user)
   const { page, limit, setPage } = useSearchQueryParams()
   const [exams, setExams] = useState<ExamSummary[]>([])
@@ -62,29 +64,29 @@ export default function MyExamsPage() {
 
   if (!user?.id) {
     return (
-      <BackgroundPanel title="My Exams">
-        <p className="text-muted-foreground">You need to be logged in.</p>
+      <BackgroundPanel title={t('myExams', 'My Exams')}>
+        <p className="text-muted-foreground">{t('youNeedToBeLoggedIn', 'You need to be logged in.')}</p>
       </BackgroundPanel>
     )
   }
 
   if (loading && exams.length === 0) {
     return (
-      <BackgroundPanel title="My Exams">
-        <p className="text-muted-foreground">Loading your exams...</p>
+      <BackgroundPanel title={t('myExams', 'My Exams')}>
+        <p className="text-muted-foreground">{t('loadingYourExams', 'Loading your exams...')}</p>
       </BackgroundPanel>
     )
   }
 
   if (!loading && total === 0) {
     return (
-      <BackgroundPanel title="My Exams">
+      <BackgroundPanel title={t('myExams', 'My Exams')}>
         <div className="flex flex-col items-center justify-center py-20 text-center">
-          <h3 className="mt-4 text-lg font-semibold">No exams found</h3>
-          <p className="mt-1 text-sm text-muted-foreground">Create your first exam to get started.</p>
+          <h3 className="mt-4 text-lg font-semibold">{t('noExamsFound', 'No exams found')}</h3>
+          <p className="mt-1 text-sm text-muted-foreground">{t('createYourFirstExamToGetStarted', 'Create your first exam to get started.')}</p>
           <Button variant="outline" size="sm" className="mt-4 gap-2" onClick={() => router.navigate(PATHS.examAuthoring)}>
             <Plus className="h-4 w-4" />
-            Create Exam
+            {t('createExam', 'Create Exam')}
           </Button>
         </div>
       </BackgroundPanel>
@@ -93,13 +95,13 @@ export default function MyExamsPage() {
 
   return (
     <BackgroundPanel
-      title="My Exams"
-      subtitle={`${total} ${total === 1 ? "exam" : "exams"}`}
+      title={t('myExams', 'My Exams')}
+      subtitle={t('totalVal', '{{total}} {{val}}', { total, val: total === 1 ? "exam" : "exams" })}
       toolbar={
         <div className="flex justify-end">
           <Button size="sm" className="gap-2" onClick={() => router.navigate(PATHS.examAuthoring)}>
             <Plus className="h-4 w-4" />
-            New Exam
+            {t('newExam', 'New Exam')}
           </Button>
         </div>
       }

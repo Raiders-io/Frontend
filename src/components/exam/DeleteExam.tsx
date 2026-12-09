@@ -14,6 +14,7 @@ import {
 
 import { Button } from "@/components/ui/button"
 import { Trash2 } from "lucide-react"
+import { useTranslation } from 'react-i18next'
 
 interface DeleteExamProps {
   examId: string
@@ -24,6 +25,7 @@ export default function DeleteExam({
   examId,
   onDelete,
 }: DeleteExamProps) {
+  const { t } = useTranslation()
   return (
     <AlertDialog>
 <AlertDialogTrigger asChild>
@@ -31,8 +33,8 @@ export default function DeleteExam({
     type="button"
     variant="destructive"
     size="icon-sm"
-    aria-label="Delete exam"
-    title="Delete exam"
+    aria-label={t('deleteExam', 'Delete exam')}
+    title={t('deleteExam', 'Delete exam')}
   >
     <Trash2 className="h-4 w-4" />
   </Button>
@@ -45,25 +47,24 @@ export default function DeleteExam({
           </AlertDialogMedia>
 
           <AlertDialogTitle>
-            Delete exam?
+            {t('deleteExam2', 'Delete exam?')}
           </AlertDialogTitle>
 
           <AlertDialogDescription>
-            Are you sure you want to delete this exam?
-            This action cannot be undone.
+            {t('areYouSureYouWantToDeleteThisExamThisActionCannotBeUndone', 'Are you sure you want to delete this exam?\n            This action cannot be undone.')}
           </AlertDialogDescription>
         </AlertDialogHeader>
 
         <AlertDialogFooter>
           <AlertDialogCancel variant="outline">
-            Cancel
+            {t('cancel', 'Cancel')}
           </AlertDialogCancel>
 
           <AlertDialogAction
             variant="destructive"
             onClick={() => onDelete(examId)}
           >
-            Delete exam
+            {t('deleteExam', 'Delete exam')}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

@@ -41,13 +41,6 @@ import { useTranslation } from 'react-i18next'
 /*  Navigation (anchors to the sections below)                                */
 /* -------------------------------------------------------------------------- */
 
-const SECTIONS: { id: string; label: string; icon: LucideIcon }[] = [
-  { id: "account", label: "Account", icon: UserRound },
-  { id: "appearance", label: "Appearance", icon: Palette },
-  { id: "files", label: "Files", icon: FileText },
-  { id: "privacy", label: "Privacy & legal", icon: ShieldCheck },
-  { id: "danger", label: "Danger zone", icon: TriangleAlert },
-]
 
 const linkClass =
   "text-sm font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground"
@@ -81,7 +74,7 @@ function AccountSection() {
       title={t('account', 'Account')}
       description={t('yourSigninDetailsAndPublicProfile', 'Your sign-in details and public profile.')}
     >
-      <SettingRow title="Email" description={t('usedToSignIn', 'Used to sign in.')}>
+      <SettingRow title={t('email', 'Email')} description={t('usedToSignIn', 'Used to sign in.')}>
         <div className="flex flex-wrap items-center gap-3">
           <span className="text-sm text-muted-foreground">{email ?? "—"}</span>
           <ChangeEmailDialog />
@@ -89,7 +82,7 @@ function AccountSection() {
       </SettingRow>
 
       <SettingRow
-        title="Profile"
+        title={t('profile', 'Profile')}
         description={t('usernameDesc', 'Username, name, photo, banner and bio are edited from your profile.')}
       >
         <div className="flex items-center gap-3">
@@ -105,13 +98,13 @@ function AccountSection() {
       </SettingRow>
 
       <SettingRow
-        title="Password"
+        title={t('password', 'Password')}
         description={t('changeThePasswordYouUseToSignIn', 'Change the password you use to sign in.')}
       >
         <ChangePasswordDialog />
       </SettingRow>
 
-      <SettingRow title="Session" description={t('signOutOnThisDevice', 'Sign out on this device.')}>
+      <SettingRow title={t('session', 'Session')} description={t('signOutOnThisDevice', 'Sign out on this device.')}>
         <Button variant="destructive" size="sm" onClick={handleLogout}>
           <LogOut />
           {t('logOut', 'Log out')}
@@ -207,7 +200,7 @@ function FilesSection() {
     <SettingsSection
       id="files"
       icon={FileText}
-      title="Files"
+      title={t('files', 'Files')}
       description={t('chooseWhichActionButtonsAppearInYourFileList', 'Choose which action buttons appear in your file list.')}
     >
       {options.map((option) => (
@@ -229,7 +222,7 @@ function FilesSection() {
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="ghost" size="sm" onClick={resetToDefaults}>
             <RotateCcw />
-            Reset to defaults actions
+            {t('resetToDefaultsActions', 'Reset to defaults actions')}
           </Button>
           <Button variant="outline" size="sm" onClick={changePageFileList}>
             {t('openMyFiles', 'Open my files')}
@@ -295,6 +288,13 @@ function DangerSection() {
 
 export default function Settings() {
   const { t } = useTranslation()
+  const SECTIONS: { id: string; label: string; icon: LucideIcon }[] = [
+    { id: "account", label: t('account', 'Account'), icon: UserRound },
+    { id: "appearance", label: t('appearance', 'Appearance'), icon: Palette },
+    { id: "files", label: t('files', 'Files'), icon: FileText },
+    { id: "privacy", label: t('privacyLegal', 'Privacy & legal'), icon: ShieldCheck },
+    { id: "danger", label: t('dangerZone', 'Danger zone'), icon: TriangleAlert },
+  ]
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:py-14">
       <header className="mb-8 space-y-1">

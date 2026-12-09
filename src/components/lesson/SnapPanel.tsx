@@ -3,6 +3,7 @@ import type { PanelImperativeHandle } from "react-resizable-panels"
 import { ResizablePanel } from "@/components/ui/resizable"
 import { Button } from "@/components/ui/button"
 import { Eye, EyeClosed } from "lucide-react"
+import { useTranslation } from 'react-i18next'
 
 // Dragging a panel below this size snaps it closed onto a rail.
 export const SNAP_THRESHOLD = "20%"
@@ -42,6 +43,7 @@ export default function SnapPanel({
   onCollapsedChange,
   children,
 }: SnapPanelProps) {
+  const { t } = useTranslation()
   const ownPanelRef = useRef<PanelImperativeHandle | null>(null)
   const setHandle = useCallback(
     (handle: PanelImperativeHandle | null) => {
@@ -71,8 +73,8 @@ export default function SnapPanel({
         <button
           type="button"
           onClick={onShow}
-          aria-label={`Open ${title}`}
-          title={`Open ${title}`}
+          aria-label={t('openTitle', 'Open {{title}}', { title })}
+          title={t('openTitle', 'Open {{title}}', { title })}
           className="flex h-full w-full flex-col items-center gap-3 bg-card py-4 text-muted-foreground transition-colors hover:text-foreground"
         >
           <EyeClosed className="h-4 w-4 shrink-0 -scale-x-100" />
@@ -92,8 +94,8 @@ export default function SnapPanel({
               size="icon-sm"
               onClick={onHide}
               disabled={!canCollapse}
-              aria-label={`Hide ${title}`}
-              title={canCollapse ? "Hide panel" : "Keep at least one panel open"}
+              aria-label={t('hideTitle', 'Hide {{title}}', { title })}
+              title={canCollapse ? t('hidePanel', 'Hide panel') : t('keepAtLeastOnePanelOpen', 'Keep at least one panel open')}
               className="text-muted-foreground hover:text-foreground"
             >
               <Eye className="h-4 w-4" />

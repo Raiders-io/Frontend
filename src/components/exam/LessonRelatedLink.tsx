@@ -4,6 +4,7 @@ import { lessonService } from "@/services/lesson_service"
 import { PATHS } from "@/utils/router/paths"
 import { router } from "@/utils/router"
 import { cn } from "@/utils/lib/shadcn"
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   lessonId: string
@@ -40,6 +41,7 @@ function toLessonRef(raw: unknown): LessonRef | null {
 }
 
 export function LessonRelatedLink({ lessonId, className, stopCardClick }: Props) {
+  const { t } = useTranslation()
   const [lesson, setLesson] = useState<LessonRef | null>(null)
 
   useEffect(() => {
@@ -62,9 +64,9 @@ export function LessonRelatedLink({ lessonId, className, stopCardClick }: Props)
 
   const label = lesson
     ? lesson.author
-      ? `Related lesson: ${lesson.name} by ${lesson.author}`
-      : `Related lesson: ${lesson.name}`
-    : "Related lesson"
+      ? t('relatedLessonNameByAuthor', 'Related lesson: {{name}} by {{author}}', { name: lesson.name, author: lesson.author })
+      : t('relatedLessonName', 'Related lesson: {{name}}', { name: lesson.name })
+    : t('relatedLesson', 'Related lesson')
 
   function onClick(e: React.MouseEvent<HTMLAnchorElement>) {
     e.stopPropagation()

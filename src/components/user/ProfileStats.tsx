@@ -2,6 +2,8 @@ import type { CSSProperties, PointerEvent } from "react"
 import { BookCheck, Flame, PenLine, ScrollText, Trophy } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 import { cn } from "@/utils/lib/shadcn"
+import { useTranslation } from 'react-i18next'
+import i18next from 'i18next'
 
 export type StatKey =
   | "currentStreak"
@@ -225,10 +227,10 @@ function getProgress(value: number, thresholds: readonly number[]) {
 
 function describe(stat: StatConfig, value: number, tier: number, next?: number) {
   const current = stat.names[tier]
-  if (next === undefined) return `${current}, the highest tier.`
+  if (next === undefined) return i18next.t('currentTheHighestTier', '{{current}}, the highest tier.', { current })
   const remaining = next - value
   const unit = stat.unit[remaining === 1 ? 0 : 1]
-  return `${current}. ${remaining} more ${unit} to ${stat.names[tier + 1]}.`
+  return i18next.t('currentRemainingMoreUnitToVal', '{{current}}. {{remaining}} more {{unit}} to {{val}}.', { current, remaining, unit, val: stat.names[tier + 1] })
 }
 
 function getKind(tier: number): Kind {
@@ -406,6 +408,7 @@ export function ProfileStats({
   stats = ALL_KEYS,
   className,
 }: ProfileStatsProps) {
+  const { t } = useTranslation()
   const s = SIZES[size]
   const visible = stats
     .map((key) => STATS.find((stat) => stat.key === key))
@@ -439,7 +442,7 @@ export function ProfileStats({
             <div className={cn("min-w-0", s.text)}>
               <dd className={cn("leading-none font-semibold tabular-nums", s.value)}>
                 {value}
-                <span className="sr-only">. {description}</span>
+                <span className="sr-only">{t('description2', '. {{description}}', { description })}</span>
               </dd>
               <dt className={cn("text-muted-foreground truncate", s.label)}>
                 {stat.label}

@@ -33,26 +33,26 @@ export function InitExam({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Exam details</CardTitle>
+        <CardTitle>{t('examDetails', 'Exam details')}</CardTitle>
         <CardDescription>
-          Set the basic information for your exam before adding questions.
+          {t('setTheBasicInformationForYourExamBeforeAddingQuestions', 'Set the basic information for your exam before adding questions.')}
         </CardDescription>
       </CardHeader>
       <CardContent>
         <form className="flex flex-col gap-5" onSubmit={handleCreateExam}>
           <div className="space-y-2">
-            <Label htmlFor="exam-title">Exam title</Label>
+            <Label htmlFor="exam-title">{t('examTitle', 'Exam title')}</Label>
             <Input
               id="exam-title"
               value={title}
               onChange={(event) => setTitle(event.target.value)}
-              placeholder="e.g., C Functions Basics"
+              placeholder={t('egCFunctionsBasics', 'e.g., C Functions Basics')}
               required
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="exam-tag-input">Tags</Label>
+            <Label htmlFor="exam-tag-input">{t('tags', 'Tags')}</Label>
             <ExamTagsInput
               tags={tags}
               onRemoveTag={removeTag}
@@ -63,11 +63,11 @@ export function InitExam({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="exam-description">Description</Label>
+            <Label htmlFor="exam-description">{t('description', 'Description')}</Label>
             <Textarea
               id="exam-description"
               className="min-h-28 resize-none"
-              placeholder="Briefly describe what this exam covers..."
+              placeholder={t('brieflyDescribeWhatThisExamCovers', 'Briefly describe what this exam covers...')}
               value={description}
               onChange={(event) => setDescription(event.target.value)}
             />
@@ -75,7 +75,7 @@ export function InitExam({
 
           <div className="flex justify-end border-t pt-4">
             <Button type="submit" disabled={!title.trim()}>
-              Create exam
+              {t('createExam2', 'Create exam')}
             </Button>
           </div>
         </form>

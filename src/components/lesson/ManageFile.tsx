@@ -24,6 +24,7 @@ import FileListWidget from "@/components/FileListWidget"
 import { lessonService } from "@/services/lesson_service"
 import type { Lesson, file as LessonFile } from "@/utils/types/lesson"
 import type { FileObject } from "@/utils/types/object"
+import { useTranslation } from 'react-i18next'
 
 interface ManageFileProps {
   lesson: Lesson
@@ -39,6 +40,7 @@ export default function ManageFile({
   onOpenChange,
   onFilesChange,
 }: ManageFileProps) {
+  const { t } = useTranslation()
   const { lessonId, title } = lesson
   const [attachedFiles, setAttachedFiles] = useState<LessonFile[]>([])
   const [loading, setLoading] = useState(true)
@@ -68,7 +70,7 @@ export default function ManageFile({
     refresh()
       .catch((error) => {
         console.error("Load lesson files error:", error)
-        if (!cancelled) toast.error("Impossible to load the lesson files.")
+        if (!cancelled) toast.error(t('impossibleToLoadTheLessonFiles', 'Impossible to load the lesson files.'))
       })
       .finally(() => {
         if (!cancelled) setLoading(false)
@@ -102,8 +104,8 @@ export default function ManageFile({
       filename,
       () => lessonService.attachFilesToLesson(lessonId, { files: [filename] }),
       {
-        success: `${filename} attached.`,
-        failure: `Impossible to attach ${filename}.`,
+        success: t('filenameAttached', '{{filename}} attached.', { filename }),
+        failure: t('impossibleToAttachFilename', 'Impossible to attach {{filename}}.', { filename }),
       },
     )
 
@@ -112,8 +114,8 @@ export default function ManageFile({
       filename,
       () => lessonService.detachFilesFromLesson(lessonId, { files: [filename] }),
       {
-        success: `${filename} detached.`,
-        failure: `Impossible to detach ${filename}.`,
+        success: t('filenameDetached', '{{filename}} detached.', { filename }),
+        failure: t('impossibleToDetachFilename', 'Impossible to detach {{filename}}.', { filename }),
       },
     )
 
@@ -128,34 +130,31 @@ export default function ManageFile({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle>Manage files</DialogTitle>
-          <DialogDescription>
-            Attach files from your library to &quot;{title}&quot;. Click a file
-            to attach or detach it.
-          </DialogDescription>
+          <DialogTitle>{t('manageFiles', 'Manage files')}</DialogTitle>
+          <DialogDescription>{t('attachFilesFromYourLibraryToQuottitlequotClickAFileToAttachOrDetachIt', 'Attach files from your library to &quot;{{title}}&quot;. Click a file\n            to attach or detach it.', { title })}</DialogDescription>
         </DialogHeader>
 
         <Alert variant="destructive">
           <AlertTriangle />
           <AlertDescription>
-            Attaching a private file to a lesson makes it public.
+            {t('attachingAPrivateFileToALessonMakesItPublic', 'Attaching a private file to a lesson makes it public.')}
           </AlertDescription>
         </Alert>
 
         <section className="space-y-2">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-medium">Attached files</h3>
+            <h3 className="text-sm font-medium">{t('attachedFiles', 'Attached files')}</h3>
             <Badge variant="secondary">{attachedFiles.length}</Badge>
           </div>
 
           {loading ? (
             <div className="flex items-center gap-2 py-4 text-sm text-muted-foreground">
               <Spinner />
-              Loading attached files...
+              {t('loadingAttachedFiles', 'Loading attached files...')}
             </div>
           ) : attachedFiles.length === 0 ? (
             <div className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
-              No files attached to this lesson yet.
+              {t('noFilesAttachedToThisLessonYet', 'No files attached to this lesson yet.')}
             </div>
           ) : (
             <ItemGroup className="gap-2">
@@ -175,8 +174,8 @@ export default function ManageFile({
                       className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                       onClick={() => void detach(file.filename)}
                       disabled={pending !== null}
-                      aria-label={`Detach ${file.filename}`}
-                      title={`Detach ${file.filename}`}
+                      aria-label={t('detachFilename', 'Detach {{filename}}', { filename: file.filename })}
+                      title={t('detachFilename', 'Detach {{filename}}', { filename: file.filename })}
                     >
                       {pending === file.filename ? <Spinner /> : <X />}
                     </Button>
@@ -188,7 +187,7 @@ export default function ManageFile({
         </section>
 
         <section className="space-y-2">
-          <h3 className="text-sm font-medium">Library</h3>
+          <h3 className="text-sm font-medium">{t('library', 'Library')}</h3>
           <div
             className={busy ? "pointer-events-none opacity-60" : undefined}
             aria-busy={busy}

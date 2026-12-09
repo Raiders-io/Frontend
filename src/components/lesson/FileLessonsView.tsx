@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useState } from "react"
 import type { Lesson } from "@/utils/types/lesson"
 import type { file as FileItem } from "@/utils/types/lesson"

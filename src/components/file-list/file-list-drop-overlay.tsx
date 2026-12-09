@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { SUPPORTED_FILE_EXTENSIONS } from "@/utils/utils/fileTypes"
 
 type FileListDropOverlayProps = {
@@ -20,7 +21,7 @@ export default function FileListDropOverlay({
           {t('files-supported-upload-message', 'Multiple file types are supported, upload will start automatically.')}
         </p>
         <p className="mt-3 text-sm text-muted-foreground">
-          Formats: {SUPPORTED_FILE_EXTENSIONS.join(", ")}.
+          {t('formats', 'Formats:')} {SUPPORTED_FILE_EXTENSIONS.join(", ")}.
         </p>
       </div>
     </div>

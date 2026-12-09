@@ -44,7 +44,7 @@ export function ThemeSelector() {
   return (
     <div
       role="radiogroup"
-      aria-label="Theme"
+      aria-label={t('theme', 'Theme')}
       className="grid w-full grid-cols-2 gap-3 sm:grid-cols-5"
     >
       {THEME_OPTIONS.map(({ value, label, icon: Icon, previewSchemes }) => {

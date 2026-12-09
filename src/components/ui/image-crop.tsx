@@ -142,7 +142,7 @@ const cropToFile = async ({
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d");
   if (!ctx) {
-    throw new Error("Your browser cannot process this image.");
+    throw new Error(i18next.t('browserCannotProcessImage', 'Your browser cannot process this image.'));
   }
 
   let scale = Math.min(1, maxOutputSize / Math.max(sw, sh));
@@ -158,7 +158,7 @@ const cropToFile = async ({
     for (const quality of QUALITY_STEPS) {
       const blob = await canvasToBlob(canvas, OUTPUT_TYPE, quality);
       if (!blob) {
-        throw new Error("Unable to export the cropped image.");
+        throw new Error(i18next.t('unableToExportCroppedImage', 'Unable to export the cropped image.'));
       }
       if (blob.size <= maxBytes) {
         const extension = EXTENSIONS[blob.type] ?? "png";
@@ -297,7 +297,7 @@ export const ImageCrop = ({
       await onCrop?.(croppedFile);
     } catch (error) {
       onError?.(
-        error instanceof Error ? error : new Error("Failed to crop the image.")
+        error instanceof Error ? error : new Error(i18next.t('failedToCropImage', 'Failed to crop the image.'))
       );
     } finally {
       setIsApplying(false);

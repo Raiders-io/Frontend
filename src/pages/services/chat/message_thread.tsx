@@ -73,7 +73,7 @@ export function MessageThread({ messages, currentUserId, hasMore, onLoadOlder }:
 		return (
 			<div className="flex flex-1 items-center justify-center px-6">
 				<p className="text-sm text-muted-foreground">
-					No messages
+					{t('noMessages', 'No messages')}
 				</p>
 			</div>
 		)
