@@ -20,7 +20,7 @@ interface MessageInputProps {
 	placeholder?: string
 }
 
-export function MessageInput({ onSend, placeholder = 'Écrire un message…' }: MessageInputProps) {
+export function MessageInput({ onSend, placeholder = 'Write a message...' }: MessageInputProps) {
 	const { register, handleSubmit, reset, watch } = useForm<FormValues>({
 		resolver: zodResolver(schema),
 		defaultValues: { content: '' },
@@ -31,7 +31,7 @@ export function MessageInput({ onSend, placeholder = 'Écrire un message…' }: 
 
 	const submit = handleSubmit(({ content }) => {
 		if (!socket.connected) {
-			toast.error('Pas de connexion, message non envoyé')
+			toast.error('No connexion, message not sent')
 			return
 		}
 		onSend(content)
