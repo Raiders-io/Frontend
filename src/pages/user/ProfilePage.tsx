@@ -11,7 +11,12 @@ import {
 } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
 import type { PrivateProfile } from "@/utils/types/user"
-import { getTotalPaginated, useCreatedLessons, useProfile } from "@/services/user/user_queries"
+import {
+  getTotalPaginated,
+  useCreatedExams,
+  useCreatedLessons,
+  useProfile,
+} from "@/services/user/user_queries"
 import { UserBackground } from "@/components/user/UserBackground"
 import { useAuthStore } from "@/utils/stores/auth_store"
 import { ProfileHeader } from "../../components/user/ProfileHeader"
@@ -211,11 +216,11 @@ function ProfileContent({
 
   const profileId = user?.id ?? ""
   const createdLessons = useCreatedLessons(profileId)
-  //const createdExams = useCreatedExams(profileId)
+  const createdExams = useCreatedExams(profileId)
 
   const extraStats = {
     lessonsCreatedCount: getTotalPaginated(createdLessons),
-    //examsCreatedCount: getTotal(createdExams),
+    examsCreatedCount: getTotalPaginated(createdExams),
   }
 
   if (axios.isAxiosError(error) && error.response?.status === 404) {

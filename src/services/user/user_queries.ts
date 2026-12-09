@@ -11,6 +11,7 @@ import {
 } from "@tanstack/react-query"
 import { userService } from "./user_service"
 import { lessonService } from "@/services/lesson_service"
+import { examService } from "@/services/exam_service"
 import { useDebouncedValue } from "@/utils/hooks/useDebouncedValue"
 import type { LessonStatus, PublicProfile, RelationshipStatus, UpdateMePayload } from "@/utils/types/user"
 import { useAuthStore } from "@/utils/stores/auth_store"
@@ -227,7 +228,7 @@ export function useCreatedLessons(userId: string) {
 export function useCreatedExams(userId: string) {
   return useInfiniteList(
     userKeys.infiniteList("created-exams", userId),
-    (params) => userService.fetchCreatedExams(userId, params),
+    (params) => examService.getExamsByAuthor(userId, params),
     Boolean(userId),
   )
 }
