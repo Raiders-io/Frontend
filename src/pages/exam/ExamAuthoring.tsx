@@ -187,7 +187,7 @@ export default function ExamAuthoring() {
       setTags([])
       setTagInput("")
       setQuestions([])
-      toast("Exam created")
+      toast.success("Exam created")
       history.back()
     } catch (error: any) {
       await cleanupCreatedQuestions()
