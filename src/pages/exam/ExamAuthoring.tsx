@@ -11,6 +11,7 @@ import { CreateQuestion } from "@/pages/exam/Question"
 import { lessonService } from "@/services/lesson_service"
 import { examApi } from "@/utils/lib/exam_api/requests"
 import type { Question } from "@/utils/types/exam"
+import { toast } from "sonner"
 
 export default function ExamAuthoring() {
   const [searchParams] = useSearchParams()
@@ -90,113 +91,118 @@ export default function ExamAuthoring() {
 
 
 
-async function handleCreateExam(event: React.FormEvent<HTMLFormElement>) {
-  event.preventDefault()
-  if (!title.trim() || questions.length === 0) return
+  async function handleCreateExam(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!title.trim() || questions.length === 0) return
 
-  const createdQuestions: {
-    id: string
-    position: number
-    points: number
-  }[] = []
+    const createdQuestions: {
+      id: string
+      position: number
+      points: number
+    }[] = []
 
-  async function cleanupCreatedQuestions() {
-    await Promise.all(
-      createdQuestions.map((q) =>
-        examApi.deleteQuestion(q.id).catch(() => undefined),
-      ),
-    )
-  }
+    async function cleanupCreatedQuestions() {
+      await Promise.all(
+        createdQuestions.map((q) =>
+          examApi.deleteQuestion(q.id).catch(() => undefined),
+        ),
+      )
+    }
 
-  try {
-    const failures: { pos: number; title: string; reason: string }[] = []
+    try {
+      const failures: { pos: number; title: string; reason: string }[] = []
 
-    for (const [index, question] of questions.entries()) {
-      try {
-        const { data } = await examApi.createQuestion({
-          title: question.title,
-          questionType:
-            question.type === "multiple_choice"
-              ? "MCQ"
-              : question.type === "written_answer"
-                ? "TEXT"
-                : "C_FUNCTION",
-          goodAnswers:
-            question.type === "multiple_choice"
-              ? (question.choices
+      for (const [index, question] of questions.entries()) {
+        try {
+          const { data } = await examApi.createQuestion({
+            title: question.title,
+            questionType:
+              question.type === "multiple_choice"
+                ? "MCQ"
+                : question.type === "written_answer"
+                  ? "TEXT"
+                  : "C_FUNCTION",
+            goodAnswers:
+              question.type === "multiple_choice"
+                ? (question.choices
                   ?.filter((choice) => choice.isCorrect)
                   .map((choice) => choice.text) ?? [])
-              : question.type === "written_answer"
-                ? (question.answers ?? [])
-                : [],
-          badAnswers:
-            question.type === "multiple_choice"
-              ? (question.choices
+                : question.type === "written_answer"
+                  ? (question.answers ?? [])
+                  : [],
+            badAnswers:
+              question.type === "multiple_choice"
+                ? (question.choices
                   ?.filter((choice) => !choice.isCorrect)
                   .map((choice) => choice.text) ?? [])
-              : [],
-          starterCode: question.starterCode ?? "",
-          referenceCode: question.referenceCode ?? "",
-          description: question.description ?? "",
-        })
+                : [],
+            starterCode: question.starterCode ?? "",
+            referenceCode: question.referenceCode ?? "",
+            description: question.description ?? "",
+          })
 
-        createdQuestions.push({
-          id: data.id,
-          position: index + 1,
-          points: question.points,
-        })
-      } catch (error: any) {
-        const reason =
-          error?.response?.data?.error ||
-          error?.response?.data?.message ||
-          error?.message ||
-          "Unknown error"
+          createdQuestions.push({
+            id: data.id,
+            position: index + 1,
+            points: question.points,
+          })
+        } catch (error: any) {
+          const reason =
+            error?.response?.data?.error ||
+            error?.response?.data?.message ||
+            error?.message ||
+            "Unknown error"
 
-        failures.push({
-          pos: index + 1,
-          title: question.title,
-          reason: String(reason),
-        })
+          failures.push({
+            pos: index + 1,
+            title: question.title,
+            reason: String(reason),
+          })
+        }
       }
-    }
 
-    if (failures.length > 0) {
+      if (failures.length > 0) {
+        await cleanupCreatedQuestions()
+
+        const details = failures
+          .map((f) => `Question ${f.pos} (${f.title}): ${f.reason}`)
+          .join("\n")
+
+        setMessage(`Exam not created. Compilation/validation failed:\n${details}`)
+
+        return
+      }
+
+      await examApi.createExam({
+        title: title.trim(),
+        description: description.trim(),
+        tags,
+        ...(lessonRelatedId ? { lesson_related_id: lessonRelatedId } : {}),
+        questions: createdQuestions,
+      })
+
+      setMessage("Exam created.")
+      setTitle("")
+      setDescription("")
+      setTags([])
+      setTagInput("")
+      setQuestions([])
+      toast("Exam created")
+      history.back()
+    } catch (error: any) {
       await cleanupCreatedQuestions()
 
-      const details = failures
-        .map((f) => `Question ${f.pos} (${f.title}): ${f.reason}`)
-        .join("\n")
+      const reason =
+        error?.response?.data?.error ||
+        error?.response?.data?.message ||
+        error?.message ||
+        "Unknown error"
 
-      setMessage(`Exam not created. Compilation/validation failed:\n${details}`)
-      return
+      setMessage(`Failed to create exam: ${reason}`)
     }
-
-    await examApi.createExam({
-      title: title.trim(),
-      description: description.trim(),
-      tags,
-      ...(lessonRelatedId ? { lesson_related_id: lessonRelatedId } : {}),
-      questions: createdQuestions,
-    })
-
-    setMessage("Exam created.")
-    setTitle("")
-    setDescription("")
-    setTags([])
-    setTagInput("")
-    setQuestions([])
-  } catch (error: any) {
-    await cleanupCreatedQuestions()
-
-    const reason =
-      error?.response?.data?.error ||
-      error?.response?.data?.message ||
-      error?.message ||
-      "Unknown error"
-
-    setMessage(`Failed to create exam: ${reason}`)
+    finally {
+    }
   }
-}
 
 
 
