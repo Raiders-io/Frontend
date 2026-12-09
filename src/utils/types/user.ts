@@ -58,7 +58,8 @@ export interface LessonCompleted {
   completedAt: string
   createdAt: string | null
   updatedAt: string | null
-  score?: number | null
+  scorePercent?: number | null
+  examId: string
 }
 
 export interface LessonOngoing {

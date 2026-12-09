@@ -52,6 +52,7 @@ const ABOUT: Record<StatKey, string> = {
   lessonsCompletedCount: "Lessons you have finished.",
   lessonsCreatedCount: "Lessons you have published for the community.",
   examsCreatedCount: "Exams you have built to test other members.",
+  examScore: "Your score on each exam you passed."
 }
 
 const nf = new Intl.NumberFormat("en-US")

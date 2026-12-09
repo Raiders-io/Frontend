@@ -44,6 +44,8 @@ export const examApi = {
         data: rejectBackendError(response.data),
       })),
   deleteExam: (examId: string) => api.delete(`/api/v1/exam-authorings/${examId}`),
+  getExam: (examId: string): Promise<BackendExam> =>
+    api.get<BackendExam>(`/api/v1/exam-authorings/${examId}`).then((res) => res.data),
 
   // Exam attempts (a paper is one user's attempt at an exam)
   startPaper: (examId: string) =>

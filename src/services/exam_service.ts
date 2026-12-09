@@ -1,5 +1,16 @@
 import api from "@/utils/lib/axios"
+import { examApi } from "@/utils/lib/exam_api/requests"
 import type { ExamSearchParams, ExamSummary, PaginatedExamResponse } from "@/utils/types/exam"
+import { useQuery } from "@tanstack/react-query"
+
+export function useExam(examId: string) {
+  return useQuery({
+    queryKey: ["exam", examId],
+    queryFn: () => examApi.getExam(examId),
+    enabled: !!examId,
+    staleTime: 2 * 60 * 1000,
+  })
+}
 
 export const examService = {
   getExams: async (

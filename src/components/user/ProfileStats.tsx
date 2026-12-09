@@ -1,5 +1,5 @@
 import type { CSSProperties, PointerEvent } from "react"
-import { BookCheck, Flame, PenLine, ScrollText, Trophy } from "lucide-react"
+import { Award, BookCheck, Flame, PenLine, ScrollText, Trophy } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 import { cn } from "@/utils/lib/shadcn"
 
@@ -9,6 +9,7 @@ export type StatKey =
   | "lessonsCompletedCount"
   | "lessonsCreatedCount"
   | "examsCreatedCount"
+  | "examScore"
 
 type Motion = "flicker" | "wiggle" | "float" | "write" | "stamp"
 type Kind = "unranked" | "tint" | "material" | "holo"
@@ -160,6 +161,35 @@ const STATS: StatConfig[] = [
       m("#e98597", "#8e1430", "#3d0412", "#ffd79e", { dark: true }),
       m("#f3c9ff", "#b23fd0", "#4f0d6b", "#ffffff", { dark: true }),
       obsidian("#fb7185"),
+    ],
+  },
+  {
+    key: "examScore",
+    label: "Exam Score",
+    icon: Award,
+    accent: "#0ea5e9",
+    motion: "stamp",
+    unit: ["point", "points"],
+    thresholds: [0, 25, 40, 50, 60, 70, 80, 90, 95, 100],
+    names: [
+      "Failed", "Weak", "Fair", "Passed", "Decent",
+      "Good", "Great", "Excellent", "Outstanding", "Perfect",
+    ],
+    materials: [
+      // 40 – Fair : cuivre
+      m("#f6c1a0", "#c8774a", "#8a4523", "#4a210c"),
+      // 50 – Passed : argent
+      m("#fbfcfd", "#c8d0da", "#8892a0", "#343c48", { edge: "#a3adba" }),
+      // 60 – Decent : bleu clair
+      m("#d6efff", "#7cc4f5", "#2f86c9", "#08304f"),
+      // 70 – Good : sarcelle sombre
+      m("#8fe0e0", "#0e9aa7", "#064b57", "#e6ffff", { dark: true }),
+      // 80 – Great : or
+      m("#fff4c2", "#e9bb2a", "#a37506", "#523700", { edge: "#d9a515" }),
+      // 90 – Excellent : platine
+      m("#ffffff", "#ebe7f7", "#b8afd9", "#3b3361", { edge: "#b4a9e0" }),
+      // 95 – Outstanding : obsidienne dorée
+      obsidian("#f2c94c"),
     ],
   },
 ]
@@ -357,13 +387,19 @@ export const STAT_THRESHOLDS = Object.fromEntries(
   STATS.map((stat) => [stat.key, stat.thresholds]),
 ) as Record<StatKey, readonly number[]>
 
+export function getStatTier(statKey: StatKey, value: number) {
+  const stat = STATS.find((s) => s.key === statKey)!
+  const { tier } = getProgress(value, stat.thresholds)
+  return { tier, name: stat.names[tier] }
+}
+
 /** Label, icon, units and tier names per stat, so other pages match the profile. */
 export const STAT_INFO = Object.fromEntries(
   STATS.map(({ key, label, icon, unit, names }) => [key, { label, icon, unit, names }]),
 ) as Record<StatKey, Pick<StatConfig, "label" | "icon" | "unit" | "names">>
 
 /** The badge of one stat at a given tier, with a full ring. Decorative. */
-export function StatBadge({ statKey, tier }: { statKey: StatKey; tier: number }) {
+export function StatBadge({ statKey, tier, size = "md",}: { statKey: StatKey; tier: number, size?: keyof typeof SIZES}) {
   const index = ALL_KEYS.indexOf(statKey)
   const holo = tier === 9
 
@@ -378,8 +414,8 @@ export function StatBadge({ statKey, tier }: { statKey: StatKey; tier: number })
         tier={tier}
         progress={tier > 0 ? 1 : 0}
         index={index}
-        sizeClass={SIZES.md.medal}
-        glyphClass={SIZES.md.glyph}
+        sizeClass={SIZES[size].medal}
+        glyphClass={SIZES[size].glyph}
       />
     </div>
   )
