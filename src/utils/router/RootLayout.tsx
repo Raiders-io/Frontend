@@ -1,6 +1,6 @@
 import { FooterComponent } from "@/components/FooterComponent"
 import TopNavBar from "@/components/TopNavBar"
-import { Outlet, useLocation } from "react-router-dom"
+import { Outlet, ScrollRestoration, useLocation } from "react-router-dom"
 import { Toaster } from "sonner"
 import { PATHS } from "@/utils/router/paths"
 import { useChatSocket } from "@/utils/hooks/use_chat"
@@ -21,6 +21,7 @@ export default function RootLayout() {
       />
       <Outlet />
       {!hideFooter && <FooterComponent />}
+      <ScrollRestoration />
     </div>
   )
 }
