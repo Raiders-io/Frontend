@@ -6,12 +6,7 @@ import type { Message } from '@/utils/types/chat'
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { conversationsQueryKey } from '@/services/chat_service'
-import { changePageChat } from '@/utils/router/changePage'
 
-/**
- * Owns the socket connection and its incoming-event listeners.
- * Mount once, at app level (RootLayout), so events are handled on every page.
- */
 export function useChatSocket() {
   const token = useAuthStore((s) => s.token)
   const queryClient = useQueryClient()
@@ -28,12 +23,10 @@ export function useChatSocket() {
     socket.auth = { token }
     socket.connect()
 
-    // A conversation is only created from "message a friend", so open it right away.
     const onCreated = ({ conversationId }: { conversationId: number }) => {
       socket.emit('conversation:join', { conversationId })
       queryClient.invalidateQueries({ queryKey: conversationsQueryKey })
       setActiveConversation(conversationId)
-      changePageChat()
     }
     const onReceived = (message: Message) => addMessage(message)
     const onError = ({ message }: { message: string }) => toast.error(message)
@@ -66,7 +59,6 @@ export function useChatSocket() {
   }, [token, addMessage, queryClient, setActiveConversation])
 }
 
-/** Emit-only actions. Incoming events are handled by useChatSocket. */
 export function useChat() {
   const createConversation = useCallback(
     (participantIds: string[]) =>
