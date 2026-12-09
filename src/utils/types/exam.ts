@@ -41,6 +41,7 @@ export type ExamSearchParams = {
   limit?: number
   q: string
   lesson_related_id?: string
+  author_id?: string
 }
 
 export type PaginatedExamResponse = {

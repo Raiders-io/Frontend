@@ -1,11 +1,13 @@
 
+import ExamCard from "../exam/ExamCard"
 import LessonCard from "../lesson/LessonCard"
 import { CarouselSection } from "./CarrouselSection"
-import { useCreatedLessons} from "@/services/user/user_queries"
+import { useCreatedExams, useCreatedLessons } from "@/services/user/user_queries"
 import { LessonSubscribeButton } from "./LessonSubscribeButton"
 
 export function CreatedContent({ userId }: { userId: string }) {
   const lessons = useCreatedLessons(userId)
+  const exams = useCreatedExams(userId)
 
   return (
     <div className="space-y-10">
@@ -26,6 +28,14 @@ export function CreatedContent({ userId }: { userId: string }) {
             }
           />
         )}
+      />
+      <CarouselSection
+        title="Exams created"
+        getKey={(e) => e.id}
+        query={exams}
+        emptyText="No exams created yet."
+        errorText="Failed to load exams."
+        renderItem={(exam) => <ExamCard exam={exam} />}
       />
     </div>
   )
