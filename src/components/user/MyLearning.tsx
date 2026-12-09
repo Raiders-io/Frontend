@@ -1,21 +1,27 @@
-import type { ReactNode } from "react"
-import { CalendarCheck, CalendarClock, FileText, Trophy } from "lucide-react"
+import { useState, type ReactNode } from "react"
+import { CalendarCheck, CalendarClock, FileText, Loader2, Trophy } from "lucide-react"
+import { toast } from "sonner"
 import { useCompletedLessons, useOngoingLessons } from "@/services/user/user_queries"
 import { useLesson } from "@/services/lesson_service"
-import { formatDate } from "../../pages/user/utils"
+import { useExam } from "@/services/exam_service"
+import { examApi } from "@/utils/lib/exam_api/requests"
+import { changePageLessonView, changePageExamPaper } from "@/utils/router/changePage"
+import { cn } from "@/utils/lib/shadcn"
 import { CarouselSection } from "@/components/user/CarrouselSection"
+import { StatBadge, getStatTier } from "@/components/user/ProfileStats"
 import LessonCard from "@/components/lesson/LessonCard"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { StatBadge, getStatTier } from "@/components/user/ProfileStats"
-import { changePageLessonView, changePageExamPaper } from "@/utils/router/changePage"
-import { cn } from "@/utils/lib/shadcn"
-import { useExam } from "@/services/exam_service"
+import { formatDate } from "../../pages/user/utils"
 
 type LessonData = NonNullable<ReturnType<typeof useLesson>["data"]>
 
-function getFrameClass(score?: number | null) {
+function normalizeScore(score: number) {
+  return Math.min(100, Math.max(0, Math.round(score)))
+}
+
+function getFrameClass(score: number | null) {
   if (score == null) return "border-border bg-muted/30"
   const { tier } = getStatTier("examScore", score)
   if (tier === 9) return "border-fuchsia-400/50 bg-gradient-to-r from-fuchsia-500/10 via-amber-400/10 to-sky-400/10"
@@ -39,84 +45,84 @@ function LessonCardById({
 }
 
 function ScoreMedal({ score }: { score: number }) {
-  const value = Math.min(100, Math.max(0, Math.round(score)))
-  const { tier, name } = getStatTier("examScore", value)
+  const { tier, name } = getStatTier("examScore", score)
 
   return (
-    <div
-      className="flex shrink-0 flex-col items-center gap-0.5"
-      title={name}
-    >
+    <div className="flex shrink-0 items-center gap-1" title={name}>
       <StatBadge statKey="examScore" tier={tier} size="sm" />
-      <span className="text-xs font-semibold tabular-nums leading-none">{value}%</span>
+      <span className="text-xs leading-none font-semibold tabular-nums">{score}%</span>
     </div>
   )
 }
 
 function CompletedActions({
-  lesson,
   completedAt,
   scorePercent,
   examId,
 }: {
-  lesson: LessonData
   completedAt: string
   scorePercent?: number | null
   examId: string
 }) {
   const { data: exam, isLoading } = useExam(examId)
+  const [isStarting, setIsStarting] = useState(false)
+
   const examTitle = exam?.title ?? (isLoading ? "…" : "Exam")
+  // Normalized once so the frame and the medal always agree on the tier
+  const score = scorePercent == null ? null : normalizeScore(scorePercent)
+
+  async function openPaper() {
+    setIsStarting(true)
+    try {
+      const { data } = await examApi.startPaper(examId)
+      changePageExamPaper(data.id)
+    } catch {
+      toast.error("Couldn't launch exam paper")
+    } finally {
+      setIsStarting(false)
+    }
+  }
 
   return (
-    <div className="flex w-full min-w-0 flex-col gap-2">
-      <div
-        className={cn(
-          "flex items-center justify-between gap-3 rounded-lg border px-3 py-2",
-          getFrameClass(scorePercent),
-        )}
+    <div
+      className={cn(
+        "flex w-full min-w-0 items-center gap-2 rounded-md border px-2 py-1",
+        getFrameClass(score),
+      )}
+    >
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-xs leading-tight font-medium" title={examTitle}>
+          {examTitle}
+        </p>
+        <p className="text-muted-foreground mt-0.5 flex items-center gap-1 text-[10px] leading-none">
+          <CalendarCheck className="size-3 shrink-0" />
+          {formatDate(completedAt)}
+        </p>
+      </div>
+
+      {score != null ? (
+        <ScoreMedal score={score} />
+      ) : (
+        <span className="text-muted-foreground flex shrink-0 items-center gap-1 text-xs">
+          <Trophy className="size-3.5" />
+          No score
+        </span>
+      )}
+
+      <Button
+        size="sm"
+        variant="outline"
+        className="h-7 shrink-0 gap-1 px-2 text-xs"
+        disabled={isStarting}
+        onClick={openPaper}
       >
-        <div className="min-w-0 flex-1">
-          <p className="text-muted-foreground text-[10px] leading-none font-medium tracking-wide uppercase">
-            Exam
-          </p>
-          <p className="mt-1 truncate text-sm leading-tight font-medium" title={examTitle}>
-            {examTitle}
-          </p>
-          <p className="text-muted-foreground mt-1 flex items-center gap-1 text-[11px] leading-none">
-            <CalendarCheck className="size-3" />
-            {formatDate(completedAt)}
-          </p>
-        </div>
-
-        {scorePercent != null ? (
-          <ScoreMedal score={scorePercent} />
+        {isStarting ? (
+          <Loader2 className="size-3.5 animate-spin" />
         ) : (
-          <span className="text-muted-foreground flex shrink-0 items-center gap-1 text-xs">
-            <Trophy className="size-3.5" />
-            No score
-          </span>
-        )}
-      </div>
-
-      <div className="grid grid-cols-2 gap-2">
-        <Button
-          size="sm"
-          variant="ghost"
-          className="h-8 w-full text-xs"
-          onClick={() => changePageLessonView(lesson.author.username, lesson.slug)}
-        >
-          Lesson
-        </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          className="h-8 w-full gap-1.5 text-xs"
-          onClick={() => changePageExamPaper(examId)}
-        >
           <FileText className="size-3.5" />
-          Paper
-        </Button>
-      </div>
+        )}
+        Paper
+      </Button>
     </div>
   )
 }
@@ -128,7 +134,7 @@ function OngoingActions({ lesson, startedAt }: { lesson: LessonData; startedAt: 
         <CalendarClock className="size-3" />
         Started {formatDate(startedAt)}
       </Badge>
-      <Button size="sm" onClick={() => changePageLessonView(lesson.author.username, lesson.slug)}>
+      <Button size="sm" className="h-7 text-xs" onClick={() => changePageLessonView(lesson.author.username, lesson.slug)}>
         Continue
       </Button>
     </div>
@@ -140,7 +146,7 @@ export function MyLearning() {
   const completed = useCompletedLessons()
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-6">
       <CarouselSection
         title="Ongoing lessons"
         query={ongoing}
@@ -163,9 +169,8 @@ export function MyLearning() {
         renderItem={(l) => (
           <LessonCardById
             lessonId={l.lessonId}
-            renderActions={(lesson) => (
+            renderActions={() => (
               <CompletedActions
-                lesson={lesson}
                 completedAt={l.completedAt}
                 scorePercent={l.scorePercent}
                 examId={l.examId}
