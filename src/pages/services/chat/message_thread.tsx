@@ -23,9 +23,9 @@ function formatDay(iso: string): string {
 	yesterday.setDate(today.getDate() - 1)
 
 	if (date.toDateString() === today.toDateString())
-		return "Aujourd'hui"
+		return "Today"
 	if (date.toDateString() === yesterday.toDateString())
-		return 'Hier'
+		return 'Yesterday'
 	return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })
 }
 
