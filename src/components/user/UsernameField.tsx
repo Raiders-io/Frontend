@@ -27,7 +27,7 @@ import {
 export function randomUsername() {
   const suffix = String(Math.floor(Math.random() * 100))
   const base = uniqueNamesGenerator({
-    dictionaries: [adjectives, animals, ],
+    dictionaries: [adjectives, animals],
     separator: "_",
     length: 2,
   })
@@ -86,6 +86,7 @@ export function UsernameField({
           id="username"
           autoComplete="off"
           autoFocus={autoFocus}
+          maxLength={USERNAME_MAX_LENGTH}
           aria-invalid={invalid}
           {...register("username")}
         />

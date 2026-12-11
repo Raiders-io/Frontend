@@ -1,4 +1,5 @@
 import type { FileObject } from "@/utils/types/object"
+import { useId } from "react"
 import type { FileListTableColumn } from "@/components/file-list/file-list-table-head-row"
 import { TableCell, TableRow } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
@@ -52,6 +53,7 @@ export default function FileListTableBodyRow({
     showVisibilityButton = true,
     showDeleteButton = true,
   } = actionSettings
+  const selectCheckboxId = useId()
 
   return (
     <TableRow
@@ -63,8 +65,10 @@ export default function FileListTableBodyRow({
       {columns.includes("Select") && (
         <TableCell className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
           <CustomCheckbox
+            id={selectCheckboxId}
             checked={isSelected}
             onCheckedChange={() => onSelect(file.name)}
+            aria-label={`Select ${file.name}`}
           />
         </TableCell>
       )}
@@ -109,8 +113,8 @@ export default function FileListTableBodyRow({
                 variant="outline"
                 size="sm"
                 onClick={(e) => {
-                  e.stopPropagation();
-                  onDownload(file.name);
+                  e.stopPropagation()
+                  onDownload(file.name)
                 }}
                 title={`Download ${file.name}`}
                 aria-label={`Download ${file.name}`}
@@ -123,11 +127,11 @@ export default function FileListTableBodyRow({
                 variant="outline"
                 size="sm"
                 onClick={(e) => {
-                  e.stopPropagation();
+                  e.stopPropagation()
                   onChangeVisibility(
                     file.name,
                     file.visibility === "public" ? "private" : "public",
-                  );
+                  )
                 }}
                 title={`Change visibility of ${file.name}`}
                 aria-label={`Change visibility of ${file.name}`}

@@ -39,6 +39,9 @@ export const SearchBarPreview = ({ isFocus }: SearchBarPreviewProps) => {
 
   return (
     <div
+      role="region"
+      aria-label="Search results"
+      aria-live="polite"
       className="absolute inset-x-0 top-full z-50 mt-2 rounded-md border bg-popover p-2 text-popover-foreground shadow-md"
       onMouseDown={(e) => e.preventDefault()} // keep focus in the input
     >

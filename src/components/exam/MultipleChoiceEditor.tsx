@@ -23,6 +23,7 @@ export function MultipleChoiceEditor({
     <>
       <div className="flex gap-2">
         <Input
+          name="exam-choice"
           value={currentChoice}
           onChange={(event) => onCurrentChoiceChange(event.target.value)}
           placeholder="Add an answer choice"
@@ -49,6 +50,7 @@ export function MultipleChoiceEditor({
               <label className="flex items-center gap-2 flex-1">
                 <input
                   type="checkbox"
+                  name={`choice-correct-${choice.id}`}
                   checked={choice.isCorrect}
                   onChange={() => onToggleChoice(choice.id)}
                 />

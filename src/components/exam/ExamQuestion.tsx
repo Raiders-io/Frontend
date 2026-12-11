@@ -43,6 +43,8 @@ export function ExamQuestion({
         <input
           className="mt-2 w-full rounded-md border p-2"
           type="text"
+          name={`answer-${question.id}`}
+          aria-label={`Answer to question ${number}`}
           value={answer}
           onChange={(event) => onAnswerChange(event.target.value)}
           placeholder="Answer..."

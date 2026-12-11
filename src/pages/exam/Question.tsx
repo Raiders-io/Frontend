@@ -79,8 +79,7 @@ export function CreateQuestion({ onAdd }: CreateQuestionProps) {
         type === "c_function" ? codeAnswer.trim() || undefined : undefined,
       referenceCode:
         type === "c_function" ? referenceCode.trim() || undefined : undefined,
-      description:
-        type === "c_function" ? description || undefined : undefined,
+      description: type === "c_function" ? description || undefined : undefined,
       answers:
         type === "written_answer" && answers.length > 0 ? answers : undefined,
       choices:
@@ -154,6 +153,7 @@ export function CreateQuestion({ onAdd }: CreateQuestionProps) {
   return (
     <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
       <Input
+        name="question-title"
         value={questionTitle}
         onChange={(event) => setQuestionTitle(event.target.value)}
         placeholder="Question"
@@ -163,6 +163,7 @@ export function CreateQuestion({ onAdd }: CreateQuestionProps) {
         setCurrentPoints={setCurrentPoints}
       />
       <select
+        name="question-type"
         className="border rounded-md p-2"
         value={type}
         onChange={(event) =>

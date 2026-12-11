@@ -1,6 +1,12 @@
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import CodeEditor from "@/components/exam/CodeEditor"
 import { toQuestion } from "@/utils/lib/exam_api/utils"
@@ -37,14 +43,18 @@ export default function ExamPaper({
         <CardHeader className="bg-muted/30">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="space-y-1">
-              <p className="text-sm font-medium text-muted-foreground">Exam paper</p>
-              <CardTitle className="text-2xl">{paper.exam?.title ?? "Untitled exam"}</CardTitle>
+              <p className="text-sm font-medium text-muted-foreground">
+                Exam paper
+              </p>
+              <CardTitle className="text-2xl">
+                {paper.exam?.title ?? "Untitled exam"}
+              </CardTitle>
               <CardDescription className="max-w-3xl text-sm leading-6">
                 {paper.exam?.description?.trim() ? (
-  <MarkdownContent content={paper.exam.description} />
-) : (
-  "No description provided."
-)}
+                  <MarkdownContent content={paper.exam.description} />
+                ) : (
+                  "No description provided."
+                )}
               </CardDescription>
               {paper.exam?.lessonRelatedId && (
                 <div className="pt-1">
@@ -63,7 +73,11 @@ export default function ExamPaper({
           const examQuestion = answer.examsQuestion
           if (!backendQuestion || !examQuestion) return null
 
-          const question = toQuestion(backendQuestion, index + 1, examQuestion.points)
+          const question = toQuestion(
+            backendQuestion,
+            index + 1,
+            examQuestion.points,
+          )
           const currentAnswer = answers[answer.id] ?? ""
 
           return (
@@ -72,9 +86,12 @@ export default function ExamPaper({
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="space-y-1">
                     <p className="text-sm text-muted-foreground">
-                      Question {index + 1} · {question.points} point{question.points > 1 ? "s" : ""}
+                      Question {index + 1} · {question.points} point
+                      {question.points > 1 ? "s" : ""}
                     </p>
-                    <CardTitle className="text-lg leading-7">{question.title}</CardTitle>
+                    <CardTitle className="text-lg leading-7">
+                      {question.title}
+                    </CardTitle>
                   </div>
                   <Badge variant="outline">
                     {question.type === "multiple_choice"
@@ -87,12 +104,16 @@ export default function ExamPaper({
               </CardHeader>
               <CardContent>
                 <fieldset className="flex flex-col gap-4">
-                  <legend className="sr-only">Answer for question {index + 1}</legend>
+                  <legend className="sr-only">
+                    Answer for question {index + 1}
+                  </legend>
 
                   {question.type === "multiple_choice" && (
                     <div className="grid gap-2">
                       {question.choices?.map((choice) => {
-                        const checked = selectedChoices(currentAnswer).includes(choice.text)
+                        const checked = selectedChoices(currentAnswer).includes(
+                          choice.text,
+                        )
                         return (
                           <label
                             key={choice.id}
@@ -104,11 +125,18 @@ export default function ExamPaper({
                               value={choice.text}
                               checked={checked}
                               onChange={(event) => {
-                                const currentChoices = selectedChoices(currentAnswer)
+                                const currentChoices =
+                                  selectedChoices(currentAnswer)
                                 const nextChoices = event.target.checked
                                   ? [...currentChoices, choice.text]
-                                  : currentChoices.filter((selectedChoice) => selectedChoice !== choice.text)
-                                onAnswerChange(answer.id, JSON.stringify(nextChoices))
+                                  : currentChoices.filter(
+                                      (selectedChoice) =>
+                                        selectedChoice !== choice.text,
+                                    )
+                                onAnswerChange(
+                                  answer.id,
+                                  JSON.stringify(nextChoices),
+                                )
                               }}
                             />
                             <span>{choice.text}</span>
@@ -122,8 +150,12 @@ export default function ExamPaper({
                     <Input
                       className="h-11"
                       type="text"
+                      name={`answer-${answer.id}`}
+                      aria-label={`Answer for question ${index + 1}`}
                       value={currentAnswer}
-                      onChange={(event) => onAnswerChange(answer.id, event.target.value)}
+                      onChange={(event) =>
+                        onAnswerChange(answer.id, event.target.value)
+                      }
                       placeholder="Type your answer..."
                     />
                   )}
@@ -132,7 +164,9 @@ export default function ExamPaper({
                     <div className="space-y-3">
                       {question.description && (
                         <div className="space-y-1">
-                          <p className="text-sm font-medium">Subject / examples</p>
+                          <p className="text-sm font-medium">
+                            Subject / examples
+                          </p>
                           <pre className="max-h-56 overflow-auto whitespace-pre-wrap rounded-md border bg-muted/40 p-3 text-sm">
                             {question.description}
                           </pre>

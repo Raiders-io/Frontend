@@ -17,6 +17,8 @@ export const SearchBarInput = React.forwardRef<
       ref={ref}
       value={query}
       onChange={(e) => setQuery(e.target.value)}
+      aria-label="Search"
+      name="search"
       {...props}
     />
   )

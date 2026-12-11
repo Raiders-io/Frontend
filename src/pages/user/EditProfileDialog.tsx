@@ -58,6 +58,9 @@ const BACKGROUND_ASPECT = 3
 const BACKGROUND_MIN_SIZE = { width: 600, height: 200 }
 const BACKGROUND_MAX_OUTPUT = 2400 // 2400x800, above the 1200x400 output
 
+const FIRST_NAME_MAX_LENGTH = 30
+const LAST_NAME_MAX_LENGTH = 30
+
 const BIO_MAX_LENGTH = 5000
 
 const BIO_MIN_HEIGHT = 96
@@ -153,13 +156,13 @@ const schema = z.object({
   firstname: z
     .string()
     .trim()
-    .max(30, "Maximum 30 characters")
+    .max(FIRST_NAME_MAX_LENGTH, `Maximum ${FIRST_NAME_MAX_LENGTH} characters`)
     .optional()
     .or(z.literal("")),
   lastname: z
     .string()
     .trim()
-    .max(30, "Maximum 30 characters")
+    .max(LAST_NAME_MAX_LENGTH, `Maximum ${LAST_NAME_MAX_LENGTH} characters`)
     .optional()
     .or(z.literal("")),
   bio: z
@@ -463,6 +466,7 @@ export function EditProfileDialog({ me }: { me: PrivateProfile }) {
                       <FieldLabel htmlFor="firstname">First name</FieldLabel>
                       <Input
                         id="firstname"
+                        maxLength={FIRST_NAME_MAX_LENGTH}
                         aria-invalid={!!errors.firstname}
                         aria-describedby="firstname-message"
                         {...register("firstname")}
@@ -475,6 +479,7 @@ export function EditProfileDialog({ me }: { me: PrivateProfile }) {
                       <FieldLabel htmlFor="lastname">Last name</FieldLabel>
                       <Input
                         id="lastname"
+                        maxLength={LAST_NAME_MAX_LENGTH}
                         aria-invalid={!!errors.lastname}
                         aria-describedby="lastname-message"
                         {...register("lastname")}
@@ -511,6 +516,7 @@ export function EditProfileDialog({ me }: { me: PrivateProfile }) {
                             {...field}
                             id="bio"
                             rows={4}
+                            maxLength={BIO_MAX_LENGTH}
                             aria-invalid={fieldState.invalid}
                             aria-describedby="bio-message"
                             className="max-h-32 resize-none overflow-y-auto sm:hidden"
