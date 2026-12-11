@@ -30,6 +30,7 @@ export function ChooseQuestionWeight({
       ))}
       <Input
         type="number"
+        name="question-weight-custom"
         min={1}
         max={999}
         placeholder="N"

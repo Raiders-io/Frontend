@@ -20,6 +20,7 @@ export function ExamTagsInput({
     <>
       <div className="flex gap-2">
         <Input
+          id="exam-tag-input"
           value={value}
           onChange={(event) => onChange(event.target.value)}
           placeholder="Add a tag"

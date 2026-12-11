@@ -20,6 +20,7 @@ export function ExactAnswerEditor({
     <>
       <div className="flex gap-2">
         <Input
+          name="exam-accepted-answer"
           value={currentAnswer}
           onChange={(event) => onCurrentAnswerChange(event.target.value)}
           placeholder="Add a possible answer"

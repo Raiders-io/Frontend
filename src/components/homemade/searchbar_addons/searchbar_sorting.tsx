@@ -32,24 +32,26 @@ export const SearchBarSorting = ({
   options,
   onSortChange,
 }: SearchBarSortingProps) => {
-  const [sorting, setSorting] = useState<SearchSortValue>(value?.value || options[0].value)
+  const [sorting, setSorting] = useState<SearchSortValue>(
+    value?.value || options[0].value,
+  )
   const [isAscending, setIsAscending] = useState<boolean>(true)
 
   const handleSortChange = (value: SearchSortValue) => {
     setSorting(value)
-    onSortChange({value, isAscending})
+    onSortChange({ value, isAscending })
   }
 
   const handleOrderChange = () => {
     setIsAscending(!isAscending)
-    onSortChange({value: sorting, isAscending: !isAscending})
+    onSortChange({ value: sorting, isAscending: !isAscending })
   }
 
   return (
     <div className={className}>
       <Popover>
         <PopoverTrigger asChild className="p-1">
-          <Button variant="ghost">
+          <Button variant="ghost" aria-label="Sorting options">
             <ChevronDown />
           </Button>
         </PopoverTrigger>
@@ -70,7 +72,12 @@ export const SearchBarSorting = ({
                 </SelectGroup>
               </SelectContent>
             </Select>
-            <Button className="p-3.5" onClick={handleOrderChange}>
+            <Button
+              className="p-3.5"
+              onClick={handleOrderChange}
+              aria-label="Sort order"
+              aria-pressed={isAscending}
+            >
               {isAscending ? <ChevronUp /> : <ChevronDown />}
             </Button>
           </div>

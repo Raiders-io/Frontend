@@ -422,6 +422,7 @@ export default function FileListWidget({
         <input
           ref={fileInputRef}
           type="file"
+          name="files"
           multiple
           accept={SUPPORTED_FILE_EXTENSIONS.map(
             (extension) => `.${extension}`,
