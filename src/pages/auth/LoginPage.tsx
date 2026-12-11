@@ -15,7 +15,7 @@ import { useAuthStore } from "@/utils/stores/auth_store"
 import { AuthLayout } from "@/pages/auth/AuthLayout"
 import { changePageHome } from "@/utils/router/changePage"
 import { PATHS } from "@/utils/router/paths"
-import { emailSchema, passwordSchema } from "@/utils/schema/authSchema"
+import { emailSchema } from "@/utils/schema/authSchema"
 
 /* -------------------------------------------------------------------------- */
 /*  Validation                                                                */
@@ -25,7 +25,7 @@ import { emailSchema, passwordSchema } from "@/utils/schema/authSchema"
 // accounts, other password policies) and tells attackers the rules.
 const loginSchema = z.object({
   email: emailSchema,
-  password: passwordSchema,
+  password: z.string().min(1, "Enter your password."),
 })
 
 type LoginForm = z.infer<typeof loginSchema>

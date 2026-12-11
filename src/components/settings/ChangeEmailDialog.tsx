@@ -10,14 +10,14 @@ import { FormDialog } from "@/components/FormDialog"
 import { FormField } from "@/components/FormField"
 import { authService } from "@/services/auth_service"
 import { useAuthStore } from "@/utils/stores/auth_store"
-import { emailSchema, passwordSchema } from "@/utils/schema/authSchema"
+import { emailSchema } from "@/utils/schema/authSchema"
 import { getErrorStatus } from "@/utils/utils/misc"
 
 const makeSchema = (currentEmail: string) =>
   z
     .object({
       email: emailSchema,
-      password: passwordSchema.min(1, "Enter your password to confirm."),
+      password: z.string().min(1, "Enter your password to confirm."),
     })
     .refine((d) => d.email !== currentEmail.trim().toLowerCase(), {
       message: "This is already your email address.",
