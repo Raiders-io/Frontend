@@ -7,16 +7,13 @@ import { PasswordInput } from "@/components/auth/PasswordInput"
 import { FormDialog } from "@/components/FormDialog"
 import { FormField } from "@/components/FormField"
 import { authService } from "@/services/auth_service"
-import {
-  PASSWORD_MIN_LENGTH,
-  newPasswordSchema,
-} from "@/utils/schema/authSchema"
+import { PASSWORD_MIN_LENGTH, passwordSchema } from "@/utils/schema/authSchema"
 
 const schema = z
   .object({
-    currentPassword: z.string().min(1, "Enter your current password."),
-    password: newPasswordSchema,
-    passwordConfirmation: z.string().min(1, "Confirm your new password."),
+    currentPassword: passwordSchema.min(1, "Enter your current password."),
+    password: passwordSchema,
+    passwordConfirmation: passwordSchema.min(1, "Confirm your new password."),
   })
   .refine((d) => d.password === d.passwordConfirmation, {
     message: "Passwords don't match.",
@@ -84,14 +81,18 @@ export function ChangePasswordDialog() {
           },
         }}
       >
-        {(control) => <PasswordInput {...control} autoComplete="new-password" />}
+        {(control) => (
+          <PasswordInput {...control} autoComplete="new-password" />
+        )}
       </FormField>
 
       <FormField<PasswordForm>
         name="passwordConfirmation"
         label="Confirm new password"
       >
-        {(control) => <PasswordInput {...control} autoComplete="new-password" />}
+        {(control) => (
+          <PasswordInput {...control} autoComplete="new-password" />
+        )}
       </FormField>
     </FormDialog>
   )

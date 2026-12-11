@@ -9,17 +9,16 @@ import { z } from "zod"
 export const PASSWORD_MIN_LENGTH = 8
 
 export const emailSchema = z
-  .string()
-  .trim()
-  .toLowerCase()
-  .min(1, "Enter your email address.")
   .email("This email address looks invalid (e.g. name@example.com).")
+  .trim()
+  .min(1, "Enter your email address.")
+  .max(254, "Email address is too long.")
+  .toLowerCase()
 
-/** A password being chosen (not one being typed to sign in: no length rule there). */
-export const newPasswordSchema = z
+export const passwordSchema = z
   .string()
-  .min(1, "Choose a password.")
   .min(
     PASSWORD_MIN_LENGTH,
     `Your password must be at least ${PASSWORD_MIN_LENGTH} characters long.`,
   )
+  .max(32, "Password is too long.")

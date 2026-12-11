@@ -22,22 +22,27 @@ import { useAuthStore } from "@/utils/stores/auth_store"
 import { AuthLayout } from "@/pages/auth/AuthLayout"
 import { changePageChooseUsername } from "@/utils/router/changePage"
 import { PATHS } from "@/utils/router/paths"
-import { emailSchema, newPasswordSchema } from "@/utils/schema/authSchema"
+import {
+  PASSWORD_MIN_LENGTH,
+  emailSchema,
+  passwordSchema,
+} from "@/utils/schema/authSchema"
 
 /* -------------------------------------------------------------------------- */
 /*  Validation                                                                */
 /* -------------------------------------------------------------------------- */
 
-const PASSWORD_MIN_LENGTH = 8
-
 const signupSchema = z
   .object({
     email: emailSchema,
-    password: newPasswordSchema,
-    passwordConfirmation: z.string().min(1, "Confirm your password."),
+    password: passwordSchema,
+    passwordConfirmation: passwordSchema.min(1, "Confirm your password."),
     ageConfirmed: z
       .boolean()
-      .refine((v) => v, "You must be at least 18 years old to create an account."),
+      .refine(
+        (v) => v,
+        "You must be at least 18 years old to create an account.",
+      ),
     termsAccepted: z
       .boolean()
       .refine((v) => v, "Accept the terms of service to continue."),
@@ -47,6 +52,10 @@ const signupSchema = z
         (v) => v,
         "You must agree not to use the service for prohibited activities.",
       ),
+  })
+  .refine((data) => data.password !== data.email, {
+    message: "You can't use your email as your password.",
+    path: ["password"],
   })
   .refine((data) => data.password === data.passwordConfirmation, {
     message: "Passwords don't match.",
@@ -88,7 +97,9 @@ const banner = (message: string): SignupFailure => ({ kind: "banner", message })
  */
 function parseSignupError(error: unknown): SignupFailure {
   if (!isAxiosError<ApiErrorBody>(error)) {
-    return banner("Something unexpected happened. Please try again in a moment.")
+    return banner(
+      "Something unexpected happened. Please try again in a moment.",
+    )
   }
 
   const { response } = error
@@ -96,7 +107,9 @@ function parseSignupError(error: unknown): SignupFailure {
   // No response: network down, server offline or timeout.
   if (!response) {
     return error.code === "ECONNABORTED" || error.code === "ETIMEDOUT"
-      ? banner("The server is taking too long to respond. Please try again in a moment.")
+      ? banner(
+          "The server is taking too long to respond. Please try again in a moment.",
+        )
       : banner(
           "Can't reach the server. Check your internet connection and try again.",
         )
@@ -112,7 +125,9 @@ function parseSignupError(error: unknown): SignupFailure {
   }
 
   if (status === 400 || status === 422) {
-    const failure: Extract<SignupFailure, { kind: "fields" }> = { kind: "fields" }
+    const failure: Extract<SignupFailure, { kind: "fields" }> = {
+      kind: "fields",
+    }
 
     for (const apiError of data?.errors ?? []) {
       if (apiError.field === "email" && !failure.email) {
@@ -135,7 +150,9 @@ function parseSignupError(error: unknown): SignupFailure {
   }
 
   if (status === 429) {
-    return banner("Too many attempts. Please wait a moment before trying again.")
+    return banner(
+      "Too many attempts. Please wait a moment before trying again.",
+    )
   }
 
   if (status >= 500) {
@@ -155,9 +172,7 @@ const inlineLinkClass =
   "font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground"
 
 type ConsentName =
-  | "ageConfirmed"
-  | "termsAccepted"
-  | "prohibitedActivitiesAccepted"
+  "ageConfirmed" | "termsAccepted" | "prohibitedActivitiesAccepted"
 
 function ConsentField({
   control,
@@ -242,7 +257,11 @@ export default function SignupPage() {
   const onSubmit = async ({ email, password }: SignupForm) => {
     setFormError(null)
     try {
-      const response = await authService.signup({ email, password, passwordConfirmation})
+      const response = await authService.signup({
+        email,
+        password,
+        passwordConfirmation,
+      })
       setAuth(response.data.user, response.data.token)
       changePageChooseUsername()
     } catch (error) {
@@ -288,7 +307,10 @@ export default function SignupPage() {
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-2">
         {/* Email */}
         <div className="space-y-1.5">
-          <Label htmlFor="email" className="text-xs font-medium text-foreground">
+          <Label
+            htmlFor="email"
+            className="text-xs font-medium text-foreground"
+          >
             Email
           </Label>
           <Input
@@ -347,7 +369,10 @@ export default function SignupPage() {
               {errors.password.message}
             </FormMessage>
           ) : (
-            <FormMessage id="password-message" tone={isLengthOk ? "success" : "muted"}>
+            <FormMessage
+              id="password-message"
+              tone={isLengthOk ? "success" : "muted"}
+            >
               {isLengthOk && <Check className="size-3" aria-hidden />}
               At least {PASSWORD_MIN_LENGTH} characters.
             </FormMessage>
