@@ -11,7 +11,7 @@ import { PASSWORD_MIN_LENGTH, passwordSchema } from "@/utils/schema/authSchema"
 
 const schema = z
   .object({
-    currentPassword: passwordSchema.min(1, "Enter your current password."),
+    currentPassword: z.string().min(1, "Enter your current password."),
     password: passwordSchema,
     passwordConfirmation: passwordSchema.min(1, "Confirm your new password."),
   })
