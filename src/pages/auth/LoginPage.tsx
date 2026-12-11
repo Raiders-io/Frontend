@@ -15,6 +15,7 @@ import { useAuthStore } from "@/utils/stores/auth_store"
 import { AuthLayout } from "@/pages/auth/AuthLayout"
 import { changePageHome } from "@/utils/router/changePage"
 import { PATHS } from "@/utils/router/paths"
+import { emailSchema, passwordSchema } from "@/utils/schema/authSchema"
 
 /* -------------------------------------------------------------------------- */
 /*  Validation                                                                */
@@ -23,13 +24,8 @@ import { PATHS } from "@/utils/router/paths"
 // No minimum length on login: it only blocks legitimate users (older
 // accounts, other password policies) and tells attackers the rules.
 const loginSchema = z.object({
-  email: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .min(1, "Enter your email address.")
-    .email("This email address looks invalid (e.g. name@example.com)."),
-  password: z.string().min(1, "Enter your password."),
+  email: emailSchema,
+  password: passwordSchema,
 })
 
 type LoginForm = z.infer<typeof loginSchema>
@@ -56,7 +52,9 @@ const failure = (message: string, isCredentials = false): LoginFailure => ({
  */
 function parseLoginError(error: unknown): LoginFailure {
   if (!isAxiosError(error)) {
-    return failure("Something unexpected happened. Please try again in a moment.")
+    return failure(
+      "Something unexpected happened. Please try again in a moment.",
+    )
   }
 
   const { response } = error
@@ -64,8 +62,12 @@ function parseLoginError(error: unknown): LoginFailure {
   // No response: network down, server offline or timeout.
   if (!response) {
     return error.code === "ECONNABORTED" || error.code === "ETIMEDOUT"
-      ? failure("The server is taking too long to respond. Please try again in a moment.")
-      : failure("Can't reach the server. Check your internet connection and try again.")
+      ? failure(
+          "The server is taking too long to respond. Please try again in a moment.",
+        )
+      : failure(
+          "Can't reach the server. Check your internet connection and try again.",
+        )
   }
 
   const { status } = response
@@ -74,10 +76,14 @@ function parseLoginError(error: unknown): LoginFailure {
     return failure("Incorrect email or password.", true)
   }
   if (status === 429) {
-    return failure("Too many attempts. Please wait a moment before trying again.")
+    return failure(
+      "Too many attempts. Please wait a moment before trying again.",
+    )
   }
   if (status >= 500) {
-    return failure("Something went wrong on our side. Please try again in a moment.")
+    return failure(
+      "Something went wrong on our side. Please try again in a moment.",
+    )
   }
   return failure("Sign in failed. Please try again in a moment.")
 }
@@ -151,7 +157,10 @@ export default function LoginPage() {
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-2">
         {/* Email */}
         <div className="space-y-1.5">
-          <Label htmlFor="email" className="text-xs font-medium text-foreground">
+          <Label
+            htmlFor="email"
+            className="text-xs font-medium text-foreground"
+          >
             Email
           </Label>
           <Input
