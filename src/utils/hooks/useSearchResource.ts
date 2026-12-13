@@ -45,10 +45,27 @@ export function useSearchResource({
   const isUserSearch = resource === "user"
   const isLessonSearch = !isExamSearch && !isFileSearch && !isUserSearch
 
-  const lessonSearch = useSearchLesson({ query, limit, enabled: enabled && isLessonSearch })
-  const examSearch = useSearchExam({ query, limit, enabled: enabled && isExamSearch, useMock })
-  const fileSearch = useSearchFiles({ query, limit, enabled: enabled && isFileSearch })
-  const userSearch = useSearchUser({ query, limit, enabled: enabled && isUserSearch })
+  const lessonSearch = useSearchLesson({
+    query,
+    limit,
+    enabled: enabled && isLessonSearch,
+  })
+  const examSearch = useSearchExam({
+    query,
+    limit,
+    enabled: enabled && isExamSearch,
+    useMock,
+  })
+  const fileSearch = useSearchFiles({
+    query,
+    limit,
+    enabled: enabled && isFileSearch,
+  })
+  const userSearch = useSearchUser({
+    query,
+    limit,
+    enabled: enabled && isUserSearch,
+  })
 
   const active = isExamSearch
     ? examSearch

@@ -11,7 +11,7 @@ This project is the frontend for the project [Transcendence](https://github.com/
 ## Features
 
 - Interface to interact with a lot of routes from the services
-- View Lessons through file preview directly in the browser 
+- View Lessons through file preview directly in the browser
 - In-browser chat application
 
 ## AI / LLM Usage

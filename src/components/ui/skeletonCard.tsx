@@ -22,8 +22,7 @@ const TAG_WIDTHS = ["w-14", "w-10", "w-16", "w-12", "w-14"]
  * surface per variant) so the layout doesn't jump when the real cards load.
  */
 const skeletonBase: Record<Variant, string> = {
-  default:
-    "relative w-full min-w-0 h-80 flex-col gap-2 overflow-hidden py-3",
+  default: "relative w-full min-w-0 h-80 flex-col gap-2 overflow-hidden py-3",
   preview:
     "relative w-full min-w-0 min-h-20 flex-row flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3",
   small:
@@ -38,7 +37,10 @@ function TagSkeletons({ count }: { count: number }) {
       {Array.from({ length: count }).map((_, index) => (
         <Skeleton
           key={index}
-          className={cn("h-5 rounded-full", TAG_WIDTHS[index % TAG_WIDTHS.length])}
+          className={cn(
+            "h-5 rounded-full",
+            TAG_WIDTHS[index % TAG_WIDTHS.length],
+          )}
         />
       ))}
     </>

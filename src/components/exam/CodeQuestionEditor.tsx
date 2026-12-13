@@ -37,9 +37,9 @@ export function CodeQuestionEditor({
         <AlertDescription className="space-y-2">
           <p>
             This feature evaluates function output only. Please include a{" "}
-            <code>description.txt</code> file containing the exercise statement and
-            examples, and provide a <code>main.c</code> example that compiles with
-            your reference function.
+            <code>description.txt</code> file containing the exercise statement
+            and examples, and provide a <code>main.c</code> example that
+            compiles with your reference function.
           </p>
           <Collapsible>
             <CollapsibleTrigger className="inline-flex items-center gap-1 font-medium text-foreground underline-offset-3 hover:underline">
@@ -55,8 +55,8 @@ export function CodeQuestionEditor({
                 ))}
               </ul>
               <p className="mt-2 text-sm">
-                Only <code>write()</code> is allowed for output. Other standard library
-                functions and system calls are not permitted.
+                Only <code>write()</code> is allowed for output. Other standard
+                library functions and system calls are not permitted.
               </p>
             </CollapsibleContent>
           </Collapsible>
@@ -88,11 +88,16 @@ export function CodeQuestionEditor({
         id="c-description-file"
         type="file"
         accept=".txt,text/plain"
-        onChange={(event) => onDescriptionFileChange(event.target.files?.[0] ?? null)}
+        onChange={(event) =>
+          onDescriptionFileChange(event.target.files?.[0] ?? null)
+        }
         aria-label="Upload description file"
       />
 
-      <Button type="submit" disabled={!mainFile || !referenceFile || !descriptionFile}>
+      <Button
+        type="submit"
+        disabled={!mainFile || !referenceFile || !descriptionFile}
+      >
         Submit
       </Button>
     </div>

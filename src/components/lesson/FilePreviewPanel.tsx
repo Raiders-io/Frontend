@@ -8,13 +8,7 @@ import { objectService } from "@/services/object_service"
 import type { file as FileItem } from "@/utils/types/lesson"
 
 type PreviewKind =
-  | "image"
-  | "pdf"
-  | "video"
-  | "audio"
-  | "markdown"
-  | "text"
-  | "unsupported"
+  "image" | "pdf" | "video" | "audio" | "markdown" | "text" | "unsupported"
 
 type ViewState =
   | { status: "loading" }
@@ -32,7 +26,12 @@ function previewKindOf(mimeType: string, filename: string): PreviewKind {
   if (mime === "application/pdf") return "pdf"
   if (mime.startsWith("video/")) return "video"
   if (mime.startsWith("audio/")) return "audio"
-  if (mime === "text/html" || mime === "application/xhtml+xml" || ext === "html" || ext === "htm")
+  if (
+    mime === "text/html" ||
+    mime === "application/xhtml+xml" ||
+    ext === "html" ||
+    ext === "htm"
+  )
     return "unsupported"
   if (mime.includes("markdown") || ext === "md") return "markdown"
   if (mime === "application/x-tex" || ext === "tex") return "text"
@@ -40,7 +39,8 @@ function previewKindOf(mimeType: string, filename: string): PreviewKind {
     if (ext === "md") return "markdown"
     if (ext === "txt" || ext === "tex") return "text"
   }
-  if (mime.startsWith("text/") || mime.includes("json") || mime.includes("xml")) return "text"
+  if (mime.startsWith("text/") || mime.includes("json") || mime.includes("xml"))
+    return "text"
   return "unsupported"
 }
 
@@ -104,7 +104,11 @@ export default function FilePreviewPanel({
   return (
     <div className="flex h-full min-h-0 flex-col p-3">
       <div className="flex min-h-0 flex-1 flex-col overflow-auto rounded-md border bg-muted/20 p-3">
-        <PreviewBody state={state} filename={filename} onDownload={() => onDownload(file)} />
+        <PreviewBody
+          state={state}
+          filename={filename}
+          onDownload={() => onDownload(file)}
+        />
       </div>
     </div>
   )
@@ -183,7 +187,12 @@ function PreviewBody({
         <div className="flex flex-col items-center justify-center gap-3 py-16 text-center text-sm text-muted-foreground">
           <FileQuestion className="h-8 w-8" />
           <p>No preview is available for this file type.</p>
-          <Button variant="outline" size="sm" onClick={onDownload} className="gap-1.5">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={onDownload}
+            className="gap-1.5"
+          >
             <Download className="h-4 w-4" />
             Download instead
           </Button>

@@ -31,7 +31,7 @@ import {
   SettingsIcon,
   UserIcon,
   UserPlusIcon,
-  GraduationCap
+  GraduationCap,
 } from "lucide-react"
 import {
   changePageChat,
@@ -205,7 +205,7 @@ function LogOutItem() {
           onSelect={(e) => e.preventDefault()}
           className="cursor-pointer"
         >
-          <LogOutIcon/>
+          <LogOutIcon />
           Log out
         </DropdownMenuItem>
       </AlertDialogTrigger>

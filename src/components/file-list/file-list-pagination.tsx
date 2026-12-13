@@ -54,7 +54,8 @@ export default function FileListPagination({
             </PaginationItem>
             <PaginationItem>
               <p className="!mt-0 text-sm text-muted-foreground">
-                Page <span className="text-foreground">{currentPage}</span> sur {lastPage}
+                Page <span className="text-foreground">{currentPage}</span> sur{" "}
+                {lastPage}
               </p>
             </PaginationItem>
             <PaginationItem>

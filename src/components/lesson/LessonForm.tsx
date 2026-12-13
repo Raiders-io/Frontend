@@ -76,7 +76,7 @@ export default function LessonForm({
 
   const values = useMemo<CreateLessonPayload>(
     () => ({ ...EMPTY_LESSON_VALUES, ...initialValues }),
-    [initialValues]
+    [initialValues],
   )
 
   const {
@@ -190,7 +190,6 @@ export default function LessonForm({
                     disabled={disabled}
                     className="flex-1"
                     aria-invalid={!!errors.tags}
-
                   />
                 )}
               />

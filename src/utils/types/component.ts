@@ -7,7 +7,7 @@ export interface SearchResourceOption {
 }
 
 export type SearchSortValue =
-  "title" | "created_at" | "updated_at" | "pertinence" 
+  "title" | "created_at" | "updated_at" | "pertinence"
 
 export interface SearchSort {
   value: SearchSortValue

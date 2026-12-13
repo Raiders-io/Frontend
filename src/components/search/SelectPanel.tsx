@@ -1,13 +1,18 @@
-import { Button } from '@/components/ui/button'
+import { Button } from "@/components/ui/button"
 
 interface SelectPanelProps<T extends string> {
   options: T[]
-  viewMode: T,
-  setViewMode: (val: T) => void,
-  render: (option: T) => React.ReactNode,
+  viewMode: T
+  setViewMode: (val: T) => void
+  render: (option: T) => React.ReactNode
 }
 
-export default function SelectPanel<T extends string>({ options, viewMode, setViewMode, render }: SelectPanelProps<T>) {
+export default function SelectPanel<T extends string>({
+  options,
+  viewMode,
+  setViewMode,
+  render,
+}: SelectPanelProps<T>) {
   return (
     <div className="flex items-center gap-1 rounded-md border border-border bg-card p-1">
       {options.map((option) => {
@@ -24,8 +29,8 @@ export default function SelectPanel<T extends string>({ options, viewMode, setVi
           >
             {render(option)}
           </Button>
-        );
+        )
       })}
     </div>
-  );
+  )
 }

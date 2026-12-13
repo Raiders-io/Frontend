@@ -46,7 +46,7 @@ export function Biography({ bio }: BiographyProps) {
               !isExpanded && "max-h-28 overflow-hidden sm:max-h-32",
             )}
           >
-            <MarkdownContent content={bio}/>
+            <MarkdownContent content={bio} />
           </div>
 
           {isCollapsed && (

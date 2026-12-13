@@ -13,6 +13,7 @@ const KEYFRAMES: Keyframe[] = [
  * center it. Target an inner element such as the <form>.
  */
 export function shake(el: HTMLElement | null) {
-  if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+  if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+    return
   el.animate(KEYFRAMES, { duration: 380, easing: "ease-in-out" })
 }

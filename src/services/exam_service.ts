@@ -1,7 +1,11 @@
 import api from "@/utils/lib/axios"
 import { examApi } from "@/utils/lib/exam_api/requests"
 import type { Paginated, PaginationParams } from "@/utils/types/common"
-import type { ExamSearchParams, ExamSummary, PaginatedExamResponse } from "@/utils/types/exam"
+import type {
+  ExamSearchParams,
+  ExamSummary,
+  PaginatedExamResponse,
+} from "@/utils/types/exam"
 import { useQuery } from "@tanstack/react-query"
 
 export function useExam(examId: string) {
@@ -18,10 +22,13 @@ export const examService = {
     params: ExamSearchParams,
     signal?: AbortSignal,
   ): Promise<PaginatedExamResponse> => {
-    const { data } = await api.get<PaginatedExamResponse>("/api/v1/exam-authorings", {
-      params,
-      signal,
-    })
+    const { data } = await api.get<PaginatedExamResponse>(
+      "/api/v1/exam-authorings",
+      {
+        params,
+        signal,
+      },
+    )
     return data
   },
 
@@ -32,10 +39,13 @@ export const examService = {
   ): Promise<Paginated<ExamSummary>> => {
     const page = params.page ?? 1
     const limit = params.limit ?? 10
-    const { data } = await api.get<PaginatedExamResponse>("/api/v1/exam-authorings", {
-      params: { author_id: authorId, page, limit, q: "" },
-      signal,
-    })
+    const { data } = await api.get<PaginatedExamResponse>(
+      "/api/v1/exam-authorings",
+      {
+        params: { author_id: authorId, page, limit, q: "" },
+        signal,
+      },
+    )
 
     const currentPage = data.meta.page ?? page
     const perPage = data.meta.limit ?? limit
@@ -62,10 +72,13 @@ export const examService = {
     lessonUuid: string,
     signal?: AbortSignal,
   ): Promise<ExamSummary[]> => {
-    const { data } = await api.get<PaginatedExamResponse>("/api/v1/exam-authorings", {
-      params: { lesson_related_id: lessonUuid, page: 1, limit: 50, q: "" },
-      signal,
-    })
+    const { data } = await api.get<PaginatedExamResponse>(
+      "/api/v1/exam-authorings",
+      {
+        params: { lesson_related_id: lessonUuid, page: 1, limit: 50, q: "" },
+        signal,
+      },
+    )
     return data.data
   },
 }

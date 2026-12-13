@@ -1,13 +1,7 @@
 import { createContext, useContext, useEffect, useState } from "react"
 
 export type Theme =
-  | "dark"
-  | "light"
-  | "system"
-  | "coffee"
-  | "autumn"
-  | "retro"
-  | "luxury"
+  "dark" | "light" | "system" | "coffee" | "autumn" | "retro" | "luxury"
 
 /** Themes whose palette is dark, so dark-only UI (logos, editors) should adapt. */
 export const DARK_THEMES: Theme[] = ["dark", "coffee", "luxury"]
@@ -37,13 +31,20 @@ export function ThemeProvider({
   ...props
 }: ThemeProviderProps) {
   const [theme, setTheme] = useState<Theme>(
-    () => (localStorage.getItem(storageKey) as Theme) || defaultTheme
+    () => (localStorage.getItem(storageKey) as Theme) || defaultTheme,
   )
 
   useEffect(() => {
     const root = window.document.documentElement
 
-    root.classList.remove("light", "dark", "coffee", "autumn", "retro", "luxury")
+    root.classList.remove(
+      "light",
+      "dark",
+      "coffee",
+      "autumn",
+      "retro",
+      "luxury",
+    )
 
     if (theme === "system") {
       const systemTheme = window.matchMedia("(prefers-color-scheme: dark)")
@@ -85,12 +86,12 @@ export const useTheme = () => {
 }
 
 export const isThemeDark = () => {
-  const systemTheme = window.matchMedia("(prefers-color-scheme: dark)")
-    .matches
+  const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches
     ? "dark"
     : "light"
   const { theme } = useTheme()
   return (
-    DARK_THEMES.includes(theme) || (theme === "system" && systemTheme === "dark")
+    DARK_THEMES.includes(theme) ||
+    (theme === "system" && systemTheme === "dark")
   )
 }

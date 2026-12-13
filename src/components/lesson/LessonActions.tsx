@@ -62,9 +62,10 @@ export default function LessonActions({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-48">
-          <DropdownMenuItem className="gap-2 cursor-pointer"
+          <DropdownMenuItem
+            className="gap-2 cursor-pointer"
             onSelect={(e) => {
-              e.stopPropagation();
+              e.stopPropagation()
               changePageLessonEdit(author.username, slug)
             }}
           >
@@ -73,7 +74,7 @@ export default function LessonActions({
           </DropdownMenuItem>
           <DropdownMenuItem
             onSelect={(e) => {
-              e.stopPropagation();
+              e.stopPropagation()
               onTogglePrivacy(lessonId)
             }}
             className="gap-2 cursor-pointer"
@@ -90,9 +91,10 @@ export default function LessonActions({
               </>
             )}
           </DropdownMenuItem>
-          <DropdownMenuItem className="gap-2 cursor-pointer"
+          <DropdownMenuItem
+            className="gap-2 cursor-pointer"
             onSelect={(e) => {
-              e.stopPropagation();
+              e.stopPropagation()
               setManageFilesOpen(true)
             }}
           >
@@ -102,7 +104,7 @@ export default function LessonActions({
           <DropdownMenuSeparator />
           <DropdownMenuItem
             onSelect={(e) => {
-              e.stopPropagation();
+              e.stopPropagation()
               setDeleteOpen(true)
             }}
             className="gap-2 cursor-pointer text-destructive focus:text-destructive"
@@ -130,7 +132,8 @@ export default function LessonActions({
               Delete lesson?
             </AlertDialogTitle>
             <AlertDialogDescription>
-              This will permanently delete "{lesson.title}". This action cannot be undone.
+              This will permanently delete "{lesson.title}". This action cannot
+              be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

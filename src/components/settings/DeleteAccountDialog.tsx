@@ -89,8 +89,8 @@ export function DeleteAccountDialog() {
           </AlertDialogMedia>
           <AlertDialogTitle>Delete account</AlertDialogTitle>
           <AlertDialogDescription>
-            Your account will be permanently deleted and you will be logged
-            out. This action cannot be undone.
+            Your account will be permanently deleted and you will be logged out.
+            This action cannot be undone.
           </AlertDialogDescription>
         </AlertDialogHeader>
 

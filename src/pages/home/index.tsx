@@ -94,8 +94,16 @@ const STEPS = [
 ]
 
 const ALSO = [
-  { icon: Users, title: "Community", text: "Add friends, follow what they publish" },
-  { icon: MessageCircle, title: "Messaging", text: "Real-time chat between friends" },
+  {
+    icon: Users,
+    title: "Community",
+    text: "Add friends, follow what they publish",
+  },
+  {
+    icon: MessageCircle,
+    title: "Messaging",
+    text: "Real-time chat between friends",
+  },
   { icon: FileText, title: "Files", text: "Store and share pdf, md, txt, tex" },
   { icon: Flame, title: "Streaks", text: "Track your pace, keep your streak" },
 ]
@@ -132,7 +140,9 @@ function LessonStack({
   lessons: Lesson[]
   loading: boolean
 }) {
-  const slots: (Lesson | null)[] = loading ? [null, null, null] : lessons.slice(0, 3)
+  const slots: (Lesson | null)[] = loading
+    ? [null, null, null]
+    : lessons.slice(0, 3)
   const n = slots.length
 
   if (n === 0) {
@@ -178,8 +188,8 @@ function LessonStack({
                 actions={
                   <LessonSubscribeButton
                     lessonId={lesson.lessonId}
-                      authorId={lesson.authorId}
-                      variant="default"
+                    authorId={lesson.authorId}
+                    variant="default"
                   />
                 }
               />
@@ -247,8 +257,7 @@ export default function HomePage() {
 
             <p className="mt-8 max-w-md text-base leading-relaxed text-muted-foreground">
               Raiders.io is an online course platform. Read what the community
-              writes, publish your own lessons, and check what stuck with
-              exams.
+              writes, publish your own lessons, and check what stuck with exams.
             </p>
 
             <div className="mt-8 flex flex-wrap gap-3">
@@ -337,7 +346,9 @@ export default function HomePage() {
             Latest lessons
           </h2>
           <Button asChild variant="outline" className="h-10 rounded-full px-5">
-            <Link to={`${PATHS.search}?resource=lesson&sort=created_at&order=desc`}>
+            <Link
+              to={`${PATHS.search}?resource=lesson&sort=created_at&order=desc`}
+            >
               View all
               <ArrowUpRight className="size-4" />
             </Link>

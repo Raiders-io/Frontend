@@ -92,7 +92,10 @@ export default function ExamPaper() {
         )}
 
         {message && (
-          <p role="status" className="rounded-lg border bg-card px-4 py-3 text-sm text-muted-foreground">
+          <p
+            role="status"
+            className="rounded-lg border bg-card px-4 py-3 text-sm text-muted-foreground"
+          >
             {message}
           </p>
         )}

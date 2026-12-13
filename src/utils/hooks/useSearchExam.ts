@@ -36,34 +36,40 @@ export function useSearchExam({
     [query, page, limit, limitOverride, isPreview, useMock],
   )
 
-  const fetcher = useCallback(async (searchParams: ExamSearchRequest, signal?: AbortSignal) => {
-    if (!searchParams.useMock) {
-      return examService.getExams(
-        {
-          q: searchParams.q,
-          page: searchParams.page,
-          limit: searchParams.limit,
-        },
-        signal,
-      )
-    }
+  const fetcher = useCallback(
+    async (searchParams: ExamSearchRequest, signal?: AbortSignal) => {
+      if (!searchParams.useMock) {
+        return examService.getExams(
+          {
+            q: searchParams.q,
+            page: searchParams.page,
+            limit: searchParams.limit,
+          },
+          signal,
+        )
+      }
 
-    const exams = mockExams
-    const normalizedQuery = (searchParams.q ?? "").trim().toLowerCase()
-    const matchingExams = exams.filter((exam) => {
-      const title = exam.title?.toLowerCase() ?? ""
-      const description = exam.description?.toLowerCase() ?? ""
-      return title.includes(normalizedQuery) || description.includes(normalizedQuery)
-    })
+      const exams = mockExams
+      const normalizedQuery = (searchParams.q ?? "").trim().toLowerCase()
+      const matchingExams = exams.filter((exam) => {
+        const title = exam.title?.toLowerCase() ?? ""
+        const description = exam.description?.toLowerCase() ?? ""
+        return (
+          title.includes(normalizedQuery) ||
+          description.includes(normalizedQuery)
+        )
+      })
 
-    // Without a limit the whole match list is one page.
-    const pageSize = searchParams.limit ?? matchingExams.length
-    const startIndex = (searchParams.page - 1) * pageSize
-    return {
-      data: matchingExams.slice(startIndex, startIndex + pageSize),
-      meta: { total: matchingExams.length },
-    }
-  }, [])
+      // Without a limit the whole match list is one page.
+      const pageSize = searchParams.limit ?? matchingExams.length
+      const startIndex = (searchParams.page - 1) * pageSize
+      return {
+        data: matchingExams.slice(startIndex, startIndex + pageSize),
+        meta: { total: matchingExams.length },
+      }
+    },
+    [],
+  )
 
   return useSearch<ExamSearchRequest, ExamSummary>(params, fetcher, enabled)
 }

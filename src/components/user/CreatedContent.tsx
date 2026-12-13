@@ -1,8 +1,10 @@
-
 import ExamCard from "../exam/ExamCard"
 import LessonCard from "../lesson/LessonCard"
 import { CarouselSection } from "./CarrouselSection"
-import { useCreatedExams, useCreatedLessons } from "@/services/user/user_queries"
+import {
+  useCreatedExams,
+  useCreatedLessons,
+} from "@/services/user/user_queries"
 import { LessonSubscribeButton } from "./LessonSubscribeButton"
 
 export function CreatedContent({ userId }: { userId: string }) {

@@ -31,7 +31,12 @@ export const THEME_OPTIONS: ThemeOption[] = [
     icon: Monitor,
     previewSchemes: ["light", "dark"],
   },
-  { value: "coffee", label: "Coffee", icon: Coffee, previewSchemes: ["coffee"] },
+  {
+    value: "coffee",
+    label: "Coffee",
+    icon: Coffee,
+    previewSchemes: ["coffee"],
+  },
   { value: "autumn", label: "Autumn", icon: Leaf, previewSchemes: ["autumn"] },
   { value: "retro", label: "Retro", icon: Tv, previewSchemes: ["retro"] },
   { value: "luxury", label: "Luxury", icon: Gem, previewSchemes: ["luxury"] },

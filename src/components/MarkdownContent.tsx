@@ -49,7 +49,12 @@ export function MarkdownContent({ content, className }: MarkdownContentProps) {
   if (!content) return null
 
   return (
-    <div className={cn("text-sm leading-relaxed text-foreground/80 wrap-break-word", className)}>
+    <div
+      className={cn(
+        "text-sm leading-relaxed text-foreground/80 wrap-break-word",
+        className,
+      )}
+    >
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeRaw, [rehypeSanitize, schema]]}

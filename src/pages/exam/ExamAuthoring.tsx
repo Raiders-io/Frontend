@@ -6,7 +6,13 @@ import { DisplayQuestion } from "@/components/exam/DisplayQuestion"
 import { InitExam } from "@/components/exam/InitExam"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { CreateQuestion } from "@/pages/exam/Question"
 import { lessonService } from "@/services/lesson_service"
 import { examApi } from "@/utils/lib/exam_api/requests"
@@ -29,7 +35,8 @@ export default function ExamAuthoring() {
 
   useEffect(() => {
     if (!lessonRelatedId) return
-    lessonService.getLessonById(lessonRelatedId)
+    lessonService
+      .getLessonById(lessonRelatedId)
       .then((lesson) => setLessonTitle(lesson.title))
       .catch(() => setLessonTitle(null))
   }, [lessonRelatedId])
@@ -87,10 +94,6 @@ export default function ExamAuthoring() {
     setDraggedQuestionIndex(null)
   }
 
-
-
-
-
   async function handleCreateExam(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!title.trim() || questions.length === 0) return
@@ -125,16 +128,16 @@ export default function ExamAuthoring() {
             goodAnswers:
               question.type === "multiple_choice"
                 ? (question.choices
-                  ?.filter((choice) => choice.isCorrect)
-                  .map((choice) => choice.text) ?? [])
+                    ?.filter((choice) => choice.isCorrect)
+                    .map((choice) => choice.text) ?? [])
                 : question.type === "written_answer"
                   ? (question.answers ?? [])
                   : [],
             badAnswers:
               question.type === "multiple_choice"
                 ? (question.choices
-                  ?.filter((choice) => !choice.isCorrect)
-                  .map((choice) => choice.text) ?? [])
+                    ?.filter((choice) => !choice.isCorrect)
+                    .map((choice) => choice.text) ?? [])
                 : [],
             starterCode: question.starterCode ?? "",
             referenceCode: question.referenceCode ?? "",
@@ -168,7 +171,9 @@ export default function ExamAuthoring() {
           .map((f) => `Question ${f.pos} (${f.title}): ${f.reason}`)
           .join("\n")
 
-        setMessage(`Exam not created. Compilation/validation failed:\n${details}`)
+        setMessage(
+          `Exam not created. Compilation/validation failed:\n${details}`,
+        )
 
         return
       }
@@ -199,21 +204,21 @@ export default function ExamAuthoring() {
         "Unknown error"
 
       setMessage(`Failed to create exam: ${reason}`)
-    }
-    finally {
+    } finally {
     }
   }
-
-
 
   return (
     <div className="min-h-screen w-full bg-background p-6 md:p-10">
       <main className="mx-auto flex w-full max-w-5xl flex-col gap-6">
         <div className="space-y-2">
-          <p className="text-sm font-medium text-muted-foreground">Exam authoring</p>
+          <p className="text-sm font-medium text-muted-foreground">
+            Exam authoring
+          </p>
           <h1 className="text-3xl font-bold tracking-tight">Create an exam</h1>
           <p className="text-muted-foreground">
-            Define the exam details, add questions, and organize them before publishing.
+            Define the exam details, add questions, and organize them before
+            publishing.
           </p>
         </div>
 
@@ -252,7 +257,8 @@ export default function ExamAuthoring() {
               <div>
                 <CardTitle>Questions</CardTitle>
                 <CardDescription>
-                  Drag questions to reorder them. Changes affect the final exam order.
+                  Drag questions to reorder them. Changes affect the final exam
+                  order.
                 </CardDescription>
               </div>
               <Badge variant="secondary">{questions.length} added</Badge>
@@ -261,7 +267,8 @@ export default function ExamAuthoring() {
           <CardContent className="space-y-3">
             {questions.length === 0 ? (
               <div className="rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
-                No questions added yet. Create one below to start building your exam.
+                No questions added yet. Create one below to start building your
+                exam.
               </div>
             ) : (
               questions.map((question, index) => (
@@ -318,7 +325,9 @@ export default function ExamAuthoring() {
         {message && (
           <Alert>
             <AlertTitle>Status</AlertTitle>
-            <AlertDescription className="whitespace-pre-wrap">{message}</AlertDescription>
+            <AlertDescription className="whitespace-pre-wrap">
+              {message}
+            </AlertDescription>
           </Alert>
         )}
       </main>

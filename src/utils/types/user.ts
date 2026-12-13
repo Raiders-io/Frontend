@@ -30,7 +30,8 @@ export interface UpdateMePayload {
 
 export type FriendshipStatus = "pending" | "accepted"
 
-export type RelationshipStatus = 'self' | 'none' | 'friends' | 'pending_sent' | 'pending_received'
+export type RelationshipStatus =
+  "self" | "none" | "friends" | "pending_sent" | "pending_received"
 
 export interface Friendship {
   id: number
@@ -82,4 +83,3 @@ export interface CreatedExam {
   title: string
   created_at: string
 }
-

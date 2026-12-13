@@ -26,22 +26,34 @@ export function useLesson(lessonId: string) {
 }
 
 export const lessonService = {
-  
   // visibility omitted -> all lessons of the caller; "public"/"private" -> filtered before pagination.
   getAllLessons: async (
     params: PaginationParams & { visibility?: "public" | "private" } = {},
   ): Promise<Paginated<Lesson>> => {
-    const { data } = await api.get<Paginated<Lesson>>("/api/v1/lessons", { params })
+    const { data } = await api.get<Paginated<Lesson>>("/api/v1/lessons", {
+      params,
+    })
     return data
   },
 
-  getLessonByAuthor: async (author: string, params: PaginationParams = {}): Promise<Paginated<Lesson>> => {
-    const { data } = await api.get<Paginated<Lesson>>(`/api/v1/lessons/cnt/${author}`, { params })
+  getLessonByAuthor: async (
+    author: string,
+    params: PaginationParams = {},
+  ): Promise<Paginated<Lesson>> => {
+    const { data } = await api.get<Paginated<Lesson>>(
+      `/api/v1/lessons/cnt/${author}`,
+      { params },
+    )
     return data
   },
 
-  getLessonByAuthorAndContent: async (author: string, content: string): Promise<Lesson> => {
-    const { data } = await api.get<Lesson>(`/api/v1/lessons/cnt/${author}/${content}`)
+  getLessonByAuthorAndContent: async (
+    author: string,
+    content: string,
+  ): Promise<Lesson> => {
+    const { data } = await api.get<Lesson>(
+      `/api/v1/lessons/cnt/${author}/${content}`,
+    )
     return data
   },
 
@@ -50,22 +62,36 @@ export const lessonService = {
     return data
   },
 
-  createLesson: async (payload: CreateLessonPayload): Promise<CreateLessonResponse> => {
-    const { data } = await api.post<CreateLessonResponse>("/api/v1/lessons", payload)
+  createLesson: async (
+    payload: CreateLessonPayload,
+  ): Promise<CreateLessonResponse> => {
+    const { data } = await api.post<CreateLessonResponse>(
+      "/api/v1/lessons",
+      payload,
+    )
     return data
   },
 
-  updateLessonById: async (id: string, payload: UpdateLessonPayload): Promise<string> => {
-    const { data } = await api.put<string>(`/api/v1/lessons/byId/${id}`, payload)
+  updateLessonById: async (
+    id: string,
+    payload: UpdateLessonPayload,
+  ): Promise<string> => {
+    const { data } = await api.put<string>(
+      `/api/v1/lessons/byId/${id}`,
+      payload,
+    )
     return data
   },
 
   updateLessonByAuthorAndContent: async (
-    author: string, 
-    content: string, 
-    payload: UpdateLessonPayload
+    author: string,
+    content: string,
+    payload: UpdateLessonPayload,
   ): Promise<string> => {
-    const { data } = await api.put<string>(`/api/v1/lessons/cnt/${author}/${content}`, payload)
+    const { data } = await api.put<string>(
+      `/api/v1/lessons/cnt/${author}/${content}`,
+      payload,
+    )
     return data
   },
 
@@ -74,8 +100,13 @@ export const lessonService = {
     return data
   },
 
-  deleteLessonByAuthorAndContent: async (author: string, content: string): Promise<string> => {
-    const { data } = await api.delete<string>(`/api/v1/lessons/cnt/${author}/${content}`)
+  deleteLessonByAuthorAndContent: async (
+    author: string,
+    content: string,
+  ): Promise<string> => {
+    const { data } = await api.delete<string>(
+      `/api/v1/lessons/cnt/${author}/${content}`,
+    )
     return data
   },
 
@@ -104,7 +135,9 @@ export const lessonService = {
 
   getFilesByLessonId: async (lessonId: string): Promise<file[]> => {
     try {
-      const { data } = await api.get<file[]>(`/api/v1/lessons/byId/${lessonId}/files`)
+      const { data } = await api.get<file[]>(
+        `/api/v1/lessons/byId/${lessonId}/files`,
+      )
       return data
     } catch (error) {
       // The backend answers 404 when the lesson has no attached files, which is
@@ -114,26 +147,45 @@ export const lessonService = {
     }
   },
 
-  attachFilesToLesson: async (lessonId: string, payload: FileOperationPayload): Promise<unknown> => {
-    const { data } = await api.post(`/api/v1/lessons/byId/${lessonId}/files`, payload)
+  attachFilesToLesson: async (
+    lessonId: string,
+    payload: FileOperationPayload,
+  ): Promise<unknown> => {
+    const { data } = await api.post(
+      `/api/v1/lessons/byId/${lessonId}/files`,
+      payload,
+    )
     return data
   },
 
-  detachFilesFromLesson: async (lessonId: string, payload: FileOperationPayload): Promise<unknown> => {
+  detachFilesFromLesson: async (
+    lessonId: string,
+    payload: FileOperationPayload,
+  ): Promise<unknown> => {
     // Axios requires the `data` property to send a body with a DELETE request
-    const { data } = await api.delete(`/api/v1/lessons/byId/${lessonId}/files`, { 
-      data: payload 
-    })
+    const { data } = await api.delete(
+      `/api/v1/lessons/byId/${lessonId}/files`,
+      {
+        data: payload,
+      },
+    )
     return data
   },
 
-  getFileByLessonIdAndName: async (lessonId: string, filename: string): Promise<file> => {
-    const { data } = await api.get<file>(`/api/v1/lessons/byId/${lessonId}/files/${filename}`)
+  getFileByLessonIdAndName: async (
+    lessonId: string,
+    filename: string,
+  ): Promise<file> => {
+    const { data } = await api.get<file>(
+      `/api/v1/lessons/byId/${lessonId}/files/${filename}`,
+    )
     return data
   },
 
   getLessonsByFile: async (filename: string): Promise<Lesson[]> => {
-    const { data } = await api.get<Lesson[]>(`/api/v1/lessons/files/${filename}`)
+    const { data } = await api.get<Lesson[]>(
+      `/api/v1/lessons/files/${filename}`,
+    )
     return data
   },
 

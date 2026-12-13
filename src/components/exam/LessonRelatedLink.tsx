@@ -39,7 +39,11 @@ function toLessonRef(raw: unknown): LessonRef | null {
   return { name: String(name), author: author ? String(author) : undefined }
 }
 
-export function LessonRelatedLink({ lessonId, className, stopCardClick }: Props) {
+export function LessonRelatedLink({
+  lessonId,
+  className,
+  stopCardClick,
+}: Props) {
   const [lesson, setLesson] = useState<LessonRef | null>(null)
 
   useEffect(() => {
@@ -85,7 +89,9 @@ export function LessonRelatedLink({ lessonId, className, stopCardClick }: Props)
           console.error("Related lesson: unexpected shape", raw)
         }
       })
-      .catch((err) => console.error("Related lesson: could not open", lessonId, err))
+      .catch((err) =>
+        console.error("Related lesson: could not open", lessonId, err),
+      )
   }
 
   return (

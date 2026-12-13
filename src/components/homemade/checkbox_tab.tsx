@@ -35,7 +35,6 @@ export default function CheckBoxTab<T, K extends Key>({
     onSelectionChanged(new Set())
   }
 
-
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
@@ -46,7 +45,7 @@ export default function CheckBoxTab<T, K extends Key>({
           {selected.size} selected
         </span>
       </div>
-      
+
       {/* Fixed: className is now applied to the Table, and wrapper ensures proper layout */}
       <div className="rounded-md border">
         <Table className={className}>
@@ -65,9 +64,11 @@ export default function CheckBoxTab<T, K extends Key>({
                   }}
                 >
                   <TableCell className="w-12">
-                    <Checkbox 
-                      checked={isSelected} 
-                      onCheckedChange={(checked) => handleSelectRow(key, checked as boolean)}
+                    <Checkbox
+                      checked={isSelected}
+                      onCheckedChange={(checked) =>
+                        handleSelectRow(key, checked as boolean)
+                      }
                       onClick={(e) => e.stopPropagation()} // Prevent double-firing
                     />
                   </TableCell>
@@ -77,7 +78,10 @@ export default function CheckBoxTab<T, K extends Key>({
             })}
             {data.length === 0 && (
               <TableRow>
-                <TableCell colSpan={2} className="text-center text-muted-foreground py-6">
+                <TableCell
+                  colSpan={2}
+                  className="text-center text-muted-foreground py-6"
+                >
                   No data available
                 </TableCell>
               </TableRow>

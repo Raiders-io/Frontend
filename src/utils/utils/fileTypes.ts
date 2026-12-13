@@ -33,8 +33,7 @@ const MIME_BY_EXTENSION: Record<SupportedFileExtension, string> = {
 
 export const getMimeTypeFromExtension = (
   extension: string,
-): string | undefined =>
-  MIME_BY_EXTENSION[extension as SupportedFileExtension]
+): string | undefined => MIME_BY_EXTENSION[extension as SupportedFileExtension]
 
 export const getFileExtension = (filename: string): string =>
   filename.split(".").pop()?.toLowerCase() ?? ""

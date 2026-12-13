@@ -70,7 +70,11 @@ export default function CustomSearchBar({
       </SearchBarAddons>
       {sortOptions && (
         <SearchBarAddons align="inline-end">
-          <SearchBarSorting value={currSort} options={sortOptions} onSortChange={onSortChange} />
+          <SearchBarSorting
+            value={currSort}
+            options={sortOptions}
+            onSortChange={onSortChange}
+          />
         </SearchBarAddons>
       )}
       {currResource?.value === "lesson" && (

@@ -17,7 +17,6 @@ import { cn } from "@/utils/lib/shadcn"
 import { mockTag } from "@/utils/mock"
 import { ArrowDownAZ, ArrowUpAZ } from "lucide-react"
 
-
 interface TagsTableProps {
   tags: Tag[]
   className?: string
@@ -37,9 +36,7 @@ export default function TagsSelector({
   const visibleTags = source
     .filter((tag) => tag.name.toLowerCase().includes(draft.toLowerCase()))
     .sort((a, b) =>
-      ascending
-        ? a.name.localeCompare(b.name)
-        : b.name.localeCompare(a.name),
+      ascending ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name),
     )
 
   return (

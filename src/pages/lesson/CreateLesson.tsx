@@ -1,6 +1,9 @@
 import LessonForm from "@/components/lesson/LessonForm"
 import { lessonService } from "@/services/lesson_service"
-import { changePageLessons, changePageLessonView } from "@/utils/router/changePage"
+import {
+  changePageLessons,
+  changePageLessonView,
+} from "@/utils/router/changePage"
 import type { CreateLessonPayload } from "@/utils/schema/lessonSchema"
 import { toast } from "sonner"
 // import FileListWidget from "@/components/FileListWidget"
@@ -14,7 +17,9 @@ export default function LessonCreationPage() {
     console.log("Submitting Lesson:", values)
     const created = await lessonService.createLesson(values).catch((error) => {
       console.error("Error creating lesson:", error)
-      toast.error("Could not create the lesson. The title may already be used by one of your lessons.")
+      toast.error(
+        "Could not create the lesson. The title may already be used by one of your lessons.",
+      )
       return null
     })
     if (!created) return
@@ -36,7 +41,7 @@ export default function LessonCreationPage() {
         <LessonForm
           mode="create"
           onSubmit={handleSubmit}
-        // renderAttachmentPicker={(p) => <FileListWidget mode="compact" {...p} />}
+          // renderAttachmentPicker={(p) => <FileListWidget mode="compact" {...p} />}
         />
       </div>
     </div>

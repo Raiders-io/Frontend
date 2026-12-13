@@ -110,7 +110,8 @@ export default function ManageFile({
   const detach = (filename: string) =>
     runChange(
       filename,
-      () => lessonService.detachFilesFromLesson(lessonId, { files: [filename] }),
+      () =>
+        lessonService.detachFilesFromLesson(lessonId, { files: [filename] }),
       {
         success: `${filename} detached.`,
         failure: `Impossible to detach ${filename}.`,

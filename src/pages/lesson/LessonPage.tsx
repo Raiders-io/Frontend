@@ -28,7 +28,11 @@ interface LessonPageProps {
 
 const PANEL_IDS = ["file", "lesson", "exam"] as const
 type PanelId = (typeof PANEL_IDS)[number]
-const DEFAULT_OPEN_SIZE: Record<PanelId, number> = { file: 35, lesson: 40, exam: 25 }
+const DEFAULT_OPEN_SIZE: Record<PanelId, number> = {
+  file: 35,
+  lesson: 40,
+  exam: 25,
+}
 
 // The library lays sizes out to 3 decimals; values at that precision survive its rounding unchanged.
 const round3 = (n: number) => Math.round(n * 1000) / 1000
@@ -46,7 +50,8 @@ export default function LessonPage({ className }: LessonPageProps) {
     exam: false,
   })
   // Open size of each panel, remembered so a shown panel comes back at its previous size.
-  const [openSizes, setOpenSizes] = useState<Record<PanelId, number>>(DEFAULT_OPEN_SIZE)
+  const [openSizes, setOpenSizes] =
+    useState<Record<PanelId, number>>(DEFAULT_OPEN_SIZE)
   const [group, setGroup] = useGroupCallbackRef()
   // Panel handles, so hiding goes through the library's own collapse.
   const [filePanel, setFilePanel] = usePanelCallbackRef()
@@ -57,7 +62,10 @@ export default function LessonPage({ className }: LessonPageProps) {
     lesson: lessonPanel,
     exam: examPanel,
   }
-  const panelSetters: Record<PanelId, (handle: PanelImperativeHandle | null) => void> = {
+  const panelSetters: Record<
+    PanelId,
+    (handle: PanelImperativeHandle | null) => void
+  > = {
     file: setFilePanel,
     lesson: setLessonPanel,
     exam: setExamPanel,
@@ -66,14 +74,19 @@ export default function LessonPage({ className }: LessonPageProps) {
   const [railPctState, setRailPct] = useState<number | null>(null)
   const [container, setContainer] = useState<HTMLDivElement | null>(null)
   const currentUserId = useAuthStore((s) => s.user?.id)
-  const isOwner = Boolean(lesson && currentUserId && currentUserId === lesson.authorId)
+  const isOwner = Boolean(
+    lesson && currentUserId && currentUserId === lesson.authorId,
+  )
 
   useEffect(() => {
     if (!author || !slug) return
     const fetchLesson = async () => {
       setLoading(true)
       try {
-        const data = await lessonService.getLessonByAuthorAndContent(author, slug)
+        const data = await lessonService.getLessonByAuthorAndContent(
+          author,
+          slug,
+        )
         setLesson(data)
         // Attachments are a separate resource; a failure here should not hide the lesson.
         try {
@@ -95,7 +108,10 @@ export default function LessonPage({ className }: LessonPageProps) {
   const handleFileDownload = async (file: FileItem) => {
     if (!lesson) return
     try {
-      const blob = await objectService.downloadFrom(lesson.authorId, file.filename)
+      const blob = await objectService.downloadFrom(
+        lesson.authorId,
+        file.filename,
+      )
       const url = URL.createObjectURL(blob)
       const link = document.createElement("a")
       link.href = url
@@ -111,7 +127,9 @@ export default function LessonPage({ className }: LessonPageProps) {
   }
 
   const syncCollapsed = (id: PanelId, value: boolean) =>
-    setCollapsed((prev) => (prev[id] === value ? prev : { ...prev, [id]: value }))
+    setCollapsed((prev) =>
+      prev[id] === value ? prev : { ...prev, [id]: value },
+    )
 
   const showFile = Boolean(lesson && previewFile)
   const visible = PANEL_IDS.filter((id) => id !== "file" || showFile)
@@ -165,7 +183,11 @@ export default function LessonPage({ className }: LessonPageProps) {
       if (i === open.length - 1) {
         sizes[p] = round3(100 - rails.length * railPct - openTotal)
       } else {
-        sizes[p] = round3(weightSum > 0 ? (freeTotal * weight(p)) / weightSum : freeTotal / open.length)
+        sizes[p] = round3(
+          weightSum > 0
+            ? (freeTotal * weight(p)) / weightSum
+            : freeTotal / open.length,
+        )
         openTotal += sizes[p]
       }
     })
@@ -173,7 +195,8 @@ export default function LessonPage({ className }: LessonPageProps) {
     const next: Record<string, number> = {}
     for (const p of visible) next[p] = sizes[p]
 
-    if (value) setOpenSizes((prev) => ({ ...prev, [id]: layout[id] ?? prev[id] }))
+    if (value)
+      setOpenSizes((prev) => ({ ...prev, [id]: layout[id] ?? prev[id] }))
     group.setLayout(next)
     syncCollapsed(id, value)
   }
@@ -194,7 +217,8 @@ export default function LessonPage({ className }: LessonPageProps) {
   // A newly picked file opens its panel if the user had hidden it.
   const openFile = (file: FileItem) => {
     setPreviewFile(file)
-    if (collapsed.file) setPanelCollapsed("file", false, group, container?.clientWidth)
+    if (collapsed.file)
+      setPanelCollapsed("file", false, group, container?.clientWidth)
   }
 
   if (!loading && !lesson) {
@@ -203,7 +227,9 @@ export default function LessonPage({ className }: LessonPageProps) {
         <div className="rounded-xl border border-border bg-card p-8 text-center shadow-sm">
           <p className="text-lg font-semibold">Lesson not found.</p>
           <Link to="/">
-            <Button variant="link" className="mt-2">← Back to lessons</Button>
+            <Button variant="link" className="mt-2">
+              ← Back to lessons
+            </Button>
           </Link>
         </div>
       </div>
@@ -211,7 +237,9 @@ export default function LessonPage({ className }: LessonPageProps) {
   }
 
   return (
-    <div className={cn("flex h-screen w-full flex-col bg-background", className)}>
+    <div
+      className={cn("flex h-screen w-full flex-col bg-background", className)}
+    >
       {/* ---------- Top bar ---------- */}
       <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-3 border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <Button
@@ -225,7 +253,7 @@ export default function LessonPage({ className }: LessonPageProps) {
         </Button>
         <div className="h-5 w-px bg-border" />
         <h1 className="min-w-0 truncate text-sm font-semibold text-foreground">
-          {loading ? "Loading…" : lesson?.title ?? "Untitled lesson"}
+          {loading ? "Loading…" : (lesson?.title ?? "Untitled lesson")}
         </h1>
       </header>
 
@@ -284,7 +312,9 @@ export default function LessonPage({ className }: LessonPageProps) {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => changePageLessonEdit(lesson.author.username, lesson.slug)}
+                  onClick={() =>
+                    changePageLessonEdit(lesson.author.username, lesson.slug)
+                  }
                   className="gap-1.5"
                 >
                   <Edit className="h-4 w-4" />

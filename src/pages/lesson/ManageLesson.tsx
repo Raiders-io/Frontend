@@ -4,13 +4,7 @@ import type { Lesson } from "@/utils/types/lesson"
 import type { file as FileItem } from "@/utils/types/lesson"
 import LessonCard from "@/components/lesson/LessonCard"
 import { Button } from "@/components/ui/button"
-import {
-  Plus,
-  Lock,
-  Globe,
-  LayoutGrid,
-  List,
-} from "lucide-react"
+import { Plus, Lock, Globe, LayoutGrid, List } from "lucide-react"
 import LessonActions from "@/components/lesson/LessonActions"
 import { changePageLessonCreate } from "@/utils/router/changePage"
 import SelectPanel from "@/components/search/SelectPanel"
@@ -28,7 +22,7 @@ export default function MyLessonsPage() {
   const [lastPage, setLastPage] = useState(1)
   const [loading, setLoading] = useState(true)
   const [viewMode, setViewMode] = useState<ViewMode>("all")
-  const [layout, setLayout] = useState<ItemLayout>('grid')
+  const [layout, setLayout] = useState<ItemLayout>("grid")
   // Totals for each tab, fetched independently of the active tab and page.
   const [counts, setCounts] = useState({ all: 0, public: 0, private: 0 })
   // Bumped after a change (privacy toggle, delete) to refetch the list and the counts.
@@ -50,8 +44,16 @@ export default function MyLessonsPage() {
       try {
         const [all, pub, priv] = await Promise.all([
           lessonService.getAllLessons({ page: 1, limit: 1 }),
-          lessonService.getAllLessons({ page: 1, limit: 1, visibility: "public" }),
-          lessonService.getAllLessons({ page: 1, limit: 1, visibility: "private" }),
+          lessonService.getAllLessons({
+            page: 1,
+            limit: 1,
+            visibility: "public",
+          }),
+          lessonService.getAllLessons({
+            page: 1,
+            limit: 1,
+            visibility: "private",
+          }),
         ])
         if (cancelled) return
         setCounts({
@@ -74,7 +76,11 @@ export default function MyLessonsPage() {
     const fetchData = async () => {
       setLoading(true)
       try {
-        const response = await lessonService.getAllLessons({ page, limit, visibility })
+        const response = await lessonService.getAllLessons({
+          page,
+          limit,
+          visibility,
+        })
         if (cancelled) return
         setLessons(Array.isArray(response?.data) ? response.data : [])
         setTotal(response?.meta?.total ?? 0)
@@ -93,9 +99,7 @@ export default function MyLessonsPage() {
 
   const handleTogglePrivacy = async (lessonId: string) => {
     try {
-      const lesson = lessons.find(
-        (l) => l.lessonId === lessonId
-      )
+      const lesson = lessons.find((l) => l.lessonId === lessonId)
       if (!lesson) return
 
       await lessonService.updateLessonById(lessonId, {
@@ -110,7 +114,9 @@ export default function MyLessonsPage() {
 
   const handleFilesChange = (lessonId: string, nextFiles: FileItem[]) => {
     setLessons((prev) =>
-      prev.map((l) => (l.lessonId === lessonId ? { ...l, files: nextFiles } : l))
+      prev.map((l) =>
+        l.lessonId === lessonId ? { ...l, files: nextFiles } : l,
+      ),
     )
   }
 
@@ -173,7 +179,8 @@ export default function MyLessonsPage() {
             variant="outline"
             size="sm"
             className="mt-4 gap-2"
-            onClick={changePageLessonCreate}>
+            onClick={changePageLessonCreate}
+          >
             <Plus className="h-4 w-4" />
             Create Lesson
           </Button>
@@ -195,14 +202,15 @@ export default function MyLessonsPage() {
             render={PanelRender}
           />
           <SelectPanel
-            options={['grid', 'list']}
+            options={["grid", "list"]}
             viewMode={layout}
             setViewMode={setLayout}
             render={(mode) =>
-              mode === 'grid' ? (
-                <LayoutGrid className="h-4 w-4" />)
-                : (<List className="h-4 w-4" />
-                )
+              mode === "grid" ? (
+                <LayoutGrid className="h-4 w-4" />
+              ) : (
+                <List className="h-4 w-4" />
+              )
             }
           />
         </div>
@@ -226,10 +234,10 @@ export default function MyLessonsPage() {
         onPageChange={setPage}
         layout={layout}
         getKey={(item) => item.data.lessonId}
-        renderItem={(item) =>
+        renderItem={(item) => (
           <LessonCard
             lesson={item.data}
-            variant={layout === 'grid' ? 'default' : 'preview'}
+            variant={layout === "grid" ? "default" : "preview"}
             actions={
               <LessonActions
                 lesson={item.data}
@@ -239,7 +247,7 @@ export default function MyLessonsPage() {
               />
             }
           />
-        }
+        )}
       />
     </BackgroundPanel>
   )

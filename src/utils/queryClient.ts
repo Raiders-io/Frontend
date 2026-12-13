@@ -10,7 +10,13 @@ function shouldRetry(failureCount: number, error: unknown) {
     const status = error.response?.status
     // Pas de retry sur les erreurs client (404, 403, 401, 422...)
     // sauf 408 (timeout) et 429 (rate limit), qui peuvent passer au 2e essai
-    if (status && status >= 400 && status < 500 && status !== 408 && status !== 429) {
+    if (
+      status &&
+      status >= 400 &&
+      status < 500 &&
+      status !== 408 &&
+      status !== 429
+    ) {
       return false
     }
   }
@@ -24,10 +30,9 @@ export const queryClient = new QueryClient({
         // ex: expiration de session -> déconnexion / redirection login
         // useAuthStore.getState().logout()
       }
-	  if (axios.isAxiosError(error) && error.response?.status === 404) return
+      if (axios.isAxiosError(error) && error.response?.status === 404) return
       if (query.meta?.silent) return
       toast.error(getErrorMessage(error, "Something went wrong"))
-
     },
   }),
   defaultOptions: {
@@ -40,7 +45,7 @@ export const queryClient = new QueryClient({
       refetchOnReconnect: true,
     },
     mutations: {
-      retry: false,                  // ne jamais rejouer une mutation automatiquement
+      retry: false, // ne jamais rejouer une mutation automatiquement
     },
   },
 })

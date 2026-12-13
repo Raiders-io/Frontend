@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react"
-import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query"
+import type {
+  InfiniteData,
+  UseInfiniteQueryResult,
+} from "@tanstack/react-query"
 import { Button } from "@/components/ui/button"
 import {
   Carousel,
@@ -31,8 +34,6 @@ const SLIDE =
   "@[96rem]:basis-1/4 " +
   "[&>*]:h-full [&>*]:w-full"
 const SLIDE_SINGLE = "pl-3 basis-full [&>*]:h-full [&>*]:w-full"
-
-
 
 function CarouselSkeleton() {
   return (
@@ -128,7 +129,14 @@ export function CarouselSection<T>({
       api.off("reInit", sync)
       api.off("slidesInView", sync)
     }
-  }, [api, items.length, hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage])
+  }, [
+    api,
+    items.length,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
+  ])
 
   let body: ReactNode
   if (isPending) {
@@ -194,7 +202,11 @@ export function CarouselSection<T>({
             className="flex items-center justify-center gap-2 pb-2 text-sm text-muted-foreground"
           >
             <span>Couldn't load more.</span>
-            <Button variant="link" size="sm" onClick={() => void fetchNextPage()}>
+            <Button
+              variant="link"
+              size="sm"
+              onClick={() => void fetchNextPage()}
+            >
               Retry
             </Button>
           </div>

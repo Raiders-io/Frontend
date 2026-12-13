@@ -1,4 +1,8 @@
-import type { Paginated, PaginationParams, Username } from "@/utils/types/common"
+import type {
+  Paginated,
+  PaginationParams,
+  Username,
+} from "@/utils/types/common"
 import {
   keepPreviousData,
   useInfiniteQuery,
@@ -13,7 +17,12 @@ import { userService } from "./user_service"
 import { lessonService } from "@/services/lesson_service"
 import { examService } from "@/services/exam_service"
 import { useDebouncedValue } from "@/utils/hooks/useDebouncedValue"
-import type { LessonStatus, PublicProfile, RelationshipStatus, UpdateMePayload } from "@/utils/types/user"
+import type {
+  LessonStatus,
+  PublicProfile,
+  RelationshipStatus,
+  UpdateMePayload,
+} from "@/utils/types/user"
 import { useAuthStore } from "@/utils/stores/auth_store"
 import axios from "axios"
 import { isNotFound } from "@/utils/utils/misc"
@@ -27,31 +36,38 @@ export const userKeys = {
   me: () => [...userKeys.all, "me"] as const,
 
   profiles: () => [...userKeys.all, "profile"] as const,
-  profile: (identifier: string) => [...userKeys.profiles(), identifier] as const,
+  profile: (identifier: string) =>
+    [...userKeys.profiles(), identifier] as const,
 
   avatar: (identifier?: string, version?: string | null) =>
     [
-      ...(identifier === undefined ? userKeys.me() : userKeys.profile(identifier)),
+      ...(identifier === undefined
+        ? userKeys.me()
+        : userKeys.profile(identifier)),
       "avatar",
       version ?? null,
     ] as const,
 
   background: (identifier?: string, version?: string | null) =>
     [
-      ...(identifier === undefined ? userKeys.me() : userKeys.profile(identifier)),
+      ...(identifier === undefined
+        ? userKeys.me()
+        : userKeys.profile(identifier)),
       "background",
       version ?? null,
     ] as const,
 
   friendships: () => [...userKeys.all, "friendships"] as const,
-  relationship: (userId: string) => [...userKeys.all, "relationship", userId] as const,
+  relationship: (userId: string) =>
+    [...userKeys.all, "relationship", userId] as const,
 
-  usernameAvailable: (username: string) => [...userKeys.all, "username-available", username] as const,
+  usernameAvailable: (username: string) =>
+    [...userKeys.all, "username-available", username] as const,
 
   search: (query: string) => [...userKeys.all, "search", query] as const,
 
   lessonStatus: (lessonId: string) =>
-  [...userKeys.all, "lesson-status", lessonId] as const,
+    [...userKeys.all, "lesson-status", lessonId] as const,
 
   list: (name: string, scope: string, params?: PaginationParams) =>
     [...userKeys.all, "list", name, scope, params ?? {}] as const,
@@ -78,7 +94,8 @@ export function useUsernameAvailability(username: Username, enabled = true) {
 
   const query = useQuery({
     queryKey: userKeys.usernameAvailable(debounced),
-    queryFn: ({ signal }) => userService.checkUsernameAvailable(debounced, signal),
+    queryFn: ({ signal }) =>
+      userService.checkUsernameAvailable(debounced, signal),
     enabled: enabled && settled,
     staleTime: 1000 * 30,
     retry: false,
@@ -109,19 +126,25 @@ export function useBackground(identifier?: string, version?: string | null) {
   })
 }
 
-function useFriendMutation(action: (userId: string) => Promise<unknown>, next?: RelationshipStatus) {
+function useFriendMutation(
+  action: (userId: string) => Promise<unknown>,
+  next?: RelationshipStatus,
+) {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: action,
     onMutate: async (userId: string) => {
       if (!next) return undefined
       await qc.cancelQueries({ queryKey: userKeys.relationship(userId) })
-      const previous = qc.getQueryData<RelationshipStatus>(userKeys.relationship(userId))
+      const previous = qc.getQueryData<RelationshipStatus>(
+        userKeys.relationship(userId),
+      )
       qc.setQueryData(userKeys.relationship(userId), next)
       return { previous }
     },
     onError: (_err, userId, ctx) => {
-      if (ctx?.previous) qc.setQueryData(userKeys.relationship(userId), ctx.previous)
+      if (ctx?.previous)
+        qc.setQueryData(userKeys.relationship(userId), ctx.previous)
     },
     onSettled: (_data, _err, userId) => {
       qc.invalidateQueries({ queryKey: userKeys.relationship(userId) })
@@ -152,9 +175,15 @@ export function useMe() {
 
 export function useProfile(identifier?: string) {
   return useQuery<PublicProfile>({
-    queryKey: identifier === undefined ? userKeys.me() : userKeys.profile(identifier),
-    queryFn: () => identifier === undefined ? userService.fetchMe() : userService.fetchProfile(identifier),
-    retry: (count, error) => count < 2 && !(axios.isAxiosError(error) && error.response?.status === 404),
+    queryKey:
+      identifier === undefined ? userKeys.me() : userKeys.profile(identifier),
+    queryFn: () =>
+      identifier === undefined
+        ? userService.fetchMe()
+        : userService.fetchProfile(identifier),
+    retry: (count, error) =>
+      count < 2 &&
+      !(axios.isAxiosError(error) && error.response?.status === 404),
     refetchOnWindowFocus: false,
   })
 }
@@ -264,21 +293,32 @@ function useLessonSubscriptionMutation(
     mutationFn: action,
     onMutate: async (lessonId: string) => {
       await qc.cancelQueries({ queryKey: userKeys.lessonStatus(lessonId) })
-      const previous = qc.getQueryData<LessonStatus>(userKeys.lessonStatus(lessonId))
+      const previous = qc.getQueryData<LessonStatus>(
+        userKeys.lessonStatus(lessonId),
+      )
       qc.setQueryData(userKeys.lessonStatus(lessonId), next)
       return { previous }
     },
     onError: (_err, lessonId, ctx) => {
-      if (ctx?.previous) qc.setQueryData(userKeys.lessonStatus(lessonId), ctx.previous)
+      if (ctx?.previous)
+        qc.setQueryData(userKeys.lessonStatus(lessonId), ctx.previous)
     },
     onSettled: (_data, _err, lessonId) => {
       qc.invalidateQueries({ queryKey: userKeys.lessonStatus(lessonId) })
-      qc.invalidateQueries({ queryKey: [...userKeys.all, "infinite", "ongoing-lessons"] })
+      qc.invalidateQueries({
+        queryKey: [...userKeys.all, "infinite", "ongoing-lessons"],
+      })
     },
   })
 }
 
 export const useSubscribeLesson = () =>
-  useLessonSubscriptionMutation((id) => userService.subscribeLesson(id), "ongoing")
+  useLessonSubscriptionMutation(
+    (id) => userService.subscribeLesson(id),
+    "ongoing",
+  )
 export const useUnsubscribeLesson = () =>
-  useLessonSubscriptionMutation((id) => userService.unsubscribeLesson(id), "none")
+  useLessonSubscriptionMutation(
+    (id) => userService.unsubscribeLesson(id),
+    "none",
+  )

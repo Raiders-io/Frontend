@@ -4,7 +4,12 @@ import { useEffect } from "react"
 import { useTagStore } from "@/utils/stores/tag_store"
 import type { Tag } from "@/utils/types/lesson"
 import TagsSelector from "@/components/lesson/TagsSelector"
-import { Field, FieldContent, FieldDescription, FieldLabel } from "@/components/ui/field"
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldLabel,
+} from "@/components/ui/field"
 
 interface TagsFieldProps {
   value: Tag[]
@@ -45,7 +50,11 @@ export default function TagsField({
               Loading tags...
             </div>
           ) : (
-            <div className={disabled ? "pointer-events-none opacity-60" : undefined}>
+            <div
+              className={
+                disabled ? "pointer-events-none opacity-60" : undefined
+              }
+            >
               <TagsSelector
                 tags={tags}
                 selected={value}
