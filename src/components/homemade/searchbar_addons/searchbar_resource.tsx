@@ -21,6 +21,9 @@ export const SearchBarResource = ({
   className,
 }: SearchBarResourceProps) => {
   const { resource, setResource } = useSearchBar()
+  const selectedOption = options.find(
+    (option) => option.value === resource?.value,
+  )
 
   return (
     <div
@@ -39,12 +42,20 @@ export const SearchBarResource = ({
         }}
       >
         <SelectTrigger className={cn("rounded-r-none font-bold")}>
-          <SelectValue placeholder={placeholder} />
+          <SelectValue placeholder={placeholder}>
+            {selectedOption?.icon ? (
+              <>
+                <selectedOption.icon className="size-4 shrink-0 md:hidden" />
+                <span className="hidden md:inline">{selectedOption.label}</span>
+              </>
+            ) : undefined}
+          </SelectValue>
         </SelectTrigger>
         <SelectContent>
           {options.map((option) => (
             <SelectItem key={option.value} value={option.value}>
-              {option.label}
+              {option.icon && <option.icon className="size-4 shrink-0" />}
+              <span>{option.label}</span>
             </SelectItem>
           ))}
         </SelectContent>

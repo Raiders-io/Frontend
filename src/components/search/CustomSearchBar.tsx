@@ -11,7 +11,6 @@ import {
 } from "@/components/homemade/search_bar"
 import TagsSelector from "@/components/lesson/TagsSelector"
 import { SearchIcon } from "lucide-react"
-import { Kbd, KbdGroup } from "@/components/ui/kbd"
 import { useSearchController } from "@/utils/hooks/useSearchController"
 import { mockTag } from "@/utils/mock"
 
@@ -62,12 +61,6 @@ export default function CustomSearchBar({
         onFocus={onFocus}
         onBlur={onBlur}
       />
-      <SearchBarAddons align="inline-end">
-        <KbdGroup>
-          <Kbd>Ctrl</Kbd>
-          <Kbd>K</Kbd>
-        </KbdGroup>
-      </SearchBarAddons>
       {sortOptions && (
         <SearchBarAddons align="inline-end">
           <SearchBarSorting

@@ -7,12 +7,13 @@ import type {
 } from "@/utils/types/component"
 import { UserMenu } from "./user/UserMenu"
 import { useEffect, useRef } from "react"
+import { BookOpen, File, GraduationCap, User } from "lucide-react"
 
 const resources: SearchResourceOption[] = [
-  { label: "Lessons", value: "lesson" },
-  { label: "Users", value: "user" },
-  { label: "Exam", value: "exam" },
-  { label: "Files", value: "file" },
+  { label: "Lessons", value: "lesson", icon: BookOpen },
+  { label: "Users", value: "user", icon: User },
+  { label: "Exam", value: "exam", icon: GraduationCap },
+  { label: "Files", value: "file", icon: File },
 ]
 
 const sortOptions: { label: string; value: SearchSortValue }[] = [
