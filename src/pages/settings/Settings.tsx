@@ -1,5 +1,6 @@
 import {
   FileText,
+  Lightbulb,
   LogOut,
   Palette,
   RotateCcw,
@@ -37,6 +38,7 @@ const SECTIONS: { id: string; label: string; icon: LucideIcon }[] = [
   { id: "account", label: "Account", icon: UserRound },
   { id: "appearance", label: "Appearance", icon: Palette },
   { id: "files", label: "Files", icon: FileText },
+  { id: "tips", label: "Tips & tricks", icon: Lightbulb },
   { id: "privacy", label: "Privacy & legal", icon: ShieldCheck },
   { id: "danger", label: "Danger zone", icon: TriangleAlert },
 ]
@@ -199,6 +201,32 @@ function FilesSection() {
   )
 }
 
+function TipsAndTricksSection() {
+  return (
+    <SettingsSection
+      id="tips"
+      icon={Lightbulb}
+      title="Tips & tricks"
+      description="Learn how to get the most out of Raiders.io."
+    >
+      <ul className="list-disc pl-5 text-sm text-muted-foreground">
+        <li>Use the search bar to quickly find files and information.</li>
+        <li>
+          You can use the shortcut <em>Ctrl+K</em> to focus the search bar.
+        </li>
+        <li>
+          You can type <em>@user</em>, <em>@lesson</em>, <em>@exam</em> or{" "}
+          <em>@file</em> to quickly modify your search bar.
+        </li>
+        <li>
+          Customize your actions buttons to the File list to suit your
+          preferences.
+        </li>
+      </ul>
+    </SettingsSection>
+  )
+}
+
 function PrivacySection() {
   const links = [
     { to: PATHS.privacy, label: "Privacy policy" },
@@ -284,6 +312,7 @@ export default function Settings() {
           <AccountSection />
           <AppearanceSection />
           <FilesSection />
+          <TipsAndTricksSection />
           <PrivacySection />
           <DangerSection />
         </div>

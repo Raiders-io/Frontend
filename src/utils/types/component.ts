@@ -1,9 +1,12 @@
+import type { LucideIcon } from "lucide-react"
+
 export type SearchResource =
   "all" | "lesson" | "user" | "exam" | "exercise" | "video" | "file"
 
 export interface SearchResourceOption {
   label: string
   value: SearchResource
+  icon?: LucideIcon
 }
 
 export type SearchSortValue =

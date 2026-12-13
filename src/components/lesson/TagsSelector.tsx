@@ -15,7 +15,7 @@ import { useState } from "react"
 import CheckBoxTab from "../homemade/checkbox_tab"
 import { cn } from "@/utils/lib/shadcn"
 import { mockTag } from "@/utils/mock"
-import { ArrowDownAZ, ArrowUpAZ } from "lucide-react"
+import { ArrowDownAZ, ArrowUpAZ, Tag as TagIcon } from "lucide-react"
 
 interface TagsTableProps {
   tags: Tag[]
@@ -43,8 +43,16 @@ export default function TagsSelector({
     <div className={cn("rounded-none")}>
       <Popover>
         <PopoverTrigger asChild>
-          <Button variant="outline" className={className}>
-            <h1 className="font-bold">Select tag</h1>
+          <Button
+            variant="outline"
+            className={className}
+            aria-label="Select tag"
+          >
+            <TagIcon className="size-4 shrink-0 sm:hidden" aria-hidden="true" />
+            <h1 className="hidden font-bold sm:inline">
+              <span className="md:hidden">Tag</span>
+              <span className="hidden md:inline">Select tag</span>
+            </h1>
           </Button>
         </PopoverTrigger>
         <PopoverContent>
