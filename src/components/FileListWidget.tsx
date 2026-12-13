@@ -437,7 +437,7 @@ export default function FileListWidget({
       <Card>
         {mode === "full" && (
           <CardHeader className="space-y-2">
-            <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <CardTitle>File Explorer</CardTitle>
                 <CardDescription>
@@ -445,7 +445,7 @@ export default function FileListWidget({
                   the button or dragging and dropping them into this area.
                 </CardDescription>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-col sm:flex-row sm:items-center">
                 {showUpload && (
                   <Button
                     type="button"
