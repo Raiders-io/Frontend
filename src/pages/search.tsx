@@ -11,11 +11,16 @@ import BackgroundPanel from "@/components/homemade/BackgroundPanel"
 export default function SearchPage() {
   const [searchParams] = useSearchParams()
   const { page, limit, setPage } = useSearchQueryParams()
-  const useExamMock = import.meta.env.DEV && searchParams.get("mock") === "exams"
-  const { items: serializedItems, total, loading } = useSearchResource({ useMock: useExamMock })
+  const useExamMock =
+    import.meta.env.DEV && searchParams.get("mock") === "exams"
+  const {
+    items: serializedItems,
+    total,
+    loading,
+  } = useSearchResource({ useMock: useExamMock })
 
   // State to toggle between 'grid' (default card) and 'list' (preview/inline card)
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid")
 
   return (
     <BackgroundPanel
@@ -25,19 +30,20 @@ export default function SearchPage() {
           ? undefined
           : `${total} ${total === 1 ? "result" : "results"} found`
       }
-      controls={<SelectPanel
-        options={['grid', 'list']}
-        viewMode={viewMode}
-        setViewMode={setViewMode}
-        render={(viewMode) => {
-          switch (viewMode) {
-            case 'grid':
-              return <LayoutGrid className='h-8 w-8' />
-            case 'list':
-              return <List className="h-4 w-4" />
-          }
-        }}
-      />
+      controls={
+        <SelectPanel
+          options={["grid", "list"]}
+          viewMode={viewMode}
+          setViewMode={setViewMode}
+          render={(viewMode) => {
+            switch (viewMode) {
+              case "grid":
+                return <LayoutGrid className="h-8 w-8" />
+              case "list":
+                return <List className="h-4 w-4" />
+            }
+          }}
+        />
       }
     >
       <PaginatedGrid
@@ -46,7 +52,9 @@ export default function SearchPage() {
         limit={limit}
         currentPage={page}
         totalPages={Math.ceil(total / limit)}
-        renderItem={(item) => renderSearchItem(item, viewMode === 'grid' ? 'default' : 'preview')}
+        renderItem={(item) =>
+          renderSearchItem(item, viewMode === "grid" ? "default" : "preview")
+        }
         getKey={getSearchItemKey}
         onPageChange={setPage}
         layout={viewMode}

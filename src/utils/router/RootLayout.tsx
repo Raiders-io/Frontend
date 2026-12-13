@@ -11,7 +11,7 @@ export default function RootLayout() {
   useChatSocket()
 
   return (
-    <div >
+    <div>
       <TopNavBar />
       <Toaster
         visibleToasts={5}

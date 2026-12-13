@@ -28,10 +28,10 @@ export function useSearchController(
   )
   const rememberedResource = useSearchStore((s) => s.resource)
   const rememberResource = useSearchStore((s) => s.setResource)
-  const tagRef = useTagStore((s) => s.tags);
-  const fetchData = useTagStore((s) => s.fetchData);
-  const loading = useTagStore((s) => s.loading);
-  const isFetched = useTagStore((s) => s.isFetched);
+  const tagRef = useTagStore((s) => s.tags)
+  const fetchData = useTagStore((s) => s.fetchData)
+  const loading = useTagStore((s) => s.loading)
+  const isFetched = useTagStore((s) => s.isFetched)
 
   const {
     query,
@@ -60,8 +60,15 @@ export function useSearchController(
   useEffect(() => {
     if (!isSearchPage) return
     if (urlResource) rememberResource(urlResource)
-    else if (rememberedResource) setResource(rememberedResource, { replace: true })
-  }, [isSearchPage, urlResource, rememberedResource, rememberResource, setResource])
+    else if (rememberedResource)
+      setResource(rememberedResource, { replace: true })
+  }, [
+    isSearchPage,
+    urlResource,
+    rememberedResource,
+    rememberResource,
+    setResource,
+  ])
 
   useEffect(() => {
     if (isSearchPage && !focus.current) setSearch(query)

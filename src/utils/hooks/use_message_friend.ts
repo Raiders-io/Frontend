@@ -1,12 +1,12 @@
-import { useCallback } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
-import { toast } from 'sonner'
-import { chatService, conversationsQueryKey } from '@/services/chat_service'
-import { useAuthStore } from '@/utils/stores/auth_store'
-import { useChatStore } from '@/utils/stores/chat_store'
-import { useChat } from '@/utils/hooks/use_chat'
-import { changePageChat } from '@/utils/router/changePage'
-import type { PublicProfile } from '@/utils/types/user'
+import { useCallback } from "react"
+import { useQueryClient } from "@tanstack/react-query"
+import { toast } from "sonner"
+import { chatService, conversationsQueryKey } from "@/services/chat_service"
+import { useAuthStore } from "@/utils/stores/auth_store"
+import { useChatStore } from "@/utils/stores/chat_store"
+import { useChat } from "@/utils/hooks/use_chat"
+import { changePageChat } from "@/utils/router/changePage"
+import type { PublicProfile } from "@/utils/types/user"
 
 /**
  * Returns a handler that opens a 1:1 conversation with a friend.
@@ -47,6 +47,12 @@ export function useMessageFriend() {
         toast.error("Couldn't open the conversation")
       }
     },
-    [currentUserId, queryClient, setActiveConversation, createConversation, joinConversation],
+    [
+      currentUserId,
+      queryClient,
+      setActiveConversation,
+      createConversation,
+      joinConversation,
+    ],
   )
 }

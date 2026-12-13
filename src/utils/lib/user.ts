@@ -1,4 +1,3 @@
-
 interface NameLike {
   firstname: string | null
   lastname: string | null

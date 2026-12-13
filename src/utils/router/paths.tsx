@@ -11,7 +11,8 @@ export const PATHS = {
   myLesson: "/myLesson",
   myExams: "/myExams",
   lessonCreate: "/create/lesson",
-  lessonEdit: (author: string, slug: string) => `/lesson/${author}/${slug}/edit`,
+  lessonEdit: (author: string, slug: string) =>
+    `/lesson/${author}/${slug}/edit`,
   lessonView: (author: string, slug: string) => `/lesson/${author}/${slug}`,
   user: (userId: string) => `/users/${userId}`,
   chooseUsername: "/onboarding/username",
@@ -30,4 +31,4 @@ export const PATHS = {
   examPaper: "/exam/paper",
   badges: "/badges",
   examPaperView: (paperId: string) => `/exam/paper/${paperId}`,
-} as const;
+} as const

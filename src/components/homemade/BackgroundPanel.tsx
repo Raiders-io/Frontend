@@ -31,7 +31,7 @@ export default function BackgroundPanel({
       <div
         className={cn(
           "rounded-lg border border-border bg-muted/60 p-4 shadow-sm md:p-6 dark:bg-muted/30",
-          className
+          className,
         )}
       >
         {hasHeader && (
@@ -39,7 +39,9 @@ export default function BackgroundPanel({
             <div className="flex items-center gap-3">
               {title && <h1 className="text-2xl font-bold">{title}</h1>}
               {subtitle && (
-                <span className="text-sm text-muted-foreground">{subtitle}</span>
+                <span className="text-sm text-muted-foreground">
+                  {subtitle}
+                </span>
               )}
             </div>
             {controls}

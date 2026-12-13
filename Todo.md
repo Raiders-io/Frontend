@@ -28,7 +28,7 @@
 
 ### Message
 
-- [ ] `displayMessage` : [Bubble](https://ui.shadcn.com/docs/components/base/bubble) or  [Message](https://ui.shadcn.com/docs/components/base/message) or  [Message-scroller](https://ui.shadcn.com/docs/components/base/message-scroller)
+- [ ] `displayMessage` : [Bubble](https://ui.shadcn.com/docs/components/base/bubble) or [Message](https://ui.shadcn.com/docs/components/base/message) or [Message-scroller](https://ui.shadcn.com/docs/components/base/message-scroller)
 
 ### Exam
 

@@ -142,7 +142,8 @@ export const mockLesson: Lesson[] = [
     updatedAt: "2026-08-18T09:45:00.000Z",
   },
   {
-    title: "A Very Long Lesson Title to Test Card Layouts and Text Wrapping Across Different Screen Sizes",
+    title:
+      "A Very Long Lesson Title to Test Card Layouts and Text Wrapping Across Different Screen Sizes",
     description:
       "This lesson is specifically designed to test how your interface handles unusually long content. It contains enough text to check truncation, expanded descriptions, responsive layouts, and the alignment of cards with different content lengths. Use it to verify that your grid remains readable on mobile, tablet, and desktop screens.",
     lessonId: "uuid-10",
@@ -175,26 +176,26 @@ export const mockLesson: Lesson[] = [
     isPrivate: true,
     createdAt: "2026-10-20T08:00:00.000Z",
   },
-];
+]
 
 export const mockObjFile: FileObject[] = [
   {
-    name: 'Carrote'
+    name: "Carrote",
   },
   {
-    name: 'potato'
+    name: "potato",
   },
   {
-    name: 'Apple'
+    name: "Apple",
   },
   {
-    name: 'Orange'
+    name: "Orange",
   },
   {
-    name: 'Grape'
+    name: "Grape",
   },
   {
-    name: 'Berry'
+    name: "Berry",
   },
 ]
 

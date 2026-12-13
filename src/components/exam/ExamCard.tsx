@@ -16,7 +16,6 @@ import {
 } from "@/components/ui/card"
 import { MarkdownContent } from "@/components/MarkdownContent"
 
-
 type Variant = "preview" | "default"
 
 interface ExamCardProps {
@@ -50,7 +49,8 @@ const examStyle = {
     preview: "truncate text-base font-bold leading-snug",
   },
   description: {
-    default: "line-clamp-4 text-pretty text-sm leading-relaxed text-muted-foreground",
+    default:
+      "line-clamp-4 text-pretty text-sm leading-relaxed text-muted-foreground",
     preview: "line-clamp-1 text-pretty text-sm text-muted-foreground",
   },
   dates: {
@@ -65,7 +65,9 @@ function formatDate(value: string | null): string | null {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return null
 
-  return new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(date)
+  return new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(
+    date,
+  )
 }
 
 export default function ExamCard({
@@ -105,14 +107,25 @@ export default function ExamCard({
   const authorNode = exam.authorNickname && (
     <p className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
       <span>By:</span>
-      <span className="truncate font-semibold text-foreground">{exam.authorNickname}</span>
+      <span className="truncate font-semibold text-foreground">
+        {exam.authorNickname}
+      </span>
     </p>
   )
 
   const tagsNode = exam.tags.length > 0 && (
-    <div className={cn("flex min-w-0 flex-wrap gap-1.5", isPreview && "items-center")}>
+    <div
+      className={cn(
+        "flex min-w-0 flex-wrap gap-1.5",
+        isPreview && "items-center",
+      )}
+    >
       {visibleTags.map((tag, index) => (
-        <Badge key={`${tag}-${index}`} variant="secondary" className="text-[0.7rem]">
+        <Badge
+          key={`${tag}-${index}`}
+          variant="secondary"
+          className="text-[0.7rem]"
+        >
           {tag}
         </Badge>
       ))}
@@ -164,16 +177,23 @@ export default function ExamCard({
   const descriptionNode = (
     <div className="space-y-1">
       <CardDescription
-        className={cn(examStyle.description[variant], !description && "italic opacity-50")}
+        className={cn(
+          examStyle.description[variant],
+          !description && "italic opacity-50",
+        )}
       >
         {exam.description?.trim() ? (
-  <MarkdownContent content={exam.description} />
-) : (
-  "No description"
-)}
+          <MarkdownContent content={exam.description} />
+        ) : (
+          "No description"
+        )}
       </CardDescription>
       {lessonNode}
-      {startError && <p role="alert" className="text-xs text-destructive">{startError}</p>}
+      {startError && (
+        <p role="alert" className="text-xs text-destructive">
+          {startError}
+        </p>
+      )}
     </div>
   )
 
@@ -192,13 +212,17 @@ export default function ExamCard({
       aria-disabled={starting}
       onClick={(event) => {
         const target = event.target as HTMLElement | null
-        if (target?.closest("a, button, [data-no-card-click], [role='button']")) return
+        if (target?.closest("a, button, [data-no-card-click], [role='button']"))
+          return
         void handleStart()
       }}
       onKeyDown={(event) => {
         if (event.key === "Enter" || event.key === " ") {
           const target = event.target as HTMLElement | null
-          if (target?.closest("a, button, [data-no-card-click], [role='button']")) return
+          if (
+            target?.closest("a, button, [data-no-card-click], [role='button']")
+          )
+            return
           event.preventDefault()
           void handleStart()
         }
@@ -206,7 +230,10 @@ export default function ExamCard({
     >
       {isPreview ? (
         <>
-          <GraduationCap aria-hidden="true" className="size-7 shrink-0 text-muted-foreground" />
+          <GraduationCap
+            aria-hidden="true"
+            className="size-7 shrink-0 text-muted-foreground"
+          />
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             {titleNode}
             {descriptionNode}
@@ -220,12 +247,14 @@ export default function ExamCard({
       ) : (
         <>
           <CardHeader className={examStyle.header.default}>
-            <div className="min-w-0 flex-1">
-              {titleNode}
-            </div>
+            <div className="min-w-0 flex-1">{titleNode}</div>
           </CardHeader>
-          <div className="min-h-0 flex-1 overflow-y-auto px-4">{descriptionNode}</div>
-          {tagsNode && <CardContent className="shrink-0 px-4">{tagsNode}</CardContent>}
+          <div className="min-h-0 flex-1 overflow-y-auto px-4">
+            {descriptionNode}
+          </div>
+          {tagsNode && (
+            <CardContent className="shrink-0 px-4">{tagsNode}</CardContent>
+          )}
           {(authorNode || dates) && (
             <CardFooter className="mt-auto shrink-0 flex-col items-start gap-1 border-t border-border/60 px-4 py-2">
               {authorNode}

@@ -1,7 +1,13 @@
 import { Loader2 } from "lucide-react"
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 import {
   ImageCrop,
   ImageCropApply,
@@ -35,7 +41,15 @@ function ApplyButton() {
   )
 }
 
-export function ImageCropDialog({ file, aspect, circular, maxBytes, maxOutputSize, onCancel, onCrop }: Props) {
+export function ImageCropDialog({
+  file,
+  aspect,
+  circular,
+  maxBytes,
+  maxOutputSize,
+  onCancel,
+  onCrop,
+}: Props) {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {

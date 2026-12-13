@@ -1,11 +1,23 @@
 import { useState, type ReactNode } from "react"
-import { CalendarCheck, CalendarClock, FileText, Loader2, Trophy } from "lucide-react"
+import {
+  CalendarCheck,
+  CalendarClock,
+  FileText,
+  Loader2,
+  Trophy,
+} from "lucide-react"
 import { toast } from "sonner"
-import { useCompletedLessons, useOngoingLessons } from "@/services/user/user_queries"
+import {
+  useCompletedLessons,
+  useOngoingLessons,
+} from "@/services/user/user_queries"
 import { useLesson } from "@/services/lesson_service"
 import { useExam } from "@/services/exam_service"
 import { examApi } from "@/utils/lib/exam_api/requests"
-import { changePageLessonView, changePageExamPaper } from "@/utils/router/changePage"
+import {
+  changePageLessonView,
+  changePageExamPaper,
+} from "@/utils/router/changePage"
 import { cn } from "@/utils/lib/shadcn"
 import { CarouselSection } from "@/components/user/CarrouselSection"
 import { StatBadge, getStatTier } from "@/components/user/ProfileStats"
@@ -24,7 +36,8 @@ function normalizeScore(score: number) {
 function getFrameClass(score: number | null) {
   if (score == null) return "border-border bg-muted/30"
   const { tier } = getStatTier("examScore", score)
-  if (tier === 9) return "border-fuchsia-400/50 bg-gradient-to-r from-fuchsia-500/10 via-amber-400/10 to-sky-400/10"
+  if (tier === 9)
+    return "border-fuchsia-400/50 bg-gradient-to-r from-fuchsia-500/10 via-amber-400/10 to-sky-400/10"
   if (tier >= 7) return "border-amber-400/40 bg-amber-400/5"
   return "border-border bg-muted/30"
 }
@@ -50,7 +63,9 @@ function ScoreMedal({ score }: { score: number }) {
   return (
     <div className="flex shrink-0 items-center gap-1" title={name}>
       <StatBadge statKey="examScore" tier={tier} size="sm" />
-      <span className="text-xs leading-none font-semibold tabular-nums">{score}%</span>
+      <span className="text-xs leading-none font-semibold tabular-nums">
+        {score}%
+      </span>
     </div>
   )
 }
@@ -91,7 +106,10 @@ function CompletedActions({
       )}
     >
       <div className="min-w-0 flex-1">
-        <p className="truncate text-xs leading-tight font-medium" title={examTitle}>
+        <p
+          className="truncate text-xs leading-tight font-medium"
+          title={examTitle}
+        >
           {examTitle}
         </p>
         <p className="text-muted-foreground mt-0.5 flex items-center gap-1 text-[10px] leading-none">
@@ -127,14 +145,26 @@ function CompletedActions({
   )
 }
 
-function OngoingActions({ lesson, startedAt }: { lesson: LessonData; startedAt: string }) {
+function OngoingActions({
+  lesson,
+  startedAt,
+}: {
+  lesson: LessonData
+  startedAt: string
+}) {
   return (
     <div className="flex w-full items-center justify-between gap-2">
       <Badge variant="secondary" className="gap-1 font-normal">
         <CalendarClock className="size-3" />
         Started {formatDate(startedAt)}
       </Badge>
-      <Button size="sm" className="h-7 text-xs" onClick={() => changePageLessonView(lesson.author.username, lesson.slug)}>
+      <Button
+        size="sm"
+        className="h-7 text-xs"
+        onClick={() =>
+          changePageLessonView(lesson.author.username, lesson.slug)
+        }
+      >
         Continue
       </Button>
     </div>
@@ -156,7 +186,9 @@ export function MyLearning() {
         renderItem={(l) => (
           <LessonCardById
             lessonId={l.lessonId}
-            renderActions={(lesson) => <OngoingActions lesson={lesson} startedAt={l.startedAt} />}
+            renderActions={(lesson) => (
+              <OngoingActions lesson={lesson} startedAt={l.startedAt} />
+            )}
           />
         )}
       />

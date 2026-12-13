@@ -48,7 +48,7 @@ export default function SnapPanel({
       ownPanelRef.current = handle
       externalPanelRef?.(handle)
     },
-    [externalPanelRef]
+    [externalPanelRef],
   )
 
   // The library's isCollapsed() compares percentages with no tolerance, so a rail set
@@ -93,7 +93,9 @@ export default function SnapPanel({
               onClick={onHide}
               disabled={!canCollapse}
               aria-label={`Hide ${title}`}
-              title={canCollapse ? "Hide panel" : "Keep at least one panel open"}
+              title={
+                canCollapse ? "Hide panel" : "Keep at least one panel open"
+              }
               className="text-muted-foreground hover:text-foreground"
             >
               <Eye className="h-4 w-4" />

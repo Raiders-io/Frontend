@@ -1,5 +1,12 @@
 import type { CSSProperties, PointerEvent } from "react"
-import { Award, BookCheck, Flame, PenLine, ScrollText, Trophy } from "lucide-react"
+import {
+  Award,
+  BookCheck,
+  Flame,
+  PenLine,
+  ScrollText,
+  Trophy,
+} from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 import { cn } from "@/utils/lib/shadcn"
 
@@ -62,8 +69,16 @@ const STATS: StatConfig[] = [
     thresholds: DAYS,
     embers: true,
     names: [
-      "Unlit", "Spark", "Ember", "Kindled", "Blaze",
-      "Bonfire", "Inferno", "Wildfire", "Blue flame", "Eternal flame",
+      "Unlit",
+      "Spark",
+      "Ember",
+      "Kindled",
+      "Blaze",
+      "Bonfire",
+      "Inferno",
+      "Wildfire",
+      "Blue flame",
+      "Eternal flame",
     ],
     materials: [
       m("#ffd8b5", "#f08a4b", "#a2421a", "#4a1a05"),
@@ -72,7 +87,10 @@ const STATS: StatConfig[] = [
       m("#ffd36b", "#f25c1f", "#9e1c0c", "#fff4e0", { dark: true }),
       m("#ffb066", "#e2321b", "#7a0d12", "#fff1dc", { dark: true }),
       m("#ff9a5c", "#c2183a", "#4c0a24", "#ffe2b8", { dark: true }),
-      m("#d6f5ff", "#3aa0ff", "#2a2fbf", "#ffffff", { dark: true, edge: "#5ab4ff" }),
+      m("#d6f5ff", "#3aa0ff", "#2a2fbf", "#ffffff", {
+        dark: true,
+        edge: "#5ab4ff",
+      }),
     ],
   },
   {
@@ -84,8 +102,16 @@ const STATS: StatConfig[] = [
     unit: ["day", "days"],
     thresholds: DAYS,
     names: [
-      "Unranked", "Initiate", "Copper", "Bronze", "Silver",
-      "Gold", "Platinum", "Diamond", "Onyx", "Mythic",
+      "Unranked",
+      "Initiate",
+      "Copper",
+      "Bronze",
+      "Silver",
+      "Gold",
+      "Platinum",
+      "Diamond",
+      "Onyx",
+      "Mythic",
     ],
     materials: [
       m("#f6c1a0", "#c8774a", "#8a4523", "#4a210c"),
@@ -106,8 +132,16 @@ const STATS: StatConfig[] = [
     unit: ["lesson", "lessons"],
     thresholds: [0, 1, 5, 10, 25, 50, 100, 200, 350, 500],
     names: [
-      "Newcomer", "Learner", "Reader", "Student", "Scholar",
-      "Adept", "Expert", "Master", "Sage", "Luminary",
+      "Newcomer",
+      "Learner",
+      "Reader",
+      "Student",
+      "Scholar",
+      "Adept",
+      "Expert",
+      "Master",
+      "Sage",
+      "Luminary",
     ],
     materials: [
       m("#e3f7e8", "#9ad7aa", "#4a9a62", "#143d22"),
@@ -128,15 +162,26 @@ const STATS: StatConfig[] = [
     unit: ["lesson", "lessons"],
     thresholds: [0, 1, 3, 5, 10, 25, 50, 100, 200, 500],
     names: [
-      "Unpublished", "Contributor", "Writer", "Author", "Editor",
-      "Educator", "Curator", "Mentor", "Architect", "Visionary",
+      "Unpublished",
+      "Contributor",
+      "Writer",
+      "Author",
+      "Editor",
+      "Educator",
+      "Curator",
+      "Mentor",
+      "Architect",
+      "Visionary",
     ],
     materials: [
       m("#ffffff", "#eee8da", "#c4b89c", "#3d3527", { edge: "#c4b89c" }),
       m("#eef0ff", "#b4bdf7", "#6672cf", "#1d2363"),
       m("#e2e7ff", "#8291f2", "#3a47b8", "#ffffff", { dark: true }),
       m("#cfd6ff", "#5566e6", "#232b8f", "#ffffff", { dark: true }),
-      m("#8fb0ff", "#2c4fc7", "#0f1f6b", "#ffe08a", { dark: true, edge: "#4a6fe0" }),
+      m("#8fb0ff", "#2c4fc7", "#0f1f6b", "#ffe08a", {
+        dark: true,
+        edge: "#4a6fe0",
+      }),
       m("#dccdff", "#7b4fe0", "#3a1a8c", "#ffffff", { dark: true }),
       obsidian("#a5b4fc"),
     ],
@@ -150,8 +195,16 @@ const STATS: StatConfig[] = [
     unit: ["exam", "exams"],
     thresholds: [0, 1, 2, 5, 10, 20, 40, 75, 150, 300],
     names: [
-      "Unpublished", "Proctor", "Examiner", "Assessor", "Inspector",
-      "Arbiter", "Warden", "Grand Examiner", "Oracle", "Paragon",
+      "Unpublished",
+      "Proctor",
+      "Examiner",
+      "Assessor",
+      "Inspector",
+      "Arbiter",
+      "Warden",
+      "Grand Examiner",
+      "Oracle",
+      "Paragon",
     ],
     materials: [
       m("#fde4e7", "#f1a0ab", "#b54a5d", "#4a0f1c"),
@@ -172,8 +225,16 @@ const STATS: StatConfig[] = [
     unit: ["point", "points"],
     thresholds: [0, 25, 40, 50, 60, 70, 80, 90, 95, 100],
     names: [
-      "Failed", "Weak", "Fair", "Passed", "Decent",
-      "Good", "Great", "Excellent", "Outstanding", "Perfect",
+      "Failed",
+      "Weak",
+      "Fair",
+      "Passed",
+      "Decent",
+      "Good",
+      "Great",
+      "Excellent",
+      "Outstanding",
+      "Perfect",
     ],
     materials: [
       // 40 – Fair : cuivre
@@ -249,11 +310,18 @@ function getProgress(value: number, thresholds: readonly number[]) {
   })
   const next = thresholds[tier + 1]
   const progress =
-    next === undefined ? 1 : (value - thresholds[tier]) / (next - thresholds[tier])
+    next === undefined
+      ? 1
+      : (value - thresholds[tier]) / (next - thresholds[tier])
   return { tier, next, progress: Math.min(1, Math.max(0, progress)) }
 }
 
-function describe(stat: StatConfig, value: number, tier: number, next?: number) {
+function describe(
+  stat: StatConfig,
+  value: number,
+  tier: number,
+  next?: number,
+) {
   const current = stat.names[tier]
   if (next === undefined) return `${current}, the highest tier.`
   const remaining = next - value
@@ -277,7 +345,8 @@ function getVars(stat: StatConfig, tier: number, kind: Kind) {
 
   const mat = stat.materials[tier - 2]
   const [light, mid, deep] = mat.face
-  vars["--face"] = `linear-gradient(145deg, ${light} 0%, ${mid} 50%, ${deep} 100%)`
+  vars["--face"] =
+    `linear-gradient(145deg, ${light} 0%, ${mid} 50%, ${deep} 100%)`
   vars["--ink"] = mat.ink
   vars["--edge"] = mat.edge
   vars["--spark"] = light
@@ -286,7 +355,8 @@ function getVars(stat: StatConfig, tier: number, kind: Kind) {
     ? "drop-shadow(0 1px 0 rgb(0 0 0 / 0.45))"
     : "drop-shadow(0 1px 0 rgb(255 255 255 / 0.45))"
   if (tier >= 5) {
-    vars["--halo"] = `color-mix(in oklch, ${mat.edge} ${30 + (tier - 5) * 8}%, transparent)`
+    vars["--halo"] =
+      `color-mix(in oklch, ${mat.edge} ${30 + (tier - 5) * 8}%, transparent)`
   }
   return vars as CSSProperties
 }
@@ -294,7 +364,8 @@ function getVars(stat: StatConfig, tier: number, kind: Kind) {
 /** Tilts the holo medal and moves its glare toward the pointer. */
 function trackHolo(e: PointerEvent<HTMLElement>) {
   const medal = e.currentTarget.querySelector<HTMLElement>("[data-kind='holo']")
-  if (!medal || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+  if (!medal || window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+    return
   const r = medal.getBoundingClientRect()
   const x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width))
   const y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))
@@ -306,7 +377,8 @@ function trackHolo(e: PointerEvent<HTMLElement>) {
 
 function resetHolo(e: PointerEvent<HTMLElement>) {
   const medal = e.currentTarget.querySelector<HTMLElement>("[data-kind='holo']")
-  for (const prop of ["--mx", "--my", "--rx", "--ry"]) medal?.style.removeProperty(prop)
+  for (const prop of ["--mx", "--my", "--rx", "--ry"])
+    medal?.style.removeProperty(prop)
 }
 
 interface MedalProps {
@@ -318,7 +390,14 @@ interface MedalProps {
   glyphClass: string
 }
 
-function Medal({ stat, tier, progress, index, sizeClass, glyphClass }: MedalProps) {
+function Medal({
+  stat,
+  tier,
+  progress,
+  index,
+  sizeClass,
+  glyphClass,
+}: MedalProps) {
   const Icon = stat.icon
   const kind = getKind(tier)
 
@@ -334,7 +413,13 @@ function Medal({ stat, tier, progress, index, sizeClass, glyphClass }: MedalProp
         <span className="stat-medal-holo-ring" />
       ) : (
         <svg viewBox="0 0 40 40" className="stat-medal-ring">
-          <circle cx="20" cy="20" r="19" pathLength={100} className="stat-medal-track" />
+          <circle
+            cx="20"
+            cy="20"
+            r="19"
+            pathLength={100}
+            className="stat-medal-track"
+          />
           {progress > 0 && (
             <circle
               cx="20"
@@ -366,7 +451,12 @@ function Medal({ stat, tier, progress, index, sizeClass, glyphClass }: MedalProp
           <span
             key={i}
             className="stat-ember"
-            style={{ left: p.x, width: p.size, height: p.size, animationDelay: p.delay }}
+            style={{
+              left: p.x,
+              width: p.size,
+              height: p.size,
+              animationDelay: p.delay,
+            }}
           />
         ))}
 
@@ -395,11 +485,22 @@ export function getStatTier(statKey: StatKey, value: number) {
 
 /** Label, icon, units and tier names per stat, so other pages match the profile. */
 export const STAT_INFO = Object.fromEntries(
-  STATS.map(({ key, label, icon, unit, names }) => [key, { label, icon, unit, names }]),
+  STATS.map(({ key, label, icon, unit, names }) => [
+    key,
+    { label, icon, unit, names },
+  ]),
 ) as Record<StatKey, Pick<StatConfig, "label" | "icon" | "unit" | "names">>
 
 /** The badge of one stat at a given tier, with a full ring. Decorative. */
-export function StatBadge({ statKey, tier, size = "md",}: { statKey: StatKey; tier: number, size?: keyof typeof SIZES}) {
+export function StatBadge({
+  statKey,
+  tier,
+  size = "md",
+}: {
+  statKey: StatKey
+  tier: number
+  size?: keyof typeof SIZES
+}) {
   const index = ALL_KEYS.indexOf(statKey)
   const holo = tier === 9
 
@@ -445,7 +546,9 @@ export function ProfileStats({
   const s = SIZES[size]
   const visible = stats
     .map((key) => STATS.find((stat) => stat.key === key))
-    .filter((stat): stat is StatConfig => !!stat && user[stat.key] !== undefined)
+    .filter(
+      (stat): stat is StatConfig => !!stat && user[stat.key] !== undefined,
+    )
 
   return (
     <dl className={cn(s.list, className)}>
@@ -462,7 +565,10 @@ export function ProfileStats({
             data-tier={tier}
             onPointerMove={holo ? trackHolo : undefined}
             onPointerLeave={holo ? resetHolo : undefined}
-            className={cn("flex min-w-0 select-none items-center justify-center", s.cell)}
+            className={cn(
+              "flex min-w-0 select-none items-center justify-center",
+              s.cell,
+            )}
           >
             <Medal
               stat={stat}
@@ -473,7 +579,12 @@ export function ProfileStats({
               glyphClass={s.glyph}
             />
             <div className={cn("min-w-0", s.text)}>
-              <dd className={cn("leading-none font-semibold tabular-nums", s.value)}>
+              <dd
+                className={cn(
+                  "leading-none font-semibold tabular-nums",
+                  s.value,
+                )}
+              >
                 {value}
                 <span className="sr-only">. {description}</span>
               </dd>

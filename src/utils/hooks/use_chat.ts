@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useRef } from 'react'
-import { socket } from '@/utils/lib/socket'
-import { useChatStore } from '@/utils/stores/chat_store'
-import { useAuthStore } from '@/utils/stores/auth_store'
-import type { Message } from '@/utils/types/chat'
-import { useQueryClient } from '@tanstack/react-query'
-import { toast } from 'sonner'
-import { conversationsQueryKey } from '@/services/chat_service'
+import { useCallback, useEffect, useRef } from "react"
+import { socket } from "@/utils/lib/socket"
+import { useChatStore } from "@/utils/stores/chat_store"
+import { useAuthStore } from "@/utils/stores/auth_store"
+import type { Message } from "@/utils/types/chat"
+import { useQueryClient } from "@tanstack/react-query"
+import { toast } from "sonner"
+import { conversationsQueryKey } from "@/services/chat_service"
 
 export function useChatSocket() {
   const token = useAuthStore((s) => s.token)
@@ -24,7 +24,7 @@ export function useChatSocket() {
     socket.connect()
 
     const onCreated = ({ conversationId }: { conversationId: number }) => {
-      socket.emit('conversation:join', { conversationId })
+      socket.emit("conversation:join", { conversationId })
       queryClient.invalidateQueries({ queryKey: conversationsQueryKey })
       setActiveConversation(conversationId)
     }
@@ -33,26 +33,26 @@ export function useChatSocket() {
 
     const onDisconnect = () => {
       wasDisconnectedRef.current = true
-      toast.error('Connection lost', { id: 'socket-status' })
+      toast.error("Connection lost", { id: "socket-status" })
     }
 
     const onConnect = () => {
       if (!wasDisconnectedRef.current) return
       wasDisconnectedRef.current = false
-      toast.success('Reconnected', { id: 'socket-status' })
+      toast.success("Reconnected", { id: "socket-status" })
     }
 
-    socket.on('conversation:created', onCreated)
-    socket.on('message:received', onReceived)
-    socket.on('error', onError)
-    socket.on('disconnect', onDisconnect)
-    socket.on('connect', onConnect)
+    socket.on("conversation:created", onCreated)
+    socket.on("message:received", onReceived)
+    socket.on("error", onError)
+    socket.on("disconnect", onDisconnect)
+    socket.on("connect", onConnect)
 
     return () => {
       socket.off("conversation:created", onCreated)
       socket.off("message:received", onReceived)
       socket.off("error", onError)
-	  socket.off("disconnect", onDisconnect)
+      socket.off("disconnect", onDisconnect)
       socket.off("connect", onConnect)
       socket.disconnect()
     }
@@ -62,19 +62,19 @@ export function useChatSocket() {
 export function useChat() {
   const createConversation = useCallback(
     (participantIds: string[]) =>
-      socket.emit('conversation:create', { participantIds }),
+      socket.emit("conversation:create", { participantIds }),
     [],
   )
 
   const joinConversation = useCallback(
     (conversationId: number) =>
-      socket.emit('conversation:join', { conversationId }),
+      socket.emit("conversation:join", { conversationId }),
     [],
   )
 
   const sendMessage = useCallback(
     (conversationId: number, content: string) =>
-      socket.emit('message:send', { conversationId, content }),
+      socket.emit("message:send", { conversationId, content }),
     [],
   )
 

@@ -3,7 +3,11 @@ import type { Lesson } from "@/utils/types/lesson"
 import type { file as FileItem } from "@/utils/types/lesson"
 import LessonCard from "@/components/lesson/LessonCard"
 import { Badge } from "@/components/ui/badge"
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible"
 import { FileText, ChevronDown, ChevronRight, FolderOpen } from "lucide-react"
 import { LessonSubscribeButton } from "../user/LessonSubscribeButton"
 
@@ -73,7 +77,11 @@ export default function FileLessonsView({
         const isOpen = openFiles.has(file.filename) || selectedFilename !== null
 
         return (
-          <Collapsible key={file.filename} open={isOpen} onOpenChange={() => toggleFile(file.filename)}>
+          <Collapsible
+            key={file.filename}
+            open={isOpen}
+            onOpenChange={() => toggleFile(file.filename)}
+          >
             <div className="rounded-lg border border-border bg-card transition-shadow hover:shadow-md">
               <CollapsibleTrigger asChild>
                 <button className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/50">
@@ -83,7 +91,8 @@ export default function FileLessonsView({
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium">{file.filename}</p>
                     <p className="text-xs text-muted-foreground">
-                      {fileLessons.length} {fileLessons.length === 1 ? "lesson" : "lessons"}
+                      {fileLessons.length}{" "}
+                      {fileLessons.length === 1 ? "lesson" : "lessons"}
                     </p>
                   </div>
                   <Badge variant="secondary" className="text-xs">
@@ -106,14 +115,13 @@ export default function FileLessonsView({
                           lesson={lesson}
                           variant="preview"
                           actions={
-                              <LessonSubscribeButton
-                                lessonId={lesson.lessonId}
-                                authorId={lesson.authorId}
-                                variant="small"
-                              />
-                            }
+                            <LessonSubscribeButton
+                              lessonId={lesson.lessonId}
+                              authorId={lesson.authorId}
+                              variant="small"
+                            />
+                          }
                         />
-                        
                       ))}
                     </div>
                   ) : (

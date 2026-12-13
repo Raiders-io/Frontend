@@ -1,5 +1,11 @@
 import api from "@/utils/lib/axios"
-import type { PaginationParams, Paginated, Username, UsernameCheckResult, SearchParams } from "@/utils/types/common"
+import type {
+  PaginationParams,
+  Paginated,
+  Username,
+  UsernameCheckResult,
+  SearchParams,
+} from "@/utils/types/common"
 import type {
   Friendship,
   LessonCompleted,
@@ -13,7 +19,7 @@ import type {
   UpdateMePayload,
 } from "@/utils/types/user"
 
-import { validate as isUUID } from 'uuid'
+import { validate as isUUID } from "uuid"
 
 const PROFILE = "/api/v1/profile"
 const ME = `${PROFILE}/me`
@@ -21,10 +27,13 @@ const FRIENDS = `${ME}/friends`
 const LESSONS = `${ME}/lessons`
 
 export const userService = {
-
-  checkUsernameAvailable: async (username: Username, signal?: AbortSignal):  Promise<UsernameCheckResult> => {
-    const { data } = await api.get<{ available: boolean; reason?: string }>(`${PROFILE}/username/available`,
-      { params: { username }, signal }
+  checkUsernameAvailable: async (
+    username: Username,
+    signal?: AbortSignal,
+  ): Promise<UsernameCheckResult> => {
+    const { data } = await api.get<{ available: boolean; reason?: string }>(
+      `${PROFILE}/username/available`,
+      { params: { username }, signal },
     )
 
     if (data.available) return { available: true }
@@ -58,7 +67,9 @@ export const userService = {
   },
 
   fetchUserByUsername: async (username: string) => {
-    const { data } = await api.get<PublicProfile>(`${PROFILE}/u/${encodeURIComponent(username)}`)
+    const { data } = await api.get<PublicProfile>(
+      `${PROFILE}/u/${encodeURIComponent(username)}`,
+    )
     return data
   },
 
@@ -69,7 +80,10 @@ export const userService = {
       : userService.fetchUserByUsername(identifier)
   },
 
-  fetchAvatar: async (identifier?: string, version?: string | null): Promise<string> => {
+  fetchAvatar: async (
+    identifier?: string,
+    version?: string | null,
+  ): Promise<string> => {
     const url = `${PROFILE}/${identifier}/avatar`
     const { data } = await api.get(url, {
       responseType: "blob",
@@ -78,7 +92,10 @@ export const userService = {
     return URL.createObjectURL(data)
   },
 
-  fetchBackground: async (identifier?: string, version?: string | null): Promise<string> => {
+  fetchBackground: async (
+    identifier?: string,
+    version?: string | null,
+  ): Promise<string> => {
     const url = `${PROFILE}/${identifier}/background`
     const { data } = await api.get(url, {
       responseType: "blob",
@@ -89,16 +106,21 @@ export const userService = {
 
   searchUsers: async (
     params: SearchParams = {},
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<Paginated<PublicProfile>> => {
-    const { data } = await api.get<Paginated<PublicProfile>>(`${PROFILE}/search`, {
-      params,
-      signal,
-    })
+    const { data } = await api.get<Paginated<PublicProfile>>(
+      `${PROFILE}/search`,
+      {
+        params,
+        signal,
+      },
+    )
     return data
   },
 
-  fetchRelationshipStatus: async (friendId: string): Promise<RelationshipStatus> => {
+  fetchRelationshipStatus: async (
+    friendId: string,
+  ): Promise<RelationshipStatus> => {
     const { data } = await api.get<RelationshipStatus>(`${FRIENDS}/${friendId}`)
     return data
   },
@@ -109,17 +131,23 @@ export const userService = {
   },
 
   fetchReceivedRequests: async (): Promise<ReceivedFriendRequest[]> => {
-    const { data } = await api.get<ReceivedFriendRequest[]>(`${FRIENDS}/requests`)
+    const { data } = await api.get<ReceivedFriendRequest[]>(
+      `${FRIENDS}/requests`,
+    )
     return data
   },
 
   fetchSentRequests: async (): Promise<SentFriendRequest[]> => {
-    const { data } = await api.get<SentFriendRequest[]>(`${FRIENDS}/requests/sent`)
+    const { data } = await api.get<SentFriendRequest[]>(
+      `${FRIENDS}/requests/sent`,
+    )
     return data
   },
 
   sendFriendRequest: async (friendId: string): Promise<Friendship> => {
-    const { data } = await api.post<Friendship>(`${FRIENDS}/requests/${friendId}`)
+    const { data } = await api.post<Friendship>(
+      `${FRIENDS}/requests/${friendId}`,
+    )
     return data
   },
 
@@ -128,7 +156,9 @@ export const userService = {
   },
 
   acceptFriendRequest: async (askingId: string): Promise<Friendship> => {
-    const { data } = await api.patch<Friendship>(`${FRIENDS}/requests/${askingId}/accept`)
+    const { data } = await api.patch<Friendship>(
+      `${FRIENDS}/requests/${askingId}/accept`,
+    )
     return data
   },
 
@@ -141,16 +171,22 @@ export const userService = {
   },
 
   fetchCompletedLessons: async (
-    params: PaginationParams = {}
+    params: PaginationParams = {},
   ): Promise<Paginated<LessonCompleted>> => {
-    const { data } = await api.get<Paginated<LessonCompleted>>(`${LESSONS}/completed`, { params })
+    const { data } = await api.get<Paginated<LessonCompleted>>(
+      `${LESSONS}/completed`,
+      { params },
+    )
     return data
   },
 
   fetchOngoingLessons: async (
-    params: PaginationParams = {}
+    params: PaginationParams = {},
   ): Promise<Paginated<LessonOngoing>> => {
-    const { data } = await api.get<Paginated<LessonOngoing>>(`${LESSONS}/ongoing`, { params })
+    const { data } = await api.get<Paginated<LessonOngoing>>(
+      `${LESSONS}/ongoing`,
+      { params },
+    )
     return data
   },
 
@@ -160,7 +196,9 @@ export const userService = {
   },
 
   subscribeLesson: async (lessonId: string): Promise<LessonOngoing> => {
-    const { data } = await api.post<LessonOngoing>(`${LESSONS}/${lessonId}/subscribe`)
+    const { data } = await api.post<LessonOngoing>(
+      `${LESSONS}/${lessonId}/subscribe`,
+    )
     return data
   },
 

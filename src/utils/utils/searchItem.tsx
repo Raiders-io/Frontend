@@ -38,18 +38,38 @@ export function renderSearchItem(
       )
     }
     case "exam":
-      return <ExamCard exam={item.data as ExamSummary} variant={variant} className={className} />
+      return (
+        <ExamCard
+          exam={item.data as ExamSummary}
+          variant={variant}
+          className={className}
+        />
+      )
     case "file":
-      return <FileCard file={item.data as FileObject} variant={variant} className={className} />
+      return (
+        <FileCard
+          file={item.data as FileObject}
+          variant={variant}
+          className={className}
+        />
+      )
     case "user":
-      return <UserCard user={item.data as PublicProfile} variant={variant} className={className} />
+      return (
+        <UserCard
+          user={item.data as PublicProfile}
+          variant={variant}
+          className={className}
+        />
+      )
     default:
       return null
   }
 }
 
 /** Stable React key for a search result, based on its `kind`. */
-export function getSearchItemKey(item: SerializedSearchItem<SearchableItem>): string {
+export function getSearchItemKey(
+  item: SerializedSearchItem<SearchableItem>,
+): string {
   switch (item.kind) {
     case "lesson":
       return (item.data as Lesson).lessonId

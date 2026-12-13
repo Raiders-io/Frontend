@@ -1,4 +1,3 @@
-
 import {
   AlertDialog,
   AlertDialogAction,
@@ -20,23 +19,20 @@ interface DeleteExamProps {
   onDelete: (examId: string) => Promise<void>
 }
 
-export default function DeleteExam({
-  examId,
-  onDelete,
-}: DeleteExamProps) {
+export default function DeleteExam({ examId, onDelete }: DeleteExamProps) {
   return (
     <AlertDialog>
-<AlertDialogTrigger asChild>
-  <Button
-    type="button"
-    variant="destructive"
-    size="icon-sm"
-    aria-label="Delete exam"
-    title="Delete exam"
-  >
-    <Trash2 className="h-4 w-4" />
-  </Button>
-</AlertDialogTrigger>
+      <AlertDialogTrigger asChild>
+        <Button
+          type="button"
+          variant="destructive"
+          size="icon-sm"
+          aria-label="Delete exam"
+          title="Delete exam"
+        >
+          <Trash2 className="h-4 w-4" />
+        </Button>
+      </AlertDialogTrigger>
 
       <AlertDialogContent size="sm">
         <AlertDialogHeader>
@@ -44,20 +40,16 @@ export default function DeleteExam({
             <Trash2 />
           </AlertDialogMedia>
 
-          <AlertDialogTitle>
-            Delete exam?
-          </AlertDialogTitle>
+          <AlertDialogTitle>Delete exam?</AlertDialogTitle>
 
           <AlertDialogDescription>
-            Are you sure you want to delete this exam?
-            This action cannot be undone.
+            Are you sure you want to delete this exam? This action cannot be
+            undone.
           </AlertDialogDescription>
         </AlertDialogHeader>
 
         <AlertDialogFooter>
-          <AlertDialogCancel variant="outline">
-            Cancel
-          </AlertDialogCancel>
+          <AlertDialogCancel variant="outline">Cancel</AlertDialogCancel>
 
           <AlertDialogAction
             variant="destructive"

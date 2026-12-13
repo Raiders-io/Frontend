@@ -40,8 +40,8 @@ export const authService = {
   },
 
   fetchUsers: async (): Promise<User[]> => {
-	const { data } = await api.get<{ data: User[] }>("/api/v1/auth/users")
-	return data.data
+    const { data } = await api.get<{ data: User[] }>("/api/v1/auth/users")
+    return data.data
   },
 
   fetchUserByIds: async (): Promise<Credentials[]> => {
@@ -49,7 +49,9 @@ export const authService = {
      * @deprecated Placeholder temporaire : n'appelle plus l'API.
      * Retourne des données factices. À remplacer ou supprimer.
      */
-    console.warn("[DEPRECATED] fetchUserByIds est un placeholder et retourne des données factices.")
+    console.warn(
+      "[DEPRECATED] fetchUserByIds est un placeholder et retourne des données factices.",
+    )
     return [
       { id: "placeholder-1", email: "placeholder1@example.com" },
       { id: "placeholder-2", email: "placeholder2@example.com" },

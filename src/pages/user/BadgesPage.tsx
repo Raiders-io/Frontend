@@ -52,7 +52,7 @@ const ABOUT: Record<StatKey, string> = {
   lessonsCompletedCount: "Lessons you have finished.",
   lessonsCreatedCount: "Lessons you have published for the community.",
   examsCreatedCount: "Exams you have built to test other members.",
-  examScore: "Your score on each exam you passed."
+  examScore: "Your score on each exam you passed.",
 }
 
 const nf = new Intl.NumberFormat("en-US")
@@ -62,7 +62,8 @@ const needOf = (key: StatKey, t: number) => {
   return steps[Math.min(t, steps.length - 1)]
 }
 
-const unitOf = (key: StatKey, value: number) => STAT_INFO[key].unit[value === 1 ? 0 : 1]
+const unitOf = (key: StatKey, value: number) =>
+  STAT_INFO[key].unit[value === 1 ? 0 : 1]
 
 const FAQ = [
   {
@@ -91,18 +92,29 @@ const FAQ = [
 function TierExplorer() {
   const [tier, setTier] = useState(1)
   const isSummit = tier === MAX_TIER
-  const muted = isSummit ? "text-primary-foreground/65" : "text-muted-foreground"
+  const muted = isSummit
+    ? "text-primary-foreground/65"
+    : "text-muted-foreground"
 
   return (
-    <section className="mx-auto max-w-6xl px-4 sm:px-6" aria-label="Tier by tier">
+    <section
+      className="mx-auto max-w-6xl px-4 sm:px-6"
+      aria-label="Tier by tier"
+    >
       <Card
         className={`relative items-center gap-6 overflow-hidden rounded-3xl px-4 py-6 transition-colors duration-500 sm:px-10 sm:py-10 ${
-          isSummit ? "border-primary bg-primary text-primary-foreground shadow-2xl" : "shadow-sm"
+          isSummit
+            ? "border-primary bg-primary text-primary-foreground shadow-2xl"
+            : "shadow-sm"
         }`}
       >
         {isSummit && <div className="bd-sheen" aria-hidden="true" />}
 
-        <div className="relative flex flex-wrap justify-center gap-2" role="group" aria-label="Choose a tier">
+        <div
+          className="relative flex flex-wrap justify-center gap-2"
+          role="group"
+          aria-label="Choose a tier"
+        >
           {TIERS.map((t) => (
             <Button
               key={t}
@@ -118,7 +130,7 @@ function TierExplorer() {
                   ? isSummit
                     ? "border-white bg-white text-neutral-950 hover:bg-white/90 hover:text-neutral-950"
                     : "border-primary bg-primary text-white dark:text-neutral-950 hover:bg-primary/90 hover:text-white dark:hover:text-neutral-950"
-                  : "border-border bg-card text-foreground hover:bg-accent hover:text-accent-foreground"
+                  : "border-border bg-card text-foreground hover:bg-accent hover:text-accent-foreground",
               )}
             >
               {t}
@@ -129,7 +141,11 @@ function TierExplorer() {
         <div className="text-center" aria-live="polite">
           <h2 className="bd-display text-4xl sm:text-5xl">Tier {tier}</h2>
           <p className={`mt-1 text-sm ${muted}`}>
-            {isSummit ? "Highest tier" : tier === 0 ? "Starting point" : `${MAX_TIER - tier} to the top`}
+            {isSummit
+              ? "Highest tier"
+              : tier === 0
+                ? "Starting point"
+                : `${MAX_TIER - tier} to the top`}
           </p>
         </div>
 
@@ -140,10 +156,17 @@ function TierExplorer() {
           {KEYS.map((key) => {
             const need = needOf(key, tier)
             return (
-              <li key={key} className="flex min-w-0 basis-1/2 flex-col items-center gap-2 px-1 text-center sm:basis-1/5">
+              <li
+                key={key}
+                className="flex min-w-0 basis-1/2 flex-col items-center gap-2 px-1 text-center sm:basis-1/5"
+              >
                 <StatBadge statKey={key} tier={tier} />
-                <p className="bd-display text-base leading-tight">{STAT_INFO[key].names[tier]}</p>
-                <p className="text-xs text-muted-foreground">{STAT_INFO[key].label}</p>
+                <p className="bd-display text-base leading-tight">
+                  {STAT_INFO[key].names[tier]}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {STAT_INFO[key].label}
+                </p>
                 <p className="text-sm font-medium tabular-nums">
                   {nf.format(need)} {unitOf(key, need)}
                 </p>
@@ -159,24 +182,35 @@ function TierExplorer() {
 /** Every requirement side by side, for reference. */
 function Requirements() {
   return (
-    <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28" aria-labelledby="all">
+    <section
+      className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28"
+      aria-labelledby="all"
+    >
       <h2 id="all" className="bd-display text-center text-3xl sm:text-4xl">
         All requirements
       </h2>
       <p className="mt-3 text-center text-sm text-muted-foreground">
-        Each tier has its own name. The number is the minimum needed to reach it.
+        Each tier has its own name. The number is the minimum needed to reach
+        it.
       </p>
       <Card className="mt-10 gap-0 overflow-x-auto rounded-3xl py-0">
         <table className="w-full min-w-[36rem] text-sm">
           <thead>
             <tr className="border-b align-top">
-              <th scope="col" className="sticky left-0 bg-card p-3 text-left font-medium sm:px-6">
+              <th
+                scope="col"
+                className="sticky left-0 bg-card p-3 text-left font-medium sm:px-6"
+              >
                 Tier
               </th>
               {KEYS.map((key) => {
                 const { label, icon: Icon } = STAT_INFO[key]
                 return (
-                  <th key={key} scope="col" className="w-[18%] p-3 text-left font-medium">
+                  <th
+                    key={key}
+                    scope="col"
+                    className="w-[18%] p-3 text-left font-medium"
+                  >
                     <Icon className="mb-2 size-4" aria-hidden="true" />
                     {label}
                     <span className="mt-1 hidden text-xs font-normal text-muted-foreground md:block">
@@ -190,7 +224,10 @@ function Requirements() {
           <tbody className="divide-y">
             {TIERS.map((t) => (
               <tr key={t}>
-                <th scope="row" className="sticky left-0 bg-card p-3 text-left font-medium sm:px-6">
+                <th
+                  scope="row"
+                  className="sticky left-0 bg-card p-3 text-left font-medium sm:px-6"
+                >
                   {t === MAX_TIER ? <Badge>{t}</Badge> : t}
                 </th>
                 {KEYS.map((key) => {
@@ -198,7 +235,9 @@ function Requirements() {
                   return (
                     <td key={key} className="p-3 align-top">
                       <StatBadge statKey={key} tier={t} />
-                      <span className="bd-display mt-2 block text-base">{STAT_INFO[key].names[t]}</span>
+                      <span className="bd-display mt-2 block text-base">
+                        {STAT_INFO[key].names[t]}
+                      </span>
                       <span className="text-xs tabular-nums text-muted-foreground">
                         {nf.format(need)} {unitOf(key, need)}
                       </span>
@@ -228,22 +267,27 @@ export default function BadgesPage() {
           The badge system
         </h1>
         <p className="mx-auto mt-5 max-w-md leading-relaxed text-muted-foreground">
-          {KEYS.length} badges, {TIER_COUNT} tiers.
-          Pick a tier to see its badges.
+          {KEYS.length} badges, {TIER_COUNT} tiers. Pick a tier to see its
+          badges.
         </p>
       </header>
 
       <TierExplorer />
       <Requirements />
 
-      <section className="mx-auto max-w-2xl px-4 pb-24 sm:px-6" aria-labelledby="faq">
+      <section
+        className="mx-auto max-w-2xl px-4 pb-24 sm:px-6"
+        aria-labelledby="faq"
+      >
         <h2 id="faq" className="bd-display text-center text-3xl sm:text-4xl">
           Questions
         </h2>
         <Accordion type="single" collapsible className="mt-8">
           {FAQ.map((item) => (
             <AccordionItem key={item.q} value={item.q}>
-              <AccordionTrigger className="text-base">{item.q}</AccordionTrigger>
+              <AccordionTrigger className="text-base">
+                {item.q}
+              </AccordionTrigger>
               <AccordionContent className="text-sm leading-relaxed text-muted-foreground">
                 {item.a}
               </AccordionContent>

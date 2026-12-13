@@ -20,7 +20,6 @@ import { MarkdownContent } from "@/components/MarkdownContent"
 import { UserAvatar } from "@/components/user/UserAvatar"
 import { UserAvatarButton } from "@/components/user/UserAvatarButton"
 
-
 interface LessonCardProps {
   lesson: Lesson
   variant?: CardVariant
@@ -73,7 +72,8 @@ const lessonStyle = {
     default: "relative w-full min-w-0 h-80 flex-col gap-2 overflow-hidden py-3",
     preview:
       "relative w-full min-w-0 min-h-20 flex-row flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3",
-    small: "relative w-full max-w-64 min-w-0 h-64 flex-col gap-1.5 overflow-hidden py-2.5",
+    small:
+      "relative w-full max-w-64 min-w-0 h-64 flex-col gap-1.5 overflow-hidden py-2.5",
   },
 
   /* ⑩ right-hand column; alignment of the stacked buttons inside it */
@@ -105,9 +105,11 @@ const lessonStyle = {
   },
 
   Description: {
-    default: "line-clamp-4 text-pretty text-sm leading-relaxed text-muted-foreground",
+    default:
+      "line-clamp-4 text-pretty text-sm leading-relaxed text-muted-foreground",
     preview: "min-w-0 text-sm text-muted-foreground",
-    small: "line-clamp-3 text-pretty text-xs leading-relaxed text-muted-foreground",
+    small:
+      "line-clamp-3 text-pretty text-xs leading-relaxed text-muted-foreground",
   },
 
   /* markdown inside the description: drop trailing paragraph margins so the
@@ -131,7 +133,8 @@ const lessonStyle = {
     default:
       "mt-auto shrink-0 flex-col items-start gap-1 border-t border-border/60 px-4 py-2",
     preview: "",
-    small: "mt-auto shrink-0 flex-col items-start gap-1 border-t border-border/60 px-3 py-1.5",
+    small:
+      "mt-auto shrink-0 flex-col items-start gap-1 border-t border-border/60 px-3 py-1.5",
   },
 
   Dates: {
@@ -159,7 +162,7 @@ const previewSummary = (text: string) =>
 
 const formatDate = (value: string | Date) =>
   new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(
-    new Date(value)
+    new Date(value),
   )
 
 export default function LessonCard({
@@ -190,7 +193,7 @@ export default function LessonCard({
     <div
       className={cn(
         "relative z-20 flex shrink-0 flex-col gap-1",
-        lessonStyle.Actions[variant]
+        lessonStyle.Actions[variant],
       )}
     >
       {actions}
@@ -214,7 +217,7 @@ export default function LessonCard({
       className={cn(
         lessonStyle.Description[variant],
         "rounded-md bg-muted/25 px-2 py-1",
-        isDefault && open && "line-clamp-none"
+        isDefault && open && "line-clamp-none",
       )}
     >
       <MarkdownContent
@@ -236,7 +239,7 @@ export default function LessonCard({
       <CardDescription
         className={cn(
           lessonStyle.Description[variant],
-          "truncate rounded-md bg-muted/25 px-2 py-1"
+          "truncate rounded-md bg-muted/25 px-2 py-1",
         )}
       >
         {previewSummary(description)}
@@ -246,21 +249,20 @@ export default function LessonCard({
     )
 
   /* ⑤ consistent badge sizing across every variant */
-  const tagsNode =
-    tags.length > 0 && (
-      <div className={lessonStyle.Tags[variant]}>
-        {visibleTags.map((tag) => (
-          <Badge key={tag.id} variant="secondary" className="text-[0.7rem]">
-            {tag.name}
-          </Badge>
-        ))}
-        {hiddenTagCount > 0 && (
-          <Badge variant="outline" className="text-[0.7rem]">
-            +{hiddenTagCount}
-          </Badge>
-        )}
-      </div>
-    )
+  const tagsNode = tags.length > 0 && (
+    <div className={lessonStyle.Tags[variant]}>
+      {visibleTags.map((tag) => (
+        <Badge key={tag.id} variant="secondary" className="text-[0.7rem]">
+          {tag.name}
+        </Badge>
+      ))}
+      {hiddenTagCount > 0 && (
+        <Badge variant="outline" className="text-[0.7rem]">
+          +{hiddenTagCount}
+        </Badge>
+      )}
+    </div>
+  )
 
   /* ⑧ author = round avatar button + name, both open the author's profile */
   const authorNode = author && (
@@ -365,7 +367,7 @@ export default function LessonCard({
             // overlay link to let the mouse wheel reach it
             className={cn(
               lessonStyle.DescriptionScroll[variant],
-              open && "relative z-20"
+              open && "relative z-20",
             )}
           >
             {descriptionNode}
@@ -407,7 +409,9 @@ export default function LessonCard({
     return (
       <>
         {tagsNode && <div className="mt-auto px-4 pb-1.5">{tagsNode}</div>}
-        <CardFooter className={cn(lessonStyle.Footer[variant], tagsNode && "mt-0")}>
+        <CardFooter
+          className={cn(lessonStyle.Footer[variant], tagsNode && "mt-0")}
+        >
           {authorNode}
           {datesNode}
         </CardFooter>

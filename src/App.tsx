@@ -1,18 +1,18 @@
-import { Suspense } from 'react'
-import { RouterProvider } from 'react-router-dom'
-import { router } from '@/utils/router'
+import { Suspense } from "react"
+import { RouterProvider } from "react-router-dom"
+import { router } from "@/utils/router"
 import { ThemeProvider } from "@/components/theme-provider"
 
 export default function App() {
-	return (
-		<ThemeProvider defaultTheme="system" storageKey="vite-ui-theme">
-			<Suspense fallback={null}>
-				<div className="flex min-h-screen flex-col">
-					<div className="flex-1">
-						<RouterProvider router={router} />
-					</div>
-				</div>
-			</Suspense>
-		</ThemeProvider>
-	)
+  return (
+    <ThemeProvider defaultTheme="system" storageKey="vite-ui-theme">
+      <Suspense fallback={null}>
+        <div className="flex min-h-screen flex-col">
+          <div className="flex-1">
+            <RouterProvider router={router} />
+          </div>
+        </div>
+      </Suspense>
+    </ThemeProvider>
+  )
 }

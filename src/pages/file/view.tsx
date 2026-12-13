@@ -7,11 +7,7 @@ import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { objectService } from "@/services/object_service"
 import type { FileObject } from "@/utils/types/object"
-import {
-  formatFileSize,
-  formatDate,
-  getFileIcon,
-} from "@/utils/utils/object"
+import { formatFileSize, formatDate, getFileIcon } from "@/utils/utils/object"
 import { getFileExtension } from "@/utils/utils/fileTypes"
 import { MarkdownContent } from "@/components/MarkdownContent"
 
@@ -45,14 +41,20 @@ export default function FileViewPage() {
       try {
         const [file, metadata] = await Promise.allSettled([
           objectService.getFile(fileName),
-          objectService.search(fileName, 1, 50).then((res) =>
-            res.objects.data.find((f) => f.name === fileName) ?? null,
-          ),
+          objectService
+            .search(fileName, 1, 50)
+            .then(
+              (res) =>
+                res.objects.data.find((f) => f.name === fileName) ?? null,
+            ),
         ])
 
         if (cancelled) return
         if (file.status === "rejected") {
-          setPreview({ status: "error", message: "Impossible to load the file." })
+          setPreview({
+            status: "error",
+            message: "Impossible to load the file.",
+          })
           return
         }
 
@@ -81,7 +83,10 @@ export default function FileViewPage() {
       } catch (error) {
         if (!cancelled) {
           console.error("File preview error:", error)
-          setPreview({ status: "error", message: "Impossible to load the file." })
+          setPreview({
+            status: "error",
+            message: "Impossible to load the file.",
+          })
         }
       }
     }
@@ -93,8 +98,7 @@ export default function FileViewPage() {
     }
   }, [fileName])
 
-  const meta =
-    preview.status === "ok" ? preview.meta : null
+  const meta = preview.status === "ok" ? preview.meta : null
   const mimeType = preview.status === "ok" ? preview.mimeType : ""
   const isMarkdown =
     mimeType.includes("markdown") || getFileExtension(fileName) === "md"

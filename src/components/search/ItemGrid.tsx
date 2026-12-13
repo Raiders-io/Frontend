@@ -59,15 +59,17 @@ export default function ItemGrid<T>({
     <div className={`${layoutClass[layout]} ${className ?? ""}`}>
       {loading
         ? Array.from({ length: skeletonCount }).map((_, i) => (
-          // Skeleton uses the same variant as the real card for each layout
-          <SkeletonCard
-            key={`skeleton-${i}`}
-            variant={layout === "list" ? "preview" : "default"}
-          />
-        ))
+            // Skeleton uses the same variant as the real card for each layout
+            <SkeletonCard
+              key={`skeleton-${i}`}
+              variant={layout === "list" ? "preview" : "default"}
+            />
+          ))
         : items.map((item) => (
-          <React.Fragment key={getKey(item)}>{renderItem(item)}</React.Fragment>
-        ))}
+            <React.Fragment key={getKey(item)}>
+              {renderItem(item)}
+            </React.Fragment>
+          ))}
     </div>
   )
 }

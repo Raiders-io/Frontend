@@ -11,8 +11,7 @@ interface tagState {
   setTags: (tags: Tag[]) => void
 }
 
-
-export const useTagStore = create<tagState>() (set => ({
+export const useTagStore = create<tagState>()((set) => ({
   tags: [],
   Error: null,
   loading: false,
@@ -21,7 +20,7 @@ export const useTagStore = create<tagState>() (set => ({
     set({ loading: true, Error: null })
     try {
       const tags = await lessonService.getAllTags()
-      if (tags?.length === 0) 
+      if (tags?.length === 0)
         throw new Error(`getAllTags returned ${typeof tags}, expected an array`)
       set({ tags })
     } catch (error) {

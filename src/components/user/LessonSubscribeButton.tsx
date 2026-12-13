@@ -1,5 +1,10 @@
-import { useEffect, useState} from "react"
-import { BookmarkCheck, BookmarkPlus, BookmarkX, GraduationCap } from "lucide-react"
+import { useEffect, useState } from "react"
+import {
+  BookmarkCheck,
+  BookmarkPlus,
+  BookmarkX,
+  GraduationCap,
+} from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -34,7 +39,9 @@ export function LessonSubscribeButton({
 
   const currentUserId = useAuthStore((s) => s.user?.id)
   const isAuthenticated = Boolean(currentUserId)
-  const isOwner = Boolean(authorId && currentUserId && currentUserId === authorId)
+  const isOwner = Boolean(
+    authorId && currentUserId && currentUserId === authorId,
+  )
 
   const { data: status, isPending } = useLessonStatus(lessonId, isAuthenticated)
   const subscribe = useSubscribeLesson()
@@ -50,7 +57,6 @@ export function LessonSubscribeButton({
 
   if (isOwner) return null
   if (!isAuthenticated) {
-
     return (
       <TooltipProvider delayDuration={150}>
         <Tooltip open={tipOpen} onOpenChange={setTipOpen}>
@@ -73,7 +79,9 @@ export function LessonSubscribeButton({
               {!small && "Subscribe"}
             </Button>
           </TooltipTrigger>
-          <TooltipContent side="top">Sign in to subscribe to this lesson</TooltipContent>
+          <TooltipContent side="top">
+            Sign in to subscribe to this lesson
+          </TooltipContent>
         </Tooltip>
       </TooltipProvider>
     )

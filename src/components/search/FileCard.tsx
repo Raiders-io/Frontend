@@ -57,7 +57,8 @@ const fileStyle = {
       "relative w-full min-w-0 h-48 flex-col items-center justify-center gap-3 px-4 py-4",
     preview:
       "relative w-full min-w-0 min-h-16 flex-row flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3",
-    small: "relative w-full max-w-64 min-w-0 h-32 flex-col gap-1.5 overflow-hidden py-2.5",
+    small:
+      "relative w-full max-w-64 min-w-0 h-32 flex-col gap-1.5 overflow-hidden py-2.5",
   },
 
   Header: {
@@ -75,7 +76,8 @@ const fileStyle = {
 
   /* ⑤ size and date, quiet type */
   Meta: {
-    default: "flex flex-wrap justify-center gap-x-3 text-xs text-muted-foreground/70",
+    default:
+      "flex flex-wrap justify-center gap-x-3 text-xs text-muted-foreground/70",
     preview: "flex flex-wrap gap-x-3 text-xs text-muted-foreground/70",
     small: "text-xs text-muted-foreground/70",
   },
@@ -223,7 +225,9 @@ export default function FileCard({
         <div className="min-w-0 flex-1">{titleNode}</div>
         {downloadButton}
       </CardHeader>
-      <CardContent className={fileStyle.Content.small}>{visibilityNode}</CardContent>
+      <CardContent className={fileStyle.Content.small}>
+        {visibilityNode}
+      </CardContent>
       <CardFooter className={fileStyle.Footer.small}>{metaNode}</CardFooter>
     </Card>
   )

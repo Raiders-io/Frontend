@@ -28,7 +28,7 @@ import {
   ProfilePage,
   PublicProfilePage,
   Settings,
-  BadgesPage
+  BadgesPage,
 } from "@/utils/router/lazyRoutes"
 import { PATHS } from "@/utils/router/paths"
 
@@ -46,9 +46,7 @@ export const router = createBrowserRouter([
     children: [
       {
         path: PATHS.home,
-        element: (
-          <HomePage />
-        ),
+        element: <HomePage />,
       },
       {
         path: PATHS.badges,

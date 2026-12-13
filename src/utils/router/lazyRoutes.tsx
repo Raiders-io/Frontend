@@ -27,7 +27,11 @@ const Settings = lazy(() => import("@/pages/settings/Settings"))
 const ChooseUsername = lazy(() => import("@/pages/user/ChooseUsername"))
 const ProfilePage = lazy(() => import("@/pages/user/ProfilePage"))
 const BadgesPage = lazy(() => import("@/pages/user/BadgesPage"))
-const PublicProfilePage = lazy(() => import("@/pages/user/ProfilePage").then((m) => ({ default: m.PublicProfilePage })))
+const PublicProfilePage = lazy(() =>
+  import("@/pages/user/ProfilePage").then((m) => ({
+    default: m.PublicProfilePage,
+  })),
+)
 
 export {
   LoginPage,
@@ -57,5 +61,5 @@ export {
   MyLessonsPage,
   MyExamsPage,
   EditLessonPage,
-  BadgesPage
+  BadgesPage,
 }

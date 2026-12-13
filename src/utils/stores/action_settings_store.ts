@@ -1,5 +1,5 @@
-import { create } from 'zustand'
-import { createJSONStorage, persist } from 'zustand/middleware'
+import { create } from "zustand"
+import { createJSONStorage, persist } from "zustand/middleware"
 
 interface ActionSettingsState {
   showDownloadButton: boolean
@@ -24,14 +24,11 @@ export const useActionSettingsStore = create<ActionSettingsState>()(
       showVisibilityButton: true,
       showDeleteButton: true,
 
-      setShowDownloadButton: (value) =>
-        set({ showDownloadButton: value }),
+      setShowDownloadButton: (value) => set({ showDownloadButton: value }),
 
-      setShowVisibilityButton: (value) =>
-        set({ showVisibilityButton: value }),
+      setShowVisibilityButton: (value) => set({ showVisibilityButton: value }),
 
-      setShowDeleteButton: (value) =>
-        set({ showDeleteButton: value }),
+      setShowDeleteButton: (value) => set({ showDeleteButton: value }),
 
       setAllSettings: (settings) =>
         set({
@@ -48,7 +45,7 @@ export const useActionSettingsStore = create<ActionSettingsState>()(
         }),
     }),
     {
-      name: 'action-settings-storage',
+      name: "action-settings-storage",
       storage: createJSONStorage(() => localStorage),
     },
   ),

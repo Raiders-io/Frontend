@@ -53,10 +53,12 @@ export type Username = z.infer<typeof usernameSchema>
 export type UsernameUnavailableReason = "reserved" | "invalid" | "taken"
 
 export type UsernameCheckResult =
-  | { available: true }
-  | { available: false; reason: UsernameUnavailableReason }
+  { available: true } | { available: false; reason: UsernameUnavailableReason }
 
-export const USERNAME_REASON_MESSAGES: Record<UsernameUnavailableReason, string> = {
+export const USERNAME_REASON_MESSAGES: Record<
+  UsernameUnavailableReason,
+  string
+> = {
   reserved: "This username is reserved.",
   invalid: "Letters, numbers, and underscore only.",
   taken: "This username is already taken.",

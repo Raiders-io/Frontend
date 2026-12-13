@@ -23,7 +23,6 @@ interface Props {
 export function ProfileHeader({ user, actions, extraStats }: Props) {
   const fullName = getDisplayName(user)
 
-
   return (
     <header>
       <Card className="relative gap-0 overflow-hidden py-0">

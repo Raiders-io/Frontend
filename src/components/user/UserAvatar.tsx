@@ -5,7 +5,10 @@ import { avatarColor, getInitials } from "@/utils/lib/user"
 import type { PublicProfile } from "@/utils/types/user"
 
 type UserAvatarProps = {
-  user: Pick<PublicProfile, "id" | "username" | "firstname" | "lastname" | "avatarUpdatedAt">
+  user: Pick<
+    PublicProfile,
+    "id" | "username" | "firstname" | "lastname" | "avatarUpdatedAt"
+  >
 
   className?: string
   fallbackClassName?: string

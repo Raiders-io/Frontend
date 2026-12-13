@@ -79,7 +79,10 @@ export default function UserCard({
         className="absolute inset-0 z-10 rounded-[inherit] focus-visible:outline-none"
       />
 
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10"
+      >
         <UserBackground
           user={user}
           className="absolute inset-0 size-full object-cover"

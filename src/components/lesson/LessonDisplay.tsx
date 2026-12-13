@@ -33,7 +33,7 @@ const formatDate = (value: string | Date | undefined) => {
   if (!value) return null
   try {
     return new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(
-      new Date(value)
+      new Date(value),
     )
   } catch {
     return null
@@ -187,7 +187,10 @@ export default function LessonDisplay({
       <section className={cn("mt-6 p-6", sectionCard)}>
         <div className="flex items-baseline justify-between">
           <div className="flex items-center gap-2">
-            <Paperclip className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+            <Paperclip
+              className="h-4 w-4 text-muted-foreground"
+              aria-hidden="true"
+            />
             <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
               Attachments
             </h2>
@@ -242,7 +245,9 @@ function FileCard({
           {ext.slice(0, 4)}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="truncate font-medium text-foreground">{file.filename}</p>
+          <p className="truncate font-medium text-foreground">
+            {file.filename}
+          </p>
           <p className="text-xs text-muted-foreground">
             {onPreview ? "Click to preview" : "Attached file"}
           </p>
