@@ -52,6 +52,7 @@ import {
   isSupportedFile,
 } from "@/utils/utils/fileTypes"
 import { type ObjectSuccess } from "@/utils/types/object"
+import { changePageFileView } from "@/utils/router/changePage"
 import { toast } from "sonner"
 import { withTimeout } from "@/utils/utils/timeout"
 import { useDebouncedValue } from "@/utils/hooks/useDebouncedValue"
@@ -307,7 +308,8 @@ export default function FileListWidget({
 
   const hasAnyActionButton =
     showRowActions &&
-    (actionSettings.showDownloadButton ||
+    (actionSettings.showViewButton ||
+      actionSettings.showDownloadButton ||
       actionSettings.showVisibilityButton ||
       actionSettings.showDeleteButton)
 
@@ -339,6 +341,10 @@ export default function FileListWidget({
       }
       return newSet
     })
+  }
+
+  const handleView = (fileName: string) => {
+    changePageFileView(fileName)
   }
 
   const handleDownload = async (fileName: string) => {
@@ -552,6 +558,7 @@ export default function FileListWidget({
                       formatDate={formatDate}
                       compact={mode === "compact"}
                       onSelect={toggleFileSelection}
+                      onView={handleView}
                       onDownload={handleDownload}
                       onDelete={handleDelete}
                       onChangeVisibility={changeVisibility}
@@ -559,6 +566,8 @@ export default function FileListWidget({
                       isAttached={attachedSet.has(file.name)}
                       onRowClick={onFileSelect}
                       actionSettings={{
+                        showViewButton:
+                          showRowActions && actionSettings.showViewButton,
                         showDownloadButton:
                           showRowActions && actionSettings.showDownloadButton,
                         showVisibilityButton:

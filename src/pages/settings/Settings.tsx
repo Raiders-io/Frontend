@@ -136,9 +136,11 @@ function AppearanceSection() {
 
 function FilesSection() {
   const {
+    showViewButton,
     showDownloadButton,
     showVisibilityButton,
     showDeleteButton,
+    setShowViewButton,
     setShowDownloadButton,
     setShowVisibilityButton,
     setShowDeleteButton,
@@ -146,6 +148,13 @@ function FilesSection() {
   } = useActionSettingsStore()
 
   const options = [
+    {
+      id: "setting-view",
+      title: "View button",
+      description: "Open a file preview from the list.",
+      checked: showViewButton,
+      onChange: setShowViewButton,
+    },
     {
       id: "setting-download",
       title: "Download button",

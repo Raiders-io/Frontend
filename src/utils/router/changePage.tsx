@@ -47,6 +47,10 @@ export const changePageUser = (userId: string) => {
   router.navigate(PATHS.user(userId))
 }
 
+export const changePageFileView = (fileName: string) => {
+  router.navigate(PATHS.fileView(encodeURIComponent(fileName)))
+}
+
 export const changePageLessonEdit = (author: string, slug: string) => {
   router.navigate(PATHS.lessonEdit(author, slug))
 }

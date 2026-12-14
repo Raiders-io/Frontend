@@ -14,9 +14,11 @@ import { useActionSettingsStore } from "@/utils/stores/action_settings_store"
 
 export const ActionSettings = () => {
   const {
+    showViewButton,
     showDownloadButton,
     showVisibilityButton,
     showDeleteButton,
+    setShowViewButton,
     setShowDownloadButton,
     setShowVisibilityButton,
     setShowDeleteButton,
@@ -38,6 +40,22 @@ export const ActionSettings = () => {
             </PopoverDescription>
           </PopoverHeader>
           <FieldGroup className="gap-3">
+            <Field orientation="horizontal">
+              <Checkbox
+                id="action-checkbox-view-button-in-file-list"
+                name="action-checkbox-view-button-in-file-list"
+                checked={showViewButton}
+                onCheckedChange={(checked) =>
+                  setShowViewButton(checked as boolean)
+                }
+              />
+              <FieldLabel
+                htmlFor="action-checkbox-view-button-in-file-list"
+                className="font-normal"
+              >
+                View file
+              </FieldLabel>
+            </Field>
             <Field orientation="horizontal">
               <Checkbox
                 id="action-checkbox-download-button-in-file-list"

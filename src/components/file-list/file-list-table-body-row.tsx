@@ -4,7 +4,7 @@ import type { FileListTableColumn } from "@/components/file-list/file-list-table
 import { TableCell, TableRow } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
 import { CustomCheckbox } from "@/components/CustomCheckbox"
-import { DownloadIcon, Globe, GlobeOff, TrashIcon } from "lucide-react"
+import { DownloadIcon, EyeIcon, Globe, GlobeOff, TrashIcon } from "lucide-react"
 import { DeleteButton } from "@/components/DeleteButton"
 import { Badge } from "@/components/ui/badge"
 
@@ -16,6 +16,7 @@ type FileListTableBodyRowProps = {
   formatDate: (dateString?: string) => string
   compact: boolean
   onSelect: (fileName: string) => void
+  onView: (fileName: string) => void
   onDownload: (fileName: string) => void
   onDelete: (fileName: string) => void
   onChangeVisibility: (
@@ -26,6 +27,7 @@ type FileListTableBodyRowProps = {
   isAttached?: boolean
   onRowClick?: (file: FileObject) => void
   actionSettings?: {
+    showViewButton?: boolean
     showDownloadButton?: boolean
     showVisibilityButton?: boolean
     showDeleteButton?: boolean
@@ -40,6 +42,7 @@ export default function FileListTableBodyRow({
   formatDate,
   compact,
   onSelect,
+  onView,
   onDownload,
   onDelete,
   onChangeVisibility,
@@ -49,6 +52,7 @@ export default function FileListTableBodyRow({
   actionSettings = {},
 }: FileListTableBodyRowProps) {
   const {
+    showViewButton = true,
     showDownloadButton = true,
     showVisibilityButton = true,
     showDeleteButton = true,
@@ -108,6 +112,20 @@ export default function FileListTableBodyRow({
       {columns.includes("Actions") && (
         <TableCell className="px-4 py-3 w-auto">
           <div className="flex gap-2">
+            {showViewButton && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onView(file.name)
+                }}
+                title={`View ${file.name}`}
+                aria-label={`View ${file.name}`}
+              >
+                <EyeIcon className="h-4 w-4" />
+              </Button>
+            )}
             {showDownloadButton && (
               <Button
                 variant="outline"
