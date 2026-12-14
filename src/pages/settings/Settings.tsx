@@ -1,14 +1,18 @@
 import {
+  BookOpen,
   FileText,
   Lightbulb,
   LogOut,
   Palette,
   RotateCcw,
+  Search,
   ShieldCheck,
+  Sparkles,
   TriangleAlert,
   UserRound,
   type LucideIcon,
 } from "lucide-react"
+import type { ReactNode } from "react"
 import { Link } from "react-router-dom"
 import { useQueryClient } from "@tanstack/react-query"
 import { Button } from "@/components/ui/button"
@@ -29,6 +33,7 @@ import { useActionSettingsStore } from "@/utils/stores/action_settings_store"
 import { useAuthStore } from "@/utils/stores/auth_store"
 import { ChangeEmailDialog } from "@/components/settings/ChangeEmailDialog"
 import { ChangePasswordDialog } from "@/components/settings/ChangePasswordDialog"
+import { Kbd } from "@/components/ui/kbd"
 
 /* -------------------------------------------------------------------------- */
 /*  Navigation (anchors to the sections below)                                */
@@ -201,6 +206,95 @@ function FilesSection() {
   )
 }
 
+interface TipGroup {
+  id: string
+  icon: LucideIcon
+  title: string
+  tips: ReactNode[]
+}
+
+const searchClassname =
+  "rounded border bg-muted px-1.5 py-0.5 font-mono text-xs font-medium text-foreground"
+
+const TIP_GROUPS: TipGroup[] = [
+  {
+    id: "tips-search",
+    icon: Search,
+    title: "Search",
+    tips: [
+      <>Use the search bar to quickly find files and information.</>,
+      <>
+        Press <Kbd>Ctrl + K</Kbd> to focus the search bar.
+      </>,
+      <>
+        Type <code className={searchClassname}>@user</code>,{" "}
+        <code className={searchClassname}>@lesson</code>,{" "}
+        <code className={searchClassname}>@exam</code> or{" "}
+        <code className={searchClassname}>@file</code> to quickly scope your
+        search.
+      </>,
+      <>You can preview files directly from the search results.</>,
+      <>
+        Supported files open directly in your browser, no extra player or viewer
+        needed.
+      </>,
+    ],
+  },
+  {
+    id: "tips-lessons",
+    icon: BookOpen,
+    title: "Lessons",
+    tips: [
+      <>
+        You can <strong>change</strong> the size of the vertical sections
+        between the lesson, exam and file lists by dragging the vertical
+        splitters in the lesson view page.
+      </>,
+      <>
+        You can <strong>collapse</strong> the sections (lesson, exam and file)
+        to save space and focus on the content you need by clicking on the small
+        eye icon.
+      </>,
+      <>
+        You can <strong>edit</strong> your lesson directly from the lesson view
+        page by clicking on the pencil icon on top of the lesson.
+      </>,
+    ],
+  },
+  {
+    id: "tips-other",
+    icon: Sparkles,
+    title: "More",
+    tips: [
+      <>
+        Customize the action buttons of the file list to suit your preferences
+        (see the Files section above).
+      </>,
+    ],
+  },
+]
+
+function TipGroupItem({ group }: { group: TipGroup }) {
+  const Icon = group.icon
+
+  return (
+    <div className="flex gap-3 py-4 first:pt-0 last:pb-0">
+      <Icon
+        aria-hidden="true"
+        className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+      />
+      <div className="min-w-0 space-y-2">
+        <h3 className="text-sm font-medium">{group.title}</h3>
+        <ul className="list-disc space-y-1.5 pl-5 text-sm leading-snug text-muted-foreground marker:text-muted-foreground/60">
+          {group.tips.map((tip, index) => (
+            <li key={index}>{tip}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  )
+}
+
 function TipsAndTricksSection() {
   return (
     <SettingsSection
@@ -209,20 +303,9 @@ function TipsAndTricksSection() {
       title="Tips & tricks"
       description="Learn how to get the most out of Raiders.io."
     >
-      <ul className="list-disc pl-5 text-sm text-muted-foreground">
-        <li>Use the search bar to quickly find files and information.</li>
-        <li>
-          You can use the shortcut <em>Ctrl+K</em> to focus the search bar.
-        </li>
-        <li>
-          You can type <em>@user</em>, <em>@lesson</em>, <em>@exam</em> or{" "}
-          <em>@file</em> to quickly modify your search bar.
-        </li>
-        <li>
-          Customize your actions buttons to the File list to suit your
-          preferences.
-        </li>
-      </ul>
+      {TIP_GROUPS.map((group) => (
+        <TipGroupItem key={group.id} group={group} />
+      ))}
     </SettingsSection>
   )
 }
