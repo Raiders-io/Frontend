@@ -152,8 +152,11 @@ export function useSearchController(
     const match = value.match(/^@(\w+)\s+(.*)$/)
     if (match) {
       const [, tag, queryText] = match
-      const matchedRes = resources?.find(
-        (r) => r.value.toLowerCase() === tag.toLowerCase(),
+      const lowerTag = tag.toLowerCase()
+      // Accept the plural form too: "@lessons" matches "lesson".
+      const candidates = [lowerTag, lowerTag.replace(/s$/, "")]
+      const matchedRes = resources?.find((r) =>
+        candidates.includes(r.value.toLowerCase()),
       )
       if (matchedRes) {
         setSearch(queryText)
