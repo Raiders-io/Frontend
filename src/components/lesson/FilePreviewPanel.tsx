@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { isAxiosError } from "axios"
 import { Download, FileQuestion, Lock } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -49,15 +49,23 @@ interface FilePreviewPanelProps {
   ownerId: string
   file: FileItem
   onDownload: (file: FileItem) => void
+  /** Called when the object service answers 401: viewing files requires an account. */
+  onAuthRequired?: () => void
 }
 
 export default function FilePreviewPanel({
   ownerId,
   file,
   onDownload,
+  onAuthRequired,
 }: FilePreviewPanelProps) {
   const [state, setState] = useState<ViewState>({ status: "loading" })
   const filename = file.filename
+  // Kept in a ref so the fetch effect depends only on the file identity.
+  const onAuthRequiredRef = useRef(onAuthRequired)
+  useEffect(() => {
+    onAuthRequiredRef.current = onAuthRequired
+  }, [onAuthRequired])
 
   useEffect(() => {
     if (!filename) return
@@ -90,6 +98,13 @@ export default function FilePreviewPanel({
       .catch((error) => {
         console.error("Preview error:", error)
         if (cancelled) return
+        // The object service answers 401 ("Missing token") when the visitor
+        // isn't logged in: the parent shows the account-required dialog.
+        if (isAxiosError(error) && error.response?.status === 401) {
+          onAuthRequiredRef.current?.()
+          setState({ status: "error" })
+          return
+        }
         // The backend answers 404 for a file that is private to its owner.
         const notVisible = isAxiosError(error) && error.response?.status === 404
         setState({ status: notVisible ? "private" : "error" })

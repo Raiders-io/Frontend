@@ -2,7 +2,7 @@
 import { FormProvider, useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
-import { useNavigate, Navigate } from "react-router-dom" // adapte à ton routeur
+import { useNavigate, useSearchParams, Navigate } from "react-router-dom" // adapte à ton routeur
 import { Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { FieldError, FieldGroup } from "@/components/ui/field"
@@ -17,6 +17,7 @@ import type { PrivateProfile } from "@/utils/types/user"
 import { usernameSchema } from "@/utils/types/common"
 import { getErrorMessage } from "./utils"
 import { PATHS } from "@/utils/router/paths"
+import { safeRedirectPath } from "@/utils/router/changePage"
 
 const schema = z.object({ username: usernameSchema })
 type FormValues = z.infer<typeof schema>
@@ -39,6 +40,7 @@ export default function ChooseUsername() {
 
 function ChooseUsernameForm({ me }: { me: PrivateProfile }) {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const updateMe = useUpdateMe()
 
   const form = useForm<FormValues>({
@@ -60,7 +62,10 @@ function ChooseUsernameForm({ me }: { me: PrivateProfile }) {
     me.username,
   )
 
-  const done = () => navigate("/", { replace: true })
+  const done = () =>
+    navigate(safeRedirectPath(searchParams.get("redirect")) ?? PATHS.home, {
+      replace: true,
+    })
 
   const onSubmit = async ({ username }: FormValues) => {
     try {

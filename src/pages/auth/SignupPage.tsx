@@ -2,7 +2,7 @@ import { useState } from "react"
 import { Controller, useForm, type Control } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
-import { Link } from "react-router-dom"
+import { Link, useSearchParams } from "react-router-dom"
 import { isAxiosError } from "axios"
 import { AlertCircle, Check, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -20,7 +20,11 @@ import { FormMessage } from "@/components/auth/FormMessage"
 import { authService } from "@/services/auth_service"
 import { useAuthStore } from "@/utils/stores/auth_store"
 import { AuthLayout } from "@/pages/auth/AuthLayout"
-import { changePageChooseUsername } from "@/utils/router/changePage"
+import {
+  changePageChooseUsername,
+  changePageChooseUsernameRedirect,
+  safeRedirectPath,
+} from "@/utils/router/changePage"
 import { PATHS } from "@/utils/router/paths"
 import {
   PASSWORD_MIN_LENGTH,
@@ -220,6 +224,9 @@ function ConsentField({
 
 export default function SignupPage() {
   const { setAuth } = useAuthStore()
+  const [searchParams] = useSearchParams()
+  // Path to come back to once the account is created and onboarding is done.
+  const redirect = safeRedirectPath(searchParams.get("redirect"))
   const [formError, setFormError] = useState<string | null>(null)
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmation, setShowConfirmation] = useState(false)
@@ -263,7 +270,9 @@ export default function SignupPage() {
         passwordConfirmation,
       })
       setAuth(response.data.user, response.data.token)
-      changePageChooseUsername()
+      // Onboarding (username) comes first; it carries the redirect through.
+      if (redirect) changePageChooseUsernameRedirect(redirect)
+      else changePageChooseUsername()
     } catch (error) {
       console.error("Signup error:", error)
       const failure = parseSignupError(error)
@@ -296,7 +305,14 @@ export default function SignupPage() {
       footer={
         <>
           Already have an account?{" "}
-          <Link to={PATHS.login} className={inlineLinkClass}>
+          <Link
+            to={
+              redirect
+                ? `${PATHS.login}?redirect=${encodeURIComponent(redirect)}`
+                : PATHS.login
+            }
+            className={inlineLinkClass}
+          >
             Sign in
           </Link>
         </>

@@ -25,6 +25,24 @@ export const changePagePrivacy = createNavigator(PATHS.privacy)
 export const changePageCookies = createNavigator(PATHS.cookies)
 export const changePageBadges = createNavigator(PATHS.badges)
 
+// Only same-origin absolute paths are safe to send a user back to; anything
+// else (protocol-relative "//host", external URLs) falls back to home.
+export const safeRedirectPath = (
+  raw: string | null | undefined,
+): string | null =>
+  raw && raw.startsWith("/") && !raw.startsWith("//") ? raw : null
+
+export const changePageLoginRedirect = (redirectPath: string) => {
+  router.navigate(`${PATHS.login}?redirect=${encodeURIComponent(redirectPath)}`)
+}
+
+export const changePageChooseUsernameRedirect = (redirectPath: string) => {
+  router.navigate(
+    `${PATHS.chooseUsername}?redirect=${encodeURIComponent(redirectPath)}`,
+    { replace: true },
+  )
+}
+
 export const changePageUser = (userId: string) => {
   router.navigate(PATHS.user(userId))
 }

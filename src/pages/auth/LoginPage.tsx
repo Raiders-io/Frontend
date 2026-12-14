@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
-import { Link } from "react-router-dom"
+import { Link, useSearchParams } from "react-router-dom"
 import { isAxiosError } from "axios"
 import { AlertCircle, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -13,7 +13,8 @@ import { FormMessage } from "@/components/auth/FormMessage"
 import { authService } from "@/services/auth_service"
 import { useAuthStore } from "@/utils/stores/auth_store"
 import { AuthLayout } from "@/pages/auth/AuthLayout"
-import { changePageHome } from "@/utils/router/changePage"
+import { changePageHome, safeRedirectPath } from "@/utils/router/changePage"
+import { router } from "@/utils/router"
 import { PATHS } from "@/utils/router/paths"
 import { emailSchema } from "@/utils/schema/authSchema"
 
@@ -94,6 +95,9 @@ function parseLoginError(error: unknown): LoginFailure {
 
 export default function LoginPage() {
   const { setAuth } = useAuthStore()
+  const [searchParams] = useSearchParams()
+  // Path to come back to after signing in (e.g. a lesson the user was viewing).
+  const redirect = safeRedirectPath(searchParams.get("redirect"))
   const [formError, setFormError] = useState<LoginFailure | null>(null)
   const [showPassword, setShowPassword] = useState(false)
 
@@ -123,7 +127,8 @@ export default function LoginPage() {
     try {
       const response = await authService.login(data)
       setAuth(response.data.user, response.data.token)
-      changePageHome()
+      if (redirect) router.navigate(redirect)
+      else changePageHome()
     } catch (error) {
       console.error("Login error:", error)
       const result = parseLoginError(error)
@@ -144,7 +149,11 @@ export default function LoginPage() {
         <>
           Don't have an account?{" "}
           <Link
-            to={PATHS.signup}
+            to={
+              redirect
+                ? `${PATHS.signup}?redirect=${encodeURIComponent(redirect)}`
+                : PATHS.signup
+            }
             className="font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground"
           >
             Create an account

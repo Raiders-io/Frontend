@@ -6,7 +6,8 @@ import { ResizableHandle } from "@/components/ui/resizable"
 import { lessonService } from "@/services/lesson_service"
 import { objectService } from "@/services/object_service"
 import { toast } from "sonner"
-import { useParams, Link } from "react-router-dom"
+import { useParams, Link, useLocation } from "react-router-dom"
+import { isAxiosError } from "axios"
 import { useEffect, useState } from "react"
 import {
   usePanelCallbackRef,
@@ -17,8 +18,23 @@ import {
 import type { Lesson, file as FileItem } from "@/utils/types/lesson"
 import { ArrowLeft, Download, Edit, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 import { cn } from "@/utils/lib/shadcn"
-import { changePageBack, changePageLessonEdit } from "@/utils/router/changePage"
+import {
+  changePageBack,
+  changePageLessonEdit,
+  changePageLoginRedirect,
+} from "@/utils/router/changePage"
+import { PATHS } from "@/utils/router/paths"
 import { useAuthStore } from "@/utils/stores/auth_store"
 import { LessonRelatedExams } from "@/components/exam/LessonRelatedExams"
 
@@ -39,10 +55,14 @@ const round3 = (n: number) => Math.round(n * 1000) / 1000
 
 export default function LessonPage({ className }: LessonPageProps) {
   const { author, slug } = useParams<{ author: string; slug: string }>()
+  const location = useLocation()
   const [lesson, setLesson] = useState<Lesson | null>(null)
   const [files, setFiles] = useState<FileItem[]>([])
   const [previewFile, setPreviewFile] = useState<FileItem | null>(null)
   const [loading, setLoading] = useState<boolean>(true)
+  // Viewing lesson files requires an account: object-service answers 401
+  // ("Missing token") otherwise, and this dialog is how the user is told.
+  const [authRequired, setAuthRequired] = useState<boolean>(false)
   // Which snap panels are on their rail. Snapping by drag is reported back through onCollapsedChange.
   const [collapsed, setCollapsed] = useState<Record<PanelId, boolean>>({
     file: false,
@@ -122,6 +142,10 @@ export default function LessonPage({ className }: LessonPageProps) {
       URL.revokeObjectURL(url)
     } catch (error) {
       console.error("Download error:", error)
+      if (isAxiosError(error) && error.response?.status === 401) {
+        setAuthRequired(true)
+        return
+      }
       toast.error(`Impossible to download ${file.filename}.`)
     }
   }
@@ -296,6 +320,7 @@ export default function LessonPage({ className }: LessonPageProps) {
                   ownerId={lesson.authorId}
                   file={previewFile}
                   onDownload={handleFileDownload}
+                  onAuthRequired={() => setAuthRequired(true)}
                 />
               </SnapPanel>
               <ResizableHandle />
@@ -360,6 +385,32 @@ export default function LessonPage({ className }: LessonPageProps) {
           </SnapPanel>
         </CustomResizablePanelGroup>
       </div>
+
+      {/* ---------- Auth required: viewing files needs an account ---------- */}
+      <AlertDialog open={authRequired} onOpenChange={setAuthRequired}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Account required</AlertDialogTitle>
+            <AlertDialogDescription>
+              You need to be logged in to view files.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() =>
+                changePageLoginRedirect(
+                  lesson
+                    ? PATHS.lessonView(lesson.author.username, lesson.slug)
+                    : location.pathname,
+                )
+              }
+            >
+              Log in
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }
