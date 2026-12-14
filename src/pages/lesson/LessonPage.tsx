@@ -35,6 +35,7 @@ import {
 import { PATHS } from "@/utils/router/paths"
 import { useAuthStore } from "@/utils/stores/auth_store"
 import { LessonRelatedExams } from "@/components/exam/LessonRelatedExams"
+import { isAxiosError } from "axios"
 
 interface LessonPageProps {
   className?: string
