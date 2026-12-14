@@ -7,8 +7,7 @@ import { lessonService } from "@/services/lesson_service"
 import { objectService } from "@/services/object_service"
 import { toast } from "sonner"
 import { useParams, Link, useLocation } from "react-router-dom"
-import { isAxiosError } from "axios"
-import { useEffect, useState } from "react"
+import { useEffect, useLayoutEffect, useState } from "react"
 import {
   usePanelCallbackRef,
   useGroupCallbackRef,
@@ -64,10 +63,11 @@ export default function LessonPage({ className }: LessonPageProps) {
   // ("Missing token") otherwise, and this dialog is how the user is told.
   const [authRequired, setAuthRequired] = useState<boolean>(false)
   // Which snap panels are on their rail. Snapping by drag is reported back through onCollapsedChange.
+  // The exam section starts closed.
   const [collapsed, setCollapsed] = useState<Record<PanelId, boolean>>({
     file: false,
     lesson: false,
-    exam: false,
+    exam: true,
   })
   // Open size of each panel, remembered so a shown panel comes back at its previous size.
   const [openSizes, setOpenSizes] =
@@ -90,8 +90,6 @@ export default function LessonPage({ className }: LessonPageProps) {
     lesson: setLessonPanel,
     exam: setExamPanel,
   }
-  // The rail size as the library itself records it. Dragging only recognises a rail at exactly this size.
-  const [railPctState, setRailPct] = useState<number | null>(null)
   const [container, setContainer] = useState<HTMLDivElement | null>(null)
   const currentUserId = useAuthStore((s) => s.user?.id)
   const isOwner = Boolean(
@@ -160,6 +158,67 @@ export default function LessonPage({ className }: LessonPageProps) {
   // Hiding the last open panel is refused: nothing would be left to take the space.
   const canCollapse = visible.filter((id) => !collapsed[id]).length > 1
 
+  // Number of panels the library currently lays out. It changes a tick after the file
+  // panel mounts or unmounts, so it tells the effect below when to run again.
+  const [panelCount, setPanelCount] = useState<number | null>(null)
+
+  // Mounting or unmounting the file panel changes the group's panel composition, and the
+  // library then rebuilds the layout from its own defaults and remembered sizes — which
+  // re-opens panels sitting on their rail. After each composition change, lay the group
+  // out again: rails go back to their exact collapsed size and the open panels share the
+  // rest, with the file panel taking its remembered open size first. This also folds the
+  // exam panel onto its rail on first mount, since the library mounts every panel open.
+  const composition = visible.join(",")
+  useLayoutEffect(() => {
+    if (!group || !container) return
+    // The library still lays out the previous panel set; wait for it to catch up.
+    if (Object.keys(group.getLayout()).length !== visible.length) return
+    const rails = visible.filter((p) => collapsed[p])
+    let railPct: number | undefined
+    if (rails.length > 0) {
+      // Collapse through the library so the kept rail size is the exact one dragging
+      // recognises, rather than one recomputed from the container width.
+      rails.forEach((p) => panels[p]?.collapse())
+      railPct =
+        group.getLayout()[rails[0]] ?? (RAIL_SIZE / container.clientWidth) * 100
+    }
+    const open = visible.filter((p) => !collapsed[p])
+    const rest = open.filter((p) => p !== "file")
+    const restTotal =
+      100 -
+      rails.length * (railPct ?? 0) -
+      (open.includes("file") ? openSizes.file : 0)
+    const restWeight = rest.reduce((sum, p) => sum + openSizes[p], 0)
+    // Compute each panel's next size first, then lay them out in DOM order. The library
+    // maps Object.values(layout) onto panel indices by position, so the layout keys must
+    // stay in the same order as the rendered panels — otherwise a drag on one separator
+    // resizes the wrong pair.
+    const sizes: Record<string, number> = {}
+    rails.forEach((p) => {
+      sizes[p] = railPct ?? 0
+    })
+    if (open.includes("file")) sizes.file = round3(openSizes.file)
+    let restUsed = 0
+    rest.forEach((p, i) => {
+      if (i === rest.length - 1) {
+        sizes[p] = round3(restTotal - restUsed)
+      } else {
+        sizes[p] = round3(
+          restWeight > 0
+            ? (restTotal * openSizes[p]) / restWeight
+            : restTotal / rest.length,
+        )
+        restUsed += sizes[p]
+      }
+    })
+    const next: Record<string, number> = {}
+    for (const p of visible) next[p] = sizes[p]
+    group.setLayout(next)
+    // Only composition changes re-run this: reacting to collapsed or openSizes changes
+    // would discard drag resizes by resetting every open panel to its remembered size.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [composition, group, container, panelCount])
+
   // The library's own collapse hands the freed space to a neighbour it picks, which can be
   // a panel already on its rail, so the two swap places. Lay the group out by hand instead:
   // rails keep their size and the open panels share the rest.
@@ -174,13 +233,15 @@ export default function LessonPage({ className }: LessonPageProps) {
 
     // Read before any change: open sizes and weights come from here.
     const layout = group.getLayout()
-    let rail = railPctState
+    let rail: number | undefined
     if (value) {
       // Collapse through the library so the panel gets its exact collapsed size. Its own
       // isCollapsed() and expand() (used by dragging) only recognise that exact size.
       panels[id]?.collapse()
-      rail = group.getLayout()[id] ?? rail
-      setRailPct(rail)
+      rail = group.getLayout()[id]
+    } else {
+      // Rails keep their size: read it back from a panel already on its rail.
+      rail = layout[visible.find((p) => collapsed[p]) ?? ""]
     }
     const railPct = round3(rail ?? (RAIL_SIZE / width) * 100)
     const isRail = (p: PanelId) => (p === id ? value : collapsed[p])
@@ -232,8 +293,8 @@ export default function LessonPage({ className }: LessonPageProps) {
     onHide: () => setPanelCollapsed(id, true, group, container?.clientWidth),
     onShow: () => setPanelCollapsed(id, false, group, container?.clientWidth),
     onCollapsedChange: (value: boolean) => {
-      // A drag-snap is the library's own collapse, so its rail size is the one to keep.
-      if (value) setRailPct(group?.getLayout()[id] ?? railPctState)
+      // A drag-snap is the library's own collapse; its rail size stays in the layout and
+      // is read back from there whenever the group is laid out again.
       syncCollapsed(id, value)
     },
   })
@@ -283,7 +344,13 @@ export default function LessonPage({ className }: LessonPageProps) {
 
       {/* ---------- Panels: file · lesson · exam ---------- */}
       <div ref={setContainer} className="relative flex-1 overflow-hidden">
-        <CustomResizablePanelGroup groupRef={setGroup}>
+        <CustomResizablePanelGroup
+          groupRef={setGroup}
+          onLayoutChange={(layout) => {
+            const count = Object.keys(layout).length
+            setPanelCount((prev) => (prev === count ? prev : count))
+          }}
+        >
           {lesson && previewFile && (
             <>
               <SnapPanel

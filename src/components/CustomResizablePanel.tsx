@@ -44,9 +44,11 @@ function useResizableZones(): ResizableZonesContextType {
 export function CustomResizablePanelGroup({
   children,
   groupRef,
+  onLayoutChange,
 }: {
   children: ReactNode
   groupRef?: GroupProps["groupRef"]
+  onLayoutChange?: GroupProps["onLayoutChange"]
 }) {
   const [LeftZoneVisible, setLeftZoneVisible] = useState(true)
   const [RightZoneVisible, setRightZoneVisible] = useState(true)
@@ -60,7 +62,11 @@ export function CustomResizablePanelGroup({
         setRightZoneVisible,
       }}
     >
-      <ResizablePanelGroup orientation="horizontal" groupRef={groupRef}>
+      <ResizablePanelGroup
+        orientation="horizontal"
+        groupRef={groupRef}
+        onLayoutChange={onLayoutChange}
+      >
         {children}
       </ResizablePanelGroup>
     </ResizableZonesContext.Provider>
