@@ -1,8 +1,7 @@
-import { CustomResizablePanelGroup } from "@/components/CustomResizablePanel"
 import LessonDisplay from "@/components/lesson/LessonDisplay"
 import FilePreviewPanel from "@/components/lesson/FilePreviewPanel"
 import SnapPanel, { RAIL_SIZE } from "@/components/lesson/SnapPanel"
-import { ResizableHandle } from "@/components/ui/resizable"
+import { ResizableHandle, ResizablePanelGroup } from "@/components/ui/resizable"
 import { lessonService } from "@/services/lesson_service"
 import { objectService } from "@/services/object_service"
 import { toast } from "sonner"
@@ -344,7 +343,7 @@ export default function LessonPage({ className }: LessonPageProps) {
 
       {/* ---------- Panels: file · lesson · exam ---------- */}
       <div ref={setContainer} className="relative flex-1 overflow-hidden">
-        <CustomResizablePanelGroup
+        <ResizablePanelGroup
           groupRef={setGroup}
           onLayoutChange={(layout) => {
             const count = Object.keys(layout).length
@@ -450,7 +449,7 @@ export default function LessonPage({ className }: LessonPageProps) {
               )}
             </div>
           </SnapPanel>
-        </CustomResizablePanelGroup>
+        </ResizablePanelGroup>
       </div>
 
       {/* ---------- Auth required: viewing files needs an account ---------- */}
