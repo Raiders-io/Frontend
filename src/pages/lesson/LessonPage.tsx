@@ -323,7 +323,7 @@ export default function LessonPage({ className }: LessonPageProps) {
                   onAuthRequired={() => setAuthRequired(true)}
                 />
               </SnapPanel>
-              <ResizableHandle />
+              <ResizableHandle withHandle handleClassName="h-30 w-2" />
             </>
           )}
 
@@ -362,7 +362,7 @@ export default function LessonPage({ className }: LessonPageProps) {
             )}
           </SnapPanel>
 
-          <ResizableHandle />
+          <ResizableHandle withHandle handleClassName="h-30 w-2" />
 
           <SnapPanel
             id="exam"
