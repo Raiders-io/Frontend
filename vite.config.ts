@@ -9,6 +9,7 @@ import { default_config_image_opti } from "./vite-plugin-image-optimizer.config.
 
 // https://vite.dev/config/
 export default defineConfig({
+  base: process.env.VITE_ASSET_BASE || "/",
   plugins: [
     react(),
     tailwindcss(),
